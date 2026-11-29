@@ -1,4 +1,5 @@
 'use client'
+import BrandLoader3D from '@/components/brand/BrandLoader3D'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { usePathname } from 'next/navigation'
@@ -48,6 +49,6 @@ function PortalBoundary({children,portal,path}:{children:ReactNode;portal:Return
     })
     return()=>{alive=false}
   },[portal,protectedPage,attempt,entryPath])
-  if(protectedPage&&!ready)return <main className='grid min-h-dvh place-items-center bg-surface-subtle px-6 text-ink'><section className='max-w-md rounded-2xl border border-theme bg-surface p-8'><h1 className='text-xl font-semibold'>{t('secureAccess')}</h1><p className='mt-3 text-sm' role={error?'alert':'status'}>{error?t(error):t('checkingYourPortalSession')}</p>{error&&<button className='mt-5 rounded-xl border border-theme px-5 py-3' onClick={()=>{setError('');setAttempt(x=>x+1)}}>{t('retryConnection')}</button>}</section></main>
+  if(protectedPage&&!ready)return <main className='grid min-h-dvh place-items-center bg-surface-subtle px-6 text-ink'><section className='max-w-md rounded-2xl border border-theme bg-surface p-8 text-center'>{!error&&<BrandLoader3D size={56} />}<h1 className='mt-3 text-xl font-semibold'>{t('secureAccess')}</h1><p className='mt-3 text-sm' role={error?'alert':'status'}>{error?t(error):t('checkingYourPortalSession')}</p>{error&&<button className='mt-5 rounded-xl border border-theme px-5 py-3' onClick={()=>{setError('');setAttempt(x=>x+1)}}>{t('retryConnection')}</button>}</section></main>
   return <BookingProvider portal={portal}><SessionGuard initialCheck={initialCheck}>{children}</SessionGuard></BookingProvider>
 }

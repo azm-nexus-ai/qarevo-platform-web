@@ -1,4 +1,5 @@
 'use client'
+import BrandScene3D from '@/components/brand/BrandScene3D'
 import BrandLogo from '@/components/branding/BrandLogo'
 import { useTranslations } from 'next-intl'
 import PortalSignInReference, { WrongPortalNotice } from '@/components/auth/PortalSignInReference'
@@ -160,7 +161,8 @@ function LeftPanel() {
       </div>
 
       <div style={{ position: 'relative', zIndex: 1, textAlign: 'center' }}>
-        <h2 style={{ fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", fontSize: '24px', fontWeight: 800, color: '#fff', letterSpacing: '-0.035em', lineHeight: 1.18, margin: '0 0 12px' }}>
+        <BrandScene3D size={230} tone='dark' />
+        <h2 style={{ fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", fontSize: '24px', fontWeight: 800, color: '#fff', letterSpacing: '-0.035em', lineHeight: 1.18, margin: '20px 0 12px' }}>
           {t('panelTitle')}
         </h2>
         <p style={{ fontSize: '14px', color: "rgba(255,255,255,0.78)", lineHeight: 1.72, margin: 0, letterSpacing: '-0.01em' }}>

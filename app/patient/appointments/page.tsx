@@ -1,5 +1,6 @@
 'use client'
 
+import TileStack3D from '@/components/brand/TileStack3D'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
 import DoctorAvatar from '@/components/cards/DoctorAvatar'
@@ -462,9 +463,7 @@ function EmptyState({ tab, onAction }: { tab: Tab; onAction: () => void }) {
 
   return (
     <div style={{ padding: '52px 24px', textAlign: 'center', borderRadius: '20px', border: "1px dashed var(--border)", background: "var(--surface-subtle)" }}>
-      <div style={{ width: '56px', height: '56px', borderRadius: '18px', background: 'rgba(32,181,223,0.1)', border: '1px solid rgba(32,181,223,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-        <Ico p={cfg.icon} size={24} sw={1.5} color={T.blue} />
-      </div>
+      <div style={{ marginBottom: '12px' }}><TileStack3D size={120} /></div>
       <h3 style={{ margin: '0 0 8px', fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", fontSize: '18px', fontWeight: 700, color: T.navy, letterSpacing: '-0.02em' }}>{cfg.title}</h3>
       <p style={{ margin: '0 0 24px', fontSize: '14px', color: T.slate, lineHeight: 1.65, maxWidth: '360px', marginLeft: 'auto', marginRight: 'auto' }}>{cfg.desc}</p>
       {cfg.cta && (

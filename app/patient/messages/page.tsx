@@ -1,5 +1,6 @@
 'use client'
 
+import TileStack3D from '@/components/brand/TileStack3D'
 import PagerText from '@/components/ui/PagerText'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
@@ -663,6 +664,7 @@ function MessagesPageInner() {
               </div>
             ) : filteredConversations.length === 0 ? (
               <div style={{ padding: '32px 20px', textAlign: 'center' }}>
+                {conversations.length === 0 && <div style={{ marginBottom: '10px' }}><TileStack3D size={90} /></div>}
                 <p style={{ margin: 0, fontSize: '14px', color: T.slate2 }}>{conversations.length === 0 ? t('noConversationsYet') : t('noConversationsFound')}</p>
               </div>
             ) : (

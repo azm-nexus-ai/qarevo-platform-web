@@ -619,3 +619,13 @@ button:disabled { cursor: not-allowed; }
 :where(p, li, dt, dd, label, legend, figcaption, td, th, summary) { overflow-wrap: break-word; }
 /* Hyphenate only where columns are narrow; wide layouts keep whole words. */
 @media (max-width: 600px) { :where(h1, h2, h3, h4, h5, h6, p, li, dd, label, legend):lang(de) { hyphens: auto; -webkit-hyphens: auto; } }
+
+/* Tilt3D: a gentle 3D lean towards the pointer with a moving highlight. */
+.tilt-3d { position: relative; transition: transform .25s ease-out; transform-style: preserve-3d; will-change: transform; }
+.tilt-3d::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s; background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(255, 255, 255, .28), transparent 55%); }
+.tilt-3d:hover::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .tilt-3d { transition: none; transform: none !important; } .tilt-3d::after { display: none; } }
+
+/* Decorative brand scene beside a sign-in card, only where there is room for it. */
+.auth-ambient-3d { display: none; flex-shrink: 0; }
+@media (min-width: 1100px) { .auth-ambient-3d { display: block; } }

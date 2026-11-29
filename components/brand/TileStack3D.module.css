@@ -1,0 +1,12 @@
+.scene { width: var(--size); height: calc(var(--size) * .9); margin: 0 auto; perspective: calc(var(--size) * 8); }
+.iso { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(-42deg); }
+/* Each tile is a rounded slab: the face plus a stacked shadow that reads as its thickness. */
+.tile { position: absolute; left: 22%; top: 22%; width: 56%; height: 56%; border-radius: 22%; transform-style: preserve-3d; }
+.base { background: #A5E0DA; box-shadow: 1px 1px 0 #8fcfc8, 2px 2px 0 #8fcfc8, 3px 3px 0 #7cc2bb, 4px 4px 0 #7cc2bb, 10px 12px 18px rgba(4, 53, 77, .18); transform: translateZ(0); }
+.middle { background: #EEF6F9; box-shadow: 1px 1px 0 #d4e6ec, 2px 2px 0 #d4e6ec, 3px 3px 0 #c2dbe3, 4px 4px 0 #c2dbe3; transform: translate(-14%, -14%) translateZ(calc(var(--size) * .16)); animation: float 6s ease-in-out -2s infinite; }
+.top { background: linear-gradient(135deg, #5fd0ee, #20B5DF 55%, #178fb4); box-shadow: 1px 1px 0 #1789aa, 2px 2px 0 #1789aa, 3px 3px 0 #11708c, 4px 4px 0 #0d5f78; transform: translate(-28%, -28%) translateZ(calc(var(--size) * .32)); animation: float 6s ease-in-out infinite; }
+/* The brand plus, cut into the top tile. */
+.plus { position: absolute; inset: 28%; background: linear-gradient(#fff, #fff) center / 34% 100% no-repeat, linear-gradient(#fff, #fff) center / 100% 34% no-repeat; opacity: .92; border-radius: 6%; }
+:global([data-theme=dark]) .middle { background: #1b3a47; box-shadow: 1px 1px 0 #15303b, 2px 2px 0 #15303b, 3px 3px 0 #10252e, 4px 4px 0 #10252e; }
+@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: -3% -3%; } }
+@media (prefers-reduced-motion: reduce) { .middle, .top { animation: none; } }

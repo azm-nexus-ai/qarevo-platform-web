@@ -43,7 +43,6 @@ export default function BrandScene3D({ size = 280, tone = 'light', className }: 
   return <div ref={scene} aria-hidden='true' className={`${styles.scene} ${className ?? ''}`} data-tone={tone} style={{ '--size': `${size}px` } as React.CSSProperties}>
     <div className={styles.stage}>
       <div className={styles.float}>
-        {/* eslint-disable @next/next/no-img-element -- decorative static vectors */}
         <img className={`${styles.tile} ${styles.ring}`} src='/brand/elements/circle-aqua-01.svg' alt='' />
         <img className={`${styles.tile} ${styles.plus}`} src='/brand/elements/shape-aqua-11.svg' alt='' />
         <div className={styles.mark}>
@@ -58,7 +57,6 @@ export default function BrandScene3D({ size = 280, tone = 'light', className }: 
         </div>
         <img className={`${styles.tile} ${styles.stairs}`} src='/brand/elements/shape-blue-01.svg' alt='' />
         <img className={`${styles.tile} ${styles.spark}`} src='/brand/elements/shape-blue-11.svg' alt='' />
-        {/* eslint-enable @next/next/no-img-element */}
       </div>
       <img className={styles.pulse} src='/brand/elements/shape-aqua-07.svg' alt='' />
       <div className={styles.shadow} />

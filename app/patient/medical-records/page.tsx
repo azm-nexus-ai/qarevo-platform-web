@@ -1,5 +1,6 @@
 'use client'
 
+import TileStack3D from '@/components/brand/TileStack3D'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -720,9 +721,7 @@ function MedicalRecordsPageInner() {
             </div>
           ) : resource.error ? null : filteredRecords.length === 0 ? (
             <div style={{ padding: '48px 24px', textAlign: 'center', background: "var(--surface-hover)", borderRadius: '16px', border: "1px dashed var(--border)" }}>
-              <div style={{ width: '56px', height: '56px', borderRadius: '18px', background: 'rgba(32,181,223,0.1)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px', color: T.link }}>
-                <Ico p={ICONS.search} size={24} sw={1.5} />
-              </div>
+              {search ? <div style={{ width: '56px', height: '56px', borderRadius: '18px', background: 'rgba(32,181,223,0.1)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}><Ico p={ICONS.search} size={24} sw={1.5} /></div> : <div style={{ marginBottom: '12px' }}><TileStack3D size={110} /></div>}
               <h3 style={{ margin: '0 0 8px', fontSize: '16px', fontWeight: 700, color: T.navy }}>{search ? t('noMatch') : t('noRecords')}</h3>
               <p style={{ margin: '0 0 20px', fontSize: '14px', color: T.slate, maxWidth: '320px', marginLeft: 'auto', marginRight: 'auto' }}>
                 {search ? t('adjustSearch') : t('recordsWillAppear')}

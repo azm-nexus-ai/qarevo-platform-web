@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import AuthenticatedLogo from '@/components/branding/AuthenticatedLogo'
+import BrandScene3D from '@/components/brand/BrandScene3D'
 import Link from 'next/link'
 import { useLoginCooldown } from '@/lib/use-login-cooldown'
 import { T } from '@/lib/tokens'
@@ -103,7 +104,8 @@ export default function AdminLoginPage() {
   )
 
   return (
-    <div style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+    <div style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'clamp(40px, 6vw, 96px)', padding: '20px' }}>
+      <div className='auth-ambient-3d'><BrandScene3D size={300} /></div>
       <div style={{
         width: '100%',
         maxWidth: '420px',
