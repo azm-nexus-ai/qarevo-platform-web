@@ -1,5 +1,6 @@
 'use client'
 import { useTranslations } from 'next-intl'
+import TileStack3D from '@/components/brand/TileStack3D'
 import '@/components/doctor/doctor-clinical.css'
 
 import { useEffect, useState } from 'react'
@@ -180,7 +181,7 @@ function ClinicalEpisodeCard({ episodes, onNavigate }: { episodes: DoctorEpisode
       </div>
       <div style={{ padding: '16px 24px 24px' }}>
         {episodes.length === 0 ? (
-          <div style={{ padding: '32px', textAlign: 'center', color: T.slate2, fontSize: '13px' }}>{t('noAssignedClinicalWorkflowEpisodes')}</div>
+          <div style={{ padding: '32px', textAlign: 'center', color: T.slate2, fontSize: '13px' }}><div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px' }}><TileStack3D size={90} /></div>{t('noAssignedClinicalWorkflowEpisodes')}</div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {episodes.map((episode) => (
@@ -245,9 +246,11 @@ export default function DoctorDashboard() {
           getDoctorDashboard(),
           getDoctorEpisodes(undefined, { page: 1, page_size: 5 }),
         ])
+        // A response without its statistics is treated like a failed load, not rendered half.
+        if (!data || typeof data !== 'object' || !data.stats || typeof data.stats !== 'object') throw new Error('Incomplete dashboard response')
         if (!cancelled) {
-          setDashboardData(data)
-          setEpisodeData(episodes)
+          setDashboardData({ ...data, recent_appointments: Array.isArray(data.recent_appointments) ? data.recent_appointments : [], recent_consultations: Array.isArray(data.recent_consultations) ? data.recent_consultations : [] })
+          setEpisodeData(episodes && Array.isArray(episodes.episodes) ? episodes : null)
           setError(null)
         }
       } catch (err) {

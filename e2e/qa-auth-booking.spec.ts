@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import {seedPortalSession} from './helpers/portal-session'
 import { test, expect, type BrowserContext } from '@playwright/test'
 const id='11111111-1111-4111-8111-111111111111'
@@ -66,7 +67,11 @@ for(const width of [320,820,1440]){
     expect(control.reads).toBe(1)
     const download=page.waitForEvent('download')
     await page.getByRole('button',{name:'Download calendar event'}).click()
-    expect((await download).suggestedFilename()).toBe('qarevo-appointment.ics')
+    const file=await download
+    expect(file.suggestedFilename()).toMatch(/^qarevo-appointment-\d{4}-\d{2}-\d{2}\.ics$/)
+    const text=fs.readFileSync((await file.path())!,'utf8')
+    expect(text).toContain(`UID:${appt}@qarevo.health`)
+    expect(text.replace(/\r\n /g,'')).toContain(`SUMMARY:Video consultation: ${doctor.name}`)
   })
 }
 

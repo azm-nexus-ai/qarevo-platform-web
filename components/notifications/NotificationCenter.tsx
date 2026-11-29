@@ -1,5 +1,6 @@
 'use client'
 
+import TileStack3D from '@/components/brand/TileStack3D'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -142,11 +143,11 @@ export function NotificationBell({ portal }: { portal: NotificationPortal }) {
   </div>
 }
 
-function List({ list, onOpen }: { list: ReturnType<typeof useList>; onOpen: (item: PortalNotification) => void }) {
+function List({ list, onOpen, large = false }: { list: ReturnType<typeof useList>; onOpen: (item: PortalNotification) => void; large?: boolean }) {
   const t = useTranslations('notifications')
   if (list.error && !list.items) return <div className={styles.state} role='alert'>{t('loadFailed')} <button type='button' className={styles.textButton} onClick={() => void list.load()}>{t('retry')}</button></div>
   if (!list.items) return <div className={styles.state} role='status'>{t('loading')}</div>
-  if (!list.items.length) return <div className={styles.state}>{t('empty')}</div>
+  if (!list.items.length) return <div className={styles.state}>{large && <div style={{ marginBottom: 10 }}><TileStack3D size={90} /></div>}{t('empty')}</div>
   return <ul className={styles.list}>{list.items.map(item => <Item key={item.id} item={item} onOpen={onOpen} />)}</ul>
 }
 
@@ -171,7 +172,7 @@ export function NotificationInbox() {
           {t('markAllRead')}
         </button>
       </div>
-      <List list={{ ...list, items: rows }} onOpen={openItem} />
+      <List list={{ ...list, items: rows }} onOpen={openItem} large />
       {list.hasMore && filter === 'all' && <div className={styles.more}>
         <button type='button' className={styles.textButton} disabled={list.loadingMore} onClick={() => void list.more()}>{list.loadingMore ? t('loading') : t('loadMore')}</button>
       </div>}

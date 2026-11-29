@@ -2,7 +2,7 @@
 // The API decides what an administrator may see and do; the UI only reflects
 // the `can` flags it returns and never shows clinical data.
 
-import { apiGet, apiPost } from '@/lib/api'
+import { apiGet, apiPost, requireComplete } from '@/lib/api'
 
 export type AccountRole = 'patient' | 'doctor'
 export type AccountStatus = 'PENDING_VERIFICATION' | 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'
@@ -36,13 +36,19 @@ export function accountsQueryString(query: AccountQuery): string {
   return params.toString()
 }
 
-export const listAccounts = (query: AccountQuery, signal?: AbortSignal) => apiGet<AccountList>(`${base}?${accountsQueryString(query)}`, undefined, signal)
-export const getAccount = (id: string) => apiGet<AccountDetail>(`${base}/${encodeURIComponent(id)}`)
-export const suspendAccount = (id: string, reason: string) => apiPost<AccountDetail>(`${base}/${encodeURIComponent(id)}/suspend`, { reason })
-export const reactivateAccount = (id: string, reason: string) => apiPost<AccountDetail>(`${base}/${encodeURIComponent(id)}/reactivate`, { reason })
+const isList = (value: Record<string, unknown>) => Array.isArray(value.accounts) && typeof value.total === 'number'
+const isDetail = (value: Record<string, unknown>) =>
+  [value.sessions, value.activity, value.admin_history, value.retention_plan].every(Array.isArray) && Boolean(value.can && typeof value.can === 'object')
+const detail = (response: Promise<unknown>) => response.then(value => requireComplete<AccountDetail>(value, isDetail))
+
+export const listAccounts = (query: AccountQuery, signal?: AbortSignal) =>
+  apiGet<unknown>(`${base}?${accountsQueryString(query)}`, undefined, signal).then(value => requireComplete<AccountList>(value, isList))
+export const getAccount = (id: string) => detail(apiGet<unknown>(`${base}/${encodeURIComponent(id)}`))
+export const suspendAccount = (id: string, reason: string) => detail(apiPost<unknown>(`${base}/${encodeURIComponent(id)}/suspend`, { reason }))
+export const reactivateAccount = (id: string, reason: string) => detail(apiPost<unknown>(`${base}/${encodeURIComponent(id)}/reactivate`, { reason }))
 export const requestAccountDeletion = (id: string, reason: string, confirmEmail: string) =>
-  apiPost<AccountDetail>(`${base}/${encodeURIComponent(id)}/deletion`, { reason, confirm_email: confirmEmail })
-export const cancelAccountDeletion = (id: string, reason: string) => apiPost<AccountDetail>(`${base}/${encodeURIComponent(id)}/deletion/cancel`, { reason })
+  detail(apiPost<unknown>(`${base}/${encodeURIComponent(id)}/deletion`, { reason, confirm_email: confirmEmail }))
+export const cancelAccountDeletion = (id: string, reason: string) => detail(apiPost<unknown>(`${base}/${encodeURIComponent(id)}/deletion/cancel`, { reason }))
 
 export const STATUS_LABELS: Record<AccountStatus, string> = {
   PENDING_VERIFICATION: 'Awaiting verification', ACTIVE: 'Active', SUSPENDED: 'Suspended', DEACTIVATED: 'Deactivated',

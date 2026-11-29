@@ -32,6 +32,7 @@ export default function HealthMetricsPage() {
   async function loadMetrics() {
     try {
       const data = await getHealthMetrics()
+      if (!Array.isArray(data)) throw new Error('Incomplete health metrics response')
       setMetrics(data)
     } catch (error) {
       console.error("Failed to load health metrics:", error)

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import AuthenticatedLogo from '@/components/branding/AuthenticatedLogo'
+import BrandScene3D from '@/components/brand/BrandScene3D'
 import Link from 'next/link'
 import { useLoginCooldown } from '@/lib/use-login-cooldown'
 import { T } from '@/lib/tokens'
@@ -106,14 +107,16 @@ export default function AdminLoginPage() {
   )
 
   return (
-    <div style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+    <div style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'clamp(40px, 6vw, 96px)', padding: '20px' }}>
+      <div className='auth-ambient-3d'><BrandScene3D size={300} /></div>
       <div style={{
         width: '100%',
         maxWidth: '420px',
         background: "var(--surface)",
         backdropFilter: 'blur(22px) saturate(180%)',
         WebkitBackdropFilter: 'blur(22px) saturate(180%)',
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.92), 0 2px 8px rgba(4,53,77,0.06), 0 14px 34px rgba(4,53,77,0.10), 0 40px 84px rgba(4,53,77,0.08)',
+        border: '1px solid var(--border)',
+        boxShadow: 'var(--shadow-card), var(--shadow-float)',
         padding: 'clamp(22px, 5vw, 40px)',
         borderRadius: '20px',
       }}>

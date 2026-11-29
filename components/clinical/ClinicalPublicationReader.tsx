@@ -1,5 +1,6 @@
 'use client'
 
+import PagerText from '@/components/ui/PagerText'
 import Link from 'next/link'
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
 import { useTranslations } from 'next-intl'
@@ -95,7 +96,7 @@ export default function ClinicalPublicationReader({ portal, consultationId, reco
               <div className='min-w-0'><p className='font-semibold text-ink'>{t('revision', { revision: item.revision })}{item.revision === latestKnown ? ` · ${t('current')}` : ` · ${t('supersededShort')}`}</p><p className='mt-1 text-sm leading-6 text-secondary'><time dateTime={item.published_at!}>{summaryPublicationTime(item.published_at)}</time> · {item.language === 'de' ? t('german') : t('english')}</p></div>
               <Link href={publicationHref(portal, consultationId, item.id)!} prefetch={false} aria-current={record?.id.toLowerCase() === item.id ? 'page' : undefined} className={linkStyle}>View revision {item.revision}</Link>
             </li>)}</ol>}
-      <div className='mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-theme pt-4'><p className='text-sm text-secondary'>Page {cursors.length + 1} · Up to 20 versions per page</p><div className='flex flex-wrap gap-2'><PortalButton disabled={!cursors.length || history.refreshing} onClick={() => setPagination({ key, cursors: cursors.slice(0, -1), currentId: detailId })}>{t('newer')}</PortalButton><PortalButton disabled={!page?.has_more || !page.next_before_revision || history.refreshing} onClick={() => { if (page?.next_before_revision) setPagination({ key, cursors: [...cursors, page.next_before_revision], currentId: detailId }) }}>{t('older')}</PortalButton></div></div>
+      <div className='mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-theme pt-4'><p className='text-sm text-secondary'><PagerText kind='upToVersions' page={cursors.length + 1} size={20} /></p><div className='flex flex-wrap gap-2'><PortalButton disabled={!cursors.length || history.refreshing} onClick={() => setPagination({ key, cursors: cursors.slice(0, -1), currentId: detailId })}>{t('newer')}</PortalButton><PortalButton disabled={!page?.has_more || !page.next_before_revision || history.refreshing} onClick={() => { if (page?.next_before_revision) setPagination({ key, cursors: [...cursors, page.next_before_revision], currentId: detailId }) }}>{t('older')}</PortalButton></div></div>
     </PortalCard>}
     {refreshing && !loading && <p role='status' className='text-sm text-secondary'>{t('checkingLatest')}</p>}
     <nav aria-label={t('navigation')} className='flex flex-wrap gap-3'>{portal === 'patient' ? <><Link href='/patient/medical-records' className={linkStyle}>{t('backToRecords')}</Link><Link href='/patient/appointments' className={linkStyle}>{t('myAppointments')}</Link></> : <><Link href={consultationId ? `/doctor/workspace/${consultationId}` : '/doctor/workspace'} className={linkStyle}>{t('backToConsultation')}</Link><Link href='/doctor/workspace' className={linkStyle}>{t('workspace')}</Link></>}</nav>

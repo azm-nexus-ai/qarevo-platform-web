@@ -35,7 +35,7 @@ async function check(page: Page, theme: 'light' | 'dark') {
   expect(serious.map(item => `${item.id}: ${item.nodes.slice(0, 3).map(node => node.target.join(' ')).join(' | ')}`)).toEqual([])
 }
 
-const PUBLIC = ['/auth/sign-in', '/auth/doctor/login', '/auth/admin/login', '/auth/practice/login'] as const
+const PUBLIC = ['/auth/sign-in', '/auth/sign-up', '/auth/doctor/login', '/auth/admin/login', '/auth/practice/login'] as const
 for (const theme of ['light', 'dark'] as const) {
   for (const path of PUBLIC) {
     test(`${path} has no serious accessibility issues (${theme})`, async ({ page, context }) => {
@@ -45,6 +45,15 @@ for (const theme of ['light', 'dark'] as const) {
       await check(page, theme)
     })
   }
+  test(`the 404 page has no serious accessibility issues (${theme})`, async ({ page, context }) => {
+    // The 404 page has no theme switch; the saved preference sets its theme.
+    await context.addInitScript(value => { for (const portal of ['public', 'patient', 'doctor', 'admin', 'practice']) localStorage.setItem(`qarevo:${portal}:theme`, value) }, theme)
+    await mockApi(context)
+    await page.goto('/no-such-page')
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    await check(page, theme)
+  })
   for (const [portal, path] of [['doctor', '/doctor/notifications'], ['admin', '/admin/notifications']] as const) {
     test(`${portal} shell and notification inbox have no serious accessibility issues (${theme})`, async ({ page, context }) => {
       const identity = await seedPortalSession(context, portal, { user_id: 'synthetic-a11y-user' })

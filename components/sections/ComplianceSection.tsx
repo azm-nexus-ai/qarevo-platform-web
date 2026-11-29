@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl'
 
 import { T } from '@/lib/tokens'
 import TrustCard from '@/components/cards/TrustCard'
+import Tilt3D from '@/components/brand/Tilt3D'
 import { TRUST_FRAMEWORKS } from '@/constants/healthcare'
 
 /** Message keys for TRUST_FRAMEWORKS, in the same order. */
@@ -41,7 +42,7 @@ export default function ComplianceSection() {
           </span>
           <div className="trust-flex">
             {TRUST_FRAMEWORKS.map((framework, index) => (
-              <TrustCard key={framework.label} {...framework} label={t(`trust.${TRUST_KEYS[index]}.label`)} sub={t(`trust.${TRUST_KEYS[index]}.sub`)} />
+              <Tilt3D key={framework.label} style={{ borderRadius: '16px' }}><TrustCard {...framework} label={t(`trust.${TRUST_KEYS[index]}.label`)} sub={t(`trust.${TRUST_KEYS[index]}.sub`)} /></Tilt3D>
             ))}
           </div>
         </div>

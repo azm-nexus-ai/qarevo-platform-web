@@ -1,4 +1,6 @@
 'use client'
+import BrandScene3D from '@/components/brand/BrandScene3D'
+import BrandLogo from '@/components/branding/BrandLogo'
 import { useTranslations } from 'next-intl'
 import PortalSignInReference, { WrongPortalNotice } from '@/components/auth/PortalSignInReference'
 import SessionPolicyHint from '@/components/auth/SessionPolicyHint'
@@ -8,7 +10,6 @@ import { useEffect, useState, useId } from 'react'
 import Link from 'next/link'
 import SocialSignInButtons from '@/components/auth/SocialSignInButtons'
 import { useLoginCooldown } from '@/lib/use-login-cooldown'
-import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { T } from '@/lib/tokens'
 import { ICONS } from '@/constants/icons'
@@ -145,7 +146,10 @@ function LeftPanel() {
       height: '100vh',
       display: 'flex',
       flexDirection: 'column',
-      justifyContent: 'space-between',
+      // Top-aligned with fixed gaps, not spread to the bottom: the panel starts below the
+      // appearance bar, so anything pinned to its bottom edge would sit under the fold.
+      justifyContent: 'flex-start',
+      gap: 'clamp(20px, 4vh, 40px)',
       padding: '44px 44px',
       overflow: 'hidden',
     }}>
@@ -155,20 +159,13 @@ function LeftPanel() {
 
       <div style={{ position: 'relative', zIndex: 1 }}>
         <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }} aria-label={t('qarevoHealthHome')}>
-          <Image
-            src='/brand/Untitled design - 2026-08-03T165058.603.png'
-            alt='Qarevo Health'
-            width={160}
-            height={34}
-            priority
-            unoptimized
-            style={{ width: '160px', height: 'auto' }}
-          />
+          <BrandLogo tone='white' width={160} />
         </Link>
       </div>
 
       <div style={{ position: 'relative', zIndex: 1, textAlign: 'center' }}>
-        <h2 style={{ fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", fontSize: '24px', fontWeight: 800, color: '#fff', letterSpacing: '-0.035em', lineHeight: 1.18, margin: '0 0 12px' }}>
+        <BrandScene3D size={230} tone='dark' className='doctor-login-scene' />
+        <h2 style={{ fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", fontSize: '24px', fontWeight: 800, color: '#fff', letterSpacing: '-0.035em', lineHeight: 1.18, margin: '20px 0 12px' }}>
           {t('panelTitle')}
         </h2>
         <p style={{ fontSize: '14px', color: "rgba(255,255,255,0.78)", lineHeight: 1.72, margin: 0, letterSpacing: '-0.01em' }}>
@@ -177,8 +174,8 @@ function LeftPanel() {
       </div>
 
       <div style={{ position: 'relative', zIndex: 1 }}>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          {['Email verification', 'Clinician review', 'Protected access'].map(b => (
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
+          {[t('chipEmailVerification'), t('chipClinicianReview'), t('chipProtectedAccess')].map(b => (
             <span key={b} style={{ padding: '4px 12px', borderRadius: '100px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', fontSize: "13px", fontWeight: 600, color: "rgba(255,255,255,0.78)", letterSpacing: '0.04em' }}>{b}</span>
           ))}
         </div>
@@ -275,7 +272,7 @@ export default function DoctorLoginPage() {
 
   return (
     <div style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex' }}>
-      <style>{`* { box-sizing: border-box; } input::placeholder { color: var(--text-muted); } @media (max-width: 860px) { .doctor-login-left { display: none !important; } }`}</style>
+      <style>{`* { box-sizing: border-box; } input::placeholder { color: var(--text-muted); } @media (max-width: 860px) { .doctor-login-left { display: none !important; } } .doctor-login-scene { --size: clamp(110px, calc(100vh - 640px), 230px) !important; } @media (max-height: 760px) { .doctor-login-scene { display: none !important; } }`}</style>
 
       {/* Left panel */}
       <div className="doctor-login-left">
@@ -283,8 +280,8 @@ export default function DoctorLoginPage() {
       </div>
 
       {/* Right panel - login form */}
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 24px', minHeight: '100vh' }}>
-        <div style={{ width: '100%', maxWidth: '460px' }}>
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'clamp(24px, 6vw, 48px) clamp(12px, 4vw, 24px)', minHeight: '100vh' }}>
+        <div style={{ width: '100%', maxWidth: '460px', minWidth: 0 }}>
           {/* Back link */}
           <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: T.slate2, textDecoration: 'none', marginBottom: '28px', letterSpacing: '-0.01em' }}>
             <Ico p={ICONS.arrowSm} size={14} sw={2} style={{ transform: 'rotate(180deg)' }} />

@@ -194,12 +194,17 @@ export default function AdminDashboard() {
           getAdminDashboardDoctorsSummary(),
           getAdminDashboardPatientsSummary(),
         ])
+        // Incomplete responses are treated like a failed load, never rendered half.
+        const record = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+        const overviewOk = record(overviewData) && ['patients', 'doctors', 'users', 'exceptions'].every(key => record((overviewData as unknown as Record<string, unknown>)[key]))
+        const healthOk = record(healthData) && typeof (healthData as unknown as Record<string, unknown>).status === 'string'
+        if (!overviewOk || !record(activityData) || !healthOk) throw new Error('Incomplete dashboard response')
         if (!cancelled) {
           setOverview(overviewData)
           setActivity(activityData)
           setHealth(healthData)
-          setDoctorsSummary(doctorsData)
-          setPatientsSummary(patientsData)
+          setDoctorsSummary(record(doctorsData) ? doctorsData : null)
+          setPatientsSummary(record(patientsData) ? patientsData : null)
           setError(null)
         }
       } catch (err) {
@@ -265,10 +270,10 @@ export default function AdminDashboard() {
         <StatCard
           title={t('totalDoctors')}
           value={overview.doctors.total}
-          subtitle={`Verified: ${overview.doctors.verified}`}
+          subtitle={t('verifiedCount', { count: overview.doctors.verified })}
           icon={ICONS.steth}
           color={T.green}
-          trend={overview.doctors.pending_verification > 0 ? { value: `${overview.doctors.pending_verification} pending`, positive: false } : undefined}
+          trend={overview.doctors.pending_verification > 0 ? { value: t('pendingCount', { count: overview.doctors.pending_verification }), positive: false } : undefined}
         />
         <StatCard
           title={t('totalUsers')}

@@ -1,11 +1,11 @@
 'use client'
 
+import BrandLogo from '@/components/branding/BrandLogo'
 import { useTranslations } from 'next-intl'
 
 type Translate = ReturnType<typeof useTranslations>
 import { useEffect, useState, useId } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { T } from '@/lib/tokens'
 import { ICONS } from '@/constants/icons'
@@ -230,27 +230,31 @@ function PasswordField({ label, value, onChange, error, showStrength, confirm }:
 // ─── Checkbox ──────────────────────────────────────────────────────────────────
 
 function Checkbox({ checked, onChange, children, error }: { checked: boolean; onChange: () => void; children: React.ReactNode; error?: boolean }) {
+  const labelId = useId()
+  // The sentence names the box; clicking it ticks the box too, except on its links.
+  const fromText = (event: React.MouseEvent<HTMLSpanElement>) => { if (!(event.target as HTMLElement).closest('a')) onChange() }
   return (
-    <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', cursor: 'pointer', userSelect: 'none' }}>
+    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', cursor: 'pointer', userSelect: 'none' }}>
       <div
         role="checkbox"
         aria-checked={checked}
+        aria-labelledby={labelId}
+        aria-invalid={error || undefined}
         tabIndex={0}
         onClick={onChange}
-        onKeyDown={e => e.key === ' ' && onChange()}
+        onKeyDown={event => { if (event.key === ' ') { event.preventDefault(); onChange() } }}
         style={{
           marginTop: '1px', width: '17px', height: '17px', borderRadius: '5px', flexShrink: 0,
           border: `1.5px solid ${error ? T.red : checked ? T.blue : "var(--border)"}`,
           background: checked ? T.blue : "var(--surface)",
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           transition: 'all 0.14s', boxShadow: checked ? '0 1px 4px rgba(32,181,223,0.25)' : 'none',
-          outline: 'none',
         }}
       >
         {checked && <Ico p={ICONS.check} size={9} sw={3} color="#fff" />}
       </div>
-      <span style={{ fontSize: '13px', color: T.slate, lineHeight: 1.55, letterSpacing: '-0.005em' }}>{children}</span>
-    </label>
+      <span id={labelId} onClick={fromText} style={{ fontSize: '13px', color: T.slate, lineHeight: 1.55, letterSpacing: '-0.005em' }}>{children}</span>
+    </div>
   )
 }
 
@@ -284,15 +288,7 @@ function LeftDecor() {
         {/* Logo */}
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: '48px' }}>
           <Link href='/' aria-label={t('qarevoHealthHome')} style={{ display: 'inline-flex', alignItems: 'center' }}>
-            <Image
-              src='/brand/Untitled design - 2026-08-03T165058.603.png'
-              alt='Qarevo Health'
-              width={160}
-              height={34}
-              priority
-              unoptimized
-              style={{ width: '160px', height: 'auto' }}
-            />
+            <BrandLogo tone='white' width={160} />
           </Link>
         </div>
 
@@ -519,7 +515,7 @@ export default function SignUpPage() {
 
       {/* Right: form */}
       <div style={{ flex: 1, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '48px 24px 64px', overflowY: 'auto' }}>
-        <div style={{ width: '100%', maxWidth: '500px' }}>
+        <div style={{ width: '100%', maxWidth: '500px', minWidth: 0 }}>
 
           {/* Back link */}
           <Link href="/auth" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: T.slate2, textDecoration: 'none', marginBottom: '28px', letterSpacing: '-0.01em' }}>
@@ -535,7 +531,7 @@ export default function SignUpPage() {
             borderRadius: '22px',
             border: "1px solid var(--border)",
             boxShadow: 'inset 0 1px 0 #fff, 0 4px 16px rgba(4,53,77,0.06), 0 24px 64px rgba(4,53,77,0.1), 0 48px 96px rgba(4,53,77,0.06)',
-            padding: '40px 40px 36px',
+            padding: 'clamp(22px, 6vw, 40px) clamp(18px, 5.5vw, 40px) clamp(22px, 5vw, 36px)',
           }}>
             {/* Header */}
             <div style={{ marginBottom: '28px' }}>
@@ -596,13 +592,10 @@ export default function SignUpPage() {
                 {/* Agreements */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '16px', borderRadius: '12px', background: "var(--surface-hover)", border: `1px solid ${agreementError ? 'rgba(220,38,38,0.3)' : T.borderFaint}` }}>
                   <Checkbox checked={terms} onChange={toggleTerms} error={submitted && !terms}>
-                    I understand this is a development test. Read the{' '}
-                    <Link href="/terms" style={{ color: T.link, fontWeight: 600, textDecoration: 'none' }}>{t('termsStatus')}</Link> {t('required')}
+                    {t.rich('consentTerms', { link: chunks => <Link href="/terms" style={{ color: T.link, fontWeight: 600, textDecoration: 'none' }}>{chunks}</Link> })}
                   </Checkbox>
                   <Checkbox checked={privacy} onChange={togglePrivacy} error={submitted && !privacy}>
-                    I will use synthetic test information only. Read the{' '}
-                    <Link href="/privacy" style={{ color: T.link, fontWeight: 600, textDecoration: 'none' }}>{t('privacyStatus')}</Link>
-                    {' '}(Required). Approved privacy and care consent texts are not yet published.
+                    {t.rich('consentPrivacy', { link: chunks => <Link href="/privacy" style={{ color: T.link, fontWeight: 600, textDecoration: 'none' }}>{chunks}</Link> })}
                   </Checkbox>
                   <Checkbox checked={marketing} onChange={toggleMarketing} error={false}>
                     {t('storeMyOptionalTestMarketing')}

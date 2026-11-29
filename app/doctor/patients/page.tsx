@@ -1,5 +1,6 @@
 'use client'
 
+import PagerText from '@/components/ui/PagerText'
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { T, Sh } from '@/lib/tokens'
@@ -233,7 +234,7 @@ export default function PatientsPage() {
 
           {/* Pagination */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '20px', paddingTop: '20px', borderTop: "1px solid var(--border)", flexWrap: 'wrap', gap: '12px' }}>
-            <p style={{ margin: 0, fontSize: '13px', color: T.slate2 }}>Page {patientsData.page} · Showing {visiblePatients.length} of {patientsData.filtered_count} patients</p>
+            <p style={{ margin: 0, fontSize: '13px', color: T.slate2 }}><PagerText kind='showingPatients' page={patientsData.page} shown={visiblePatients.length} total={patientsData.filtered_count} /></p>
             <div style={{ display: 'flex', gap: '8px' }}>
               <button
                 type="button"

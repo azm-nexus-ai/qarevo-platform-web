@@ -1,5 +1,6 @@
 'use client'
 
+import PagerText from '@/components/ui/PagerText'
 import SupportReference from '@/components/ui/SupportReference'
 import { useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
@@ -24,6 +25,6 @@ export default function ClinicalPatientDirectory({ selectLabel, selectedId, sele
     {resource.refreshing && <p role='status' className='mt-3 text-sm text-secondary'>{t('loading')}</p>}
     {unavailable && <div role='alert' className='mt-4 text-sm leading-7 text-danger'><p>{resource.errorMessage || t('unconfirmed')}</p><SupportReference requestId={resource.errorRequestId} /><PortalButton className='mt-3' disabled={disabled || resource.refreshing} onClick={() => { if (isCurrent()) resource.retry() }}>{t('retry')}</PortalButton></div>}
     {!resource.refreshing && !unavailable && !result.patients.length && <p role='status' className='mt-3 text-sm leading-7 text-secondary'>{query ? t('noMatch') : t('none')}</p>}
-    <nav aria-label={t('pages')} className='mt-4 flex flex-wrap items-center gap-3'><PortalButton disabled={disabled || resource.refreshing || unavailable || !result.hasPrevious} onClick={() => transition(page - 1, query)}>{t('previous')}</PortalButton><span className='text-sm text-secondary'>Page {page} · Up to 25 patients per page</span><PortalButton disabled={disabled || resource.refreshing || unavailable || !result.hasNext} onClick={() => transition(page + 1, query)}>{t('next')}</PortalButton></nav>
+    <nav aria-label={t('pages')} className='mt-4 flex flex-wrap items-center gap-3'><PortalButton disabled={disabled || resource.refreshing || unavailable || !result.hasPrevious} onClick={() => transition(page - 1, query)}>{t('previous')}</PortalButton><span className='text-sm text-secondary'><PagerText kind='upToPatients' page={page} size={25} /></span><PortalButton disabled={disabled || resource.refreshing || unavailable || !result.hasNext} onClick={() => transition(page + 1, query)}>{t('next')}</PortalButton></nav>
   </PortalCard>
 }

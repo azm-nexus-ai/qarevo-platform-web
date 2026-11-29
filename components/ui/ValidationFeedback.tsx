@@ -3,8 +3,12 @@
 import { useTranslations } from 'next-intl'
 
 export function focusValidation(form: Element) {
+  const before = document.activeElement
   // Wait for React to render the error state before moving keyboard focus.
   requestAnimationFrame(() => {
+    // Never pull focus out of a field the person has already moved to since submitting.
+    const now = document.activeElement
+    if (now !== before && now instanceof HTMLElement && form.contains(now) && now.matches('input, select, textarea, [contenteditable="true"]')) return
     const target = form.querySelector<HTMLElement>('[aria-invalid="true"]')
       || form.querySelector<HTMLElement>('[data-validation-summary]')
     if (!target) return

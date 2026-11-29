@@ -1,5 +1,6 @@
 'use client'
 
+import PagerText from '@/components/ui/PagerText'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -65,7 +66,7 @@ export default function DoctorLabNotifications() {
               </div>{actionState?.errorId === notice.id && <p role='alert' className='mt-3 text-sm leading-7 text-secondary'>{actionState.error}</p>}
             </li>
           })}</ol>}
-    <nav aria-label={t('pages')} className='mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-theme pt-4'><p className='text-sm text-secondary'>Page {cursors.length + 1} · Up to 25 updates per page</p><div className='flex flex-wrap gap-2'><PortalButton disabled={!cursors.length || resource.refreshing || Boolean(actionState?.pendingId)} onClick={() => { if (scope) setPagination({ scope, cursors: cursors.slice(0, -1) }) }}>{t('newer')}</PortalButton><PortalButton disabled={!page?.hasMore || resource.refreshing || Boolean(actionState?.pendingId)} onClick={() => { if (scope && page?.nextCursor) setPagination({ scope, cursors: [...cursors, page.nextCursor] }) }}>{t('older')}</PortalButton></div></nav>
+    <nav aria-label={t('pages')} className='mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-theme pt-4'><p className='text-sm text-secondary'><PagerText kind='upToUpdates' page={cursors.length + 1} size={25} /></p><div className='flex flex-wrap gap-2'><PortalButton disabled={!cursors.length || resource.refreshing || Boolean(actionState?.pendingId)} onClick={() => { if (scope) setPagination({ scope, cursors: cursors.slice(0, -1) }) }}>{t('newer')}</PortalButton><PortalButton disabled={!page?.hasMore || resource.refreshing || Boolean(actionState?.pendingId)} onClick={() => { if (scope && page?.nextCursor) setPagination({ scope, cursors: [...cursors, page.nextCursor] }) }}>{t('older')}</PortalButton></div></nav>
     <Link href='/doctor/lab-orders' className='mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-ink underline underline-offset-4'>{t('openOrders')}</Link>
   </PortalCard>
 }

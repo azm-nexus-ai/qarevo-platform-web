@@ -12,6 +12,11 @@ import styles from './AccountSecurity.module.css'
 
 type Session = { id: string; current: boolean; device_name: string; browser_name: string | null; operating_system: string | null; last_seen_at: string; created_at: string; expires_at: string }
 type Security = { password_change_available: boolean; mfa: { available: boolean; enabled: boolean; method: string | null; message: string }; sessions: Session[]; sessions_total: number }
+/** A response missing its parts is treated like a failed load, never rendered half. */
+function isSecurity(value: unknown): value is Security {
+  const v = value as Partial<Security> | null
+  return Boolean(v && typeof v === 'object' && v.mfa && typeof v.mfa === 'object' && Array.isArray(v.sessions))
+}
 type FieldKey = 'current' | 'password' | 'confirmation'
 type Confirmation = { path: string; method: 'POST' | 'DELETE'; title: string; description: string; action: string }
 
@@ -70,7 +75,8 @@ export default function AccountSecurity() {
     const current = () => action.isCurrent() && generation === loadGeneration.current
     setLoading(true); setError('')
     try {
-      const result = await apiGet<Security>('/api/v1/security')
+      const result = await apiGet<unknown>('/api/v1/security')
+      if (!isSecurity(result)) throw new Error(t('loadFailed'))
       if (current()) setData(result)
     } catch (failure) {
       if (current()) showError(getApiErrorDetail(failure) || t('loadFailed'), action, focusOnFailure)

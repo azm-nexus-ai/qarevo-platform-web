@@ -1,5 +1,6 @@
 'use client'
 
+import PagerText from '@/components/ui/PagerText'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
@@ -38,7 +39,7 @@ function QueueSection({ id, title, description, loading, error, retry, children 
 }
 function Pagination({ data, count, name, onPage }: { data: PageMetadata; count: number; name: string; onPage: (page: number) => void }) {
   return <div className='mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-theme pt-4'>
-    <p className='text-sm text-muted'>Page {data.page} · Showing {count} of {data.filtered_count}</p>
+    <p className='text-sm text-muted'><PagerText kind='showing' page={data.page} shown={count} total={data.filtered_count} /></p>
     <div className='flex gap-2'><PortalButton disabled={!data.has_previous} onClick={() => onPage(Math.max(1, data.page - 1))}>Previous {name}</PortalButton><PortalButton disabled={!data.has_next} onClick={() => onPage(data.page + 1)}>Next {name}</PortalButton></div>
   </div>
 }
@@ -66,7 +67,10 @@ export default function PhysicianWorkspace() {
   useEffect(() => {
     let current = true
     getDoctorWorkspace(statusFilter || undefined, { page: consultationPage, page_size: pageSize })
-      .then(data => { if (current) setWorkspace({key: consultationKey, data, error: ''}) })
+      .then(data => {
+        if (!data || !Array.isArray(data.consultations)) throw new Error('Incomplete workspace response')
+        if (current) setWorkspace({key: consultationKey, data, error: ''})
+      })
       .catch(failure => {
         if (!current) return
         if (isAuthError(failure)) { router.replace('/auth/doctor/login'); return }
@@ -80,7 +84,10 @@ export default function PhysicianWorkspace() {
     // CWS episodes have a separate lifecycle. A consultation status must never
     // be sent as an episode filter or hide unrelated assigned clinical work.
     getDoctorEpisodes(undefined, { page: episodePage, page_size: pageSize })
-      .then(data => { if (current) setEpisodes({key: episodeKey, data, error: ''}) })
+      .then(data => {
+        if (!data || !Array.isArray(data.episodes)) throw new Error('Incomplete episodes response')
+        if (current) setEpisodes({key: episodeKey, data, error: ''})
+      })
       .catch(failure => {
         if (!current) return
         if (isAuthError(failure)) { router.replace('/auth/doctor/login'); return }
