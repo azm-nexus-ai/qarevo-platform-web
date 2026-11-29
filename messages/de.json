@@ -372,7 +372,10 @@
       "stateVerifyAction": "Code eingeben",
       "stateReview": "Ihre E-Mail-Adresse ist bestätigt. Qarevo prüft gerade Ihr Konto. Sie erhalten eine E-Mail, sobald Sie sich anmelden können.",
       "secureClinicianVerificationCouldNot": "Die sichere Bestätigung konnte nicht gestartet werden. Bitte erneut versuchen.",
-      "qarevoHealthHome": "Qarevo Health Startseite"
+      "qarevoHealthHome": "Qarevo Health Startseite",
+      "chipEmailVerification": "E-Mail-Bestätigung",
+      "chipClinicianReview": "Ärztliche Prüfung",
+      "chipProtectedAccess": "Geschützter Zugang"
     },
     "adminSignIn": {
       "errors": {
@@ -443,9 +446,7 @@
       "back": "Zurück",
       "createYourQarevoAccount": "Ihr Qarevo-Konto erstellen",
       "secureAccessToIntelligentHealthcare": "Sicherer Zugang zu einer Versorgung, die sich nach Ihnen richtet.",
-      "termsStatus": "Status Nutzungsbedingungen",
       "required": "(erforderlich)",
-      "privacyStatus": "Status Datenschutz",
       "storeMyOptionalTestMarketing": "Marketing-Einwilligung für das Testkonto (optional)",
       "signIn": "Anmelden",
       "emailAddress": "E-Mail-Adresse",
@@ -480,7 +481,9 @@
       "syntheticDataOnly": "Nur synthetische Daten",
       "developmentPreview": "Entwicklungsvorschau",
       "testAccounts": "Testkonten",
-      "n8Chars": "8+ Zeichen"
+      "n8Chars": "8+ Zeichen",
+      "consentTerms": "Mir ist bewusst, dass dies ein Entwicklungstest ist. Lesen Sie den <link>Status Nutzungsbedingungen</link> (erforderlich)",
+      "consentPrivacy": "Ich verwende ausschließlich synthetische Testdaten. Lesen Sie den <link>Status Datenschutz</link> (erforderlich). Freigegebene Datenschutz- und Behandlungseinwilligungen sind noch nicht veröffentlicht."
     },
     "forgotPassword": {
       "recoverAccessSafely": "Zugang sicher wiederherstellen.",

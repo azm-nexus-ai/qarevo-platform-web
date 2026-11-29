@@ -230,27 +230,31 @@ function PasswordField({ label, value, onChange, error, showStrength, confirm }:
 // ─── Checkbox ──────────────────────────────────────────────────────────────────
 
 function Checkbox({ checked, onChange, children, error }: { checked: boolean; onChange: () => void; children: React.ReactNode; error?: boolean }) {
+  const labelId = useId()
+  // The sentence names the box; clicking it ticks the box too, except on its links.
+  const fromText = (event: React.MouseEvent<HTMLSpanElement>) => { if (!(event.target as HTMLElement).closest('a')) onChange() }
   return (
-    <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', cursor: 'pointer', userSelect: 'none' }}>
+    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', cursor: 'pointer', userSelect: 'none' }}>
       <div
         role="checkbox"
         aria-checked={checked}
+        aria-labelledby={labelId}
+        aria-invalid={error || undefined}
         tabIndex={0}
         onClick={onChange}
-        onKeyDown={e => e.key === ' ' && onChange()}
+        onKeyDown={event => { if (event.key === ' ') { event.preventDefault(); onChange() } }}
         style={{
           marginTop: '1px', width: '17px', height: '17px', borderRadius: '5px', flexShrink: 0,
           border: `1.5px solid ${error ? T.red : checked ? T.blue : "var(--border)"}`,
           background: checked ? T.blue : "var(--surface)",
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           transition: 'all 0.14s', boxShadow: checked ? '0 1px 4px rgba(32,181,223,0.25)' : 'none',
-          outline: 'none',
         }}
       >
         {checked && <Ico p={ICONS.check} size={9} sw={3} color="#fff" />}
       </div>
-      <span style={{ fontSize: '13px', color: T.slate, lineHeight: 1.55, letterSpacing: '-0.005em' }}>{children}</span>
-    </label>
+      <span id={labelId} onClick={fromText} style={{ fontSize: '13px', color: T.slate, lineHeight: 1.55, letterSpacing: '-0.005em' }}>{children}</span>
+    </div>
   )
 }
 
@@ -588,13 +592,10 @@ export default function SignUpPage() {
                 {/* Agreements */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '16px', borderRadius: '12px', background: "var(--surface-hover)", border: `1px solid ${agreementError ? 'rgba(220,38,38,0.3)' : T.borderFaint}` }}>
                   <Checkbox checked={terms} onChange={toggleTerms} error={submitted && !terms}>
-                    I understand this is a development test. Read the{' '}
-                    <Link href="/terms" style={{ color: T.link, fontWeight: 600, textDecoration: 'none' }}>{t('termsStatus')}</Link> {t('required')}
+                    {t.rich('consentTerms', { link: chunks => <Link href="/terms" style={{ color: T.link, fontWeight: 600, textDecoration: 'none' }}>{chunks}</Link> })}
                   </Checkbox>
                   <Checkbox checked={privacy} onChange={togglePrivacy} error={submitted && !privacy}>
-                    I will use synthetic test information only. Read the{' '}
-                    <Link href="/privacy" style={{ color: T.link, fontWeight: 600, textDecoration: 'none' }}>{t('privacyStatus')}</Link>
-                    {' '}(Required). Approved privacy and care consent texts are not yet published.
+                    {t.rich('consentPrivacy', { link: chunks => <Link href="/privacy" style={{ color: T.link, fontWeight: 600, textDecoration: 'none' }}>{chunks}</Link> })}
                   </Checkbox>
                   <Checkbox checked={marketing} onChange={toggleMarketing} error={false}>
                     {t('storeMyOptionalTestMarketing')}

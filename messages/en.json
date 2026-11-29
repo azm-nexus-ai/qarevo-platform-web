@@ -372,7 +372,10 @@
       "stateVerifyAction": "Enter the code",
       "stateReview": "Your email address is confirmed. Qarevo is reviewing your account. You will receive an email once you can sign in.",
       "secureClinicianVerificationCouldNot": "Secure clinician verification could not be started. Please retry.",
-      "qarevoHealthHome": "Qarevo Health home"
+      "qarevoHealthHome": "Qarevo Health home",
+      "chipEmailVerification": "Email verification",
+      "chipClinicianReview": "Clinician review",
+      "chipProtectedAccess": "Protected access"
     },
     "adminSignIn": {
       "errors": {
@@ -443,9 +446,7 @@
       "back": "Back",
       "createYourQarevoAccount": "Create your Qarevo Account",
       "secureAccessToIntelligentHealthcare": "Secure access to intelligent healthcare built around you.",
-      "termsStatus": "terms status",
       "required": "(Required)",
-      "privacyStatus": "privacy status",
       "storeMyOptionalTestMarketing": "Marketing consent for the test account (optional)",
       "signIn": "Sign In",
       "emailAddress": "Email Address",
@@ -480,7 +481,9 @@
       "syntheticDataOnly": "Synthetic Data Only",
       "developmentPreview": "Development Preview",
       "testAccounts": "Test Accounts",
-      "n8Chars": "8+ chars"
+      "n8Chars": "8+ chars",
+      "consentTerms": "I understand this is a development test. Read the <link>terms status</link> (Required)",
+      "consentPrivacy": "I will use synthetic test information only. Read the <link>privacy status</link> (Required). Approved privacy and care consent texts are not yet published."
     },
     "forgotPassword": {
       "recoverAccessSafely": "Recover access safely.",

@@ -161,7 +161,7 @@ function LeftPanel() {
       </div>
 
       <div style={{ position: 'relative', zIndex: 1, textAlign: 'center' }}>
-        <BrandScene3D size={230} tone='dark' />
+        <BrandScene3D size={230} tone='dark' className='doctor-login-scene' />
         <h2 style={{ fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", fontSize: '24px', fontWeight: 800, color: '#fff', letterSpacing: '-0.035em', lineHeight: 1.18, margin: '20px 0 12px' }}>
           {t('panelTitle')}
         </h2>
@@ -172,7 +172,7 @@ function LeftPanel() {
 
       <div style={{ position: 'relative', zIndex: 1 }}>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          {['Email verification', 'Clinician review', 'Protected access'].map(b => (
+          {[t('chipEmailVerification'), t('chipClinicianReview'), t('chipProtectedAccess')].map(b => (
             <span key={b} style={{ padding: '4px 12px', borderRadius: '100px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', fontSize: "13px", fontWeight: 600, color: "rgba(255,255,255,0.78)", letterSpacing: '0.04em' }}>{b}</span>
           ))}
         </div>
@@ -269,7 +269,7 @@ export default function DoctorLoginPage() {
 
   return (
     <div style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex' }}>
-      <style>{`* { box-sizing: border-box; } input::placeholder { color: var(--text-muted); } @media (max-width: 860px) { .doctor-login-left { display: none !important; } }`}</style>
+      <style>{`* { box-sizing: border-box; } input::placeholder { color: var(--text-muted); } @media (max-width: 860px) { .doctor-login-left { display: none !important; } } .doctor-login-scene { --size: clamp(110px, calc(100vh - 730px), 230px) !important; } @media (max-height: 760px) { .doctor-login-scene { display: none !important; } }`}</style>
 
       {/* Left panel */}
       <div className="doctor-login-left">
