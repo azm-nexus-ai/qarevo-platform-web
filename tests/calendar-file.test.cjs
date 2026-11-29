@@ -21,7 +21,7 @@ test('an appointment becomes a valid iCalendar event in UTC with a 30-minute rem
 test('text is escaped and long lines are folded to 75 octets', () => {
   const file = calendarFile(base), unfolded = file.replace(/\r\n /g, '')
   assert.ok(unfolded.includes('SUMMARY:Video-Sprechstunde: Dr. Synthetic\\, Beispiel'))
-  assert.ok(unfolded.includes('früher da sein\; danke'))
+  assert.ok(unfolded.includes('früher da sein\\; danke'))
   assert.ok(unfolded.includes('Qarevo Health.\\nBitte'))
   for (const line of file.split('\r\n')) assert.ok(new TextEncoder().encode(line).length <= 75, line)
 })

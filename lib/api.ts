@@ -45,6 +45,26 @@ export class ApiError extends Error {
     }
 }
 
+/**
+ * A successful response that lacks the parts a page needs. Its message is empty, so callers that
+ * show `getApiErrorDetail(error) || t('…failed')` fall back to their own translated failure text
+ * and the page shows its normal error state instead of rendering half a record.
+ */
+export class IncompleteResponseError extends Error {
+    constructor() {
+        super("");
+        this.name = "IncompleteResponseError";
+    }
+}
+
+/** Returns `value` typed as `T` when `isComplete` accepts it; otherwise throws IncompleteResponseError. */
+export function requireComplete<T>(value: unknown, isComplete: (value: Record<string, unknown>) => boolean): T {
+    if (!value || typeof value !== "object" || Array.isArray(value) || !isComplete(value as Record<string, unknown>)) {
+        throw new IncompleteResponseError();
+    }
+    return value as T;
+}
+
 export function getApiErrorRequestId(error: unknown): string | null {
     return error instanceof ApiError ? error.requestId : null;
 }
@@ -1147,9 +1167,9 @@ export async function getDoctorEpisodes(
 export async function getDoctorEpisodeClinicalContext(
     episodeId: string,
 ): Promise<DoctorEpisodeClinicalContextResponse> {
-    return apiGet<DoctorEpisodeClinicalContextResponse>(
-        `/api/v1/doctor/episodes/${episodeId}/clinical-context`,
-    );
+    const value = await apiGet<unknown>(`/api/v1/doctor/episodes/${episodeId}/clinical-context`);
+    return requireComplete<DoctorEpisodeClinicalContextResponse>(value, data =>
+        Boolean(data.episode && typeof data.episode === "object") && Array.isArray(data.field_values) && Array.isArray(data.ai_drafts));
 }
 
 export type AIDraftActionRequest = {
@@ -1201,9 +1221,8 @@ export type EpisodeTimelineResponse = {
 export async function getEpisodeTimeline(
   episodeId: string,
 ): Promise<EpisodeTimelineResponse> {
-  return apiGet<EpisodeTimelineResponse>(
-    `/api/v1/doctor/episodes/${episodeId}/timeline`,
-  );
+  const value = await apiGet<unknown>(`/api/v1/doctor/episodes/${episodeId}/timeline`);
+  return requireComplete<EpisodeTimelineResponse>(value, data => Array.isArray(data.events));
 }
 
 const doctorProfileRequests = new Map<string, Promise<DoctorProfileResponse>>();
@@ -1227,12 +1246,15 @@ export async function updateDoctorProfile(body: DoctorProfileUpdate): Promise<Do
     return result;
 }
 
+const isDoctorSettings = (data: Record<string, unknown>) =>
+    Array.isArray(data.available_days) && typeof data.working_hours_start === "string" && typeof data.working_hours_end === "string";
+
 export async function getDoctorSettings(): Promise<DoctorSettingsResponse> {
-    return apiGet<DoctorSettingsResponse>("/api/v1/doctor/settings");
+    return requireComplete<DoctorSettingsResponse>(await apiGet<unknown>("/api/v1/doctor/settings"), isDoctorSettings);
 }
 
 export async function updateDoctorSettings(body: DoctorSettingsUpdate): Promise<DoctorSettingsResponse> {
-    return apiPut<DoctorSettingsResponse, DoctorSettingsUpdate>("/api/v1/doctor/settings", body);
+    return requireComplete<DoctorSettingsResponse>(await apiPut<unknown, DoctorSettingsUpdate>("/api/v1/doctor/settings", body), isDoctorSettings);
 }
 
 export async function getDoctorAppointments(
@@ -1307,7 +1329,9 @@ export type ConsultationServiceUpdate = Partial<{
 }>;
 
 export async function getDoctorConsultationServices(): Promise<ConsultationService[]> {
-    return apiGet<ConsultationService[]>("/api/v1/doctor/consultation-services");
+    const services = await apiGet<unknown>("/api/v1/doctor/consultation-services");
+    if (!Array.isArray(services)) throw new IncompleteResponseError();
+    return services as ConsultationService[];
 }
 
 export async function createDoctorConsultationService(body: ConsultationServiceCreate): Promise<ConsultationService> {
@@ -1337,6 +1361,8 @@ export async function completeDoctorConsultation(
     );
 }
 
+const isDoctorPatients = (data: Record<string, unknown>) => Array.isArray(data.patients);
+
 export async function getDoctorPatients(
     status?: string,
     pagination: PaginationParams = {},
@@ -1348,14 +1374,14 @@ export async function getDoctorPatients(
         const body: Record<string, string | number | boolean | null> = { q: query.trim(), page: pagination.page ?? 1, page_size: pagination.page_size ?? 25 };
         if (status) body.status = status;
         if (patientId) body.patient_id = patientId;
-        return apiReadPost<DoctorPatientsResponse>('/api/v1/doctor/patients/search', body, signal);
+        return requireComplete<DoctorPatientsResponse>(await apiReadPost<unknown>('/api/v1/doctor/patients/search', body, signal), isDoctorPatients);
     }
     const params = new URLSearchParams();
     if (status) params.set("status", status);
     if (patientId) params.set("patient_id", patientId);
     params.set("page", String(pagination.page ?? 1));
     params.set("page_size", String(pagination.page_size ?? 25));
-    return apiGet<DoctorPatientsResponse>(`/api/v1/doctor/patients?${params.toString()}`, undefined, signal);
+    return requireComplete<DoctorPatientsResponse>(await apiGet<unknown>(`/api/v1/doctor/patients?${params.toString()}`, undefined, signal), isDoctorPatients);
 }
 
 export async function verifyDoctorEmailCode(body: VerifyEmailCodeRequest): Promise<VerifyEmailCodeResponse> {
@@ -1445,7 +1471,8 @@ export async function getDoctorMessages(pagination: PaginationParams = {}): Prom
     const params = new URLSearchParams();
     params.set("page", String(pagination.page ?? 1));
     params.set("page_size", String(pagination.page_size ?? 20));
-    return apiGet<ConversationsResponse>(`/api/v1/doctor/messages?${params.toString()}`);
+    const value = await apiGet<unknown>(`/api/v1/doctor/messages?${params.toString()}`);
+    return requireComplete<ConversationsResponse>(value, data => Array.isArray(data.conversations));
 }
 
 export async function sendDoctorMessage(body: SendDoctorMessageRequest): Promise<PortalConversation> {
@@ -1485,7 +1512,8 @@ export async function submitPatientEpisodeIntake(episodeId: string, fieldValues?
 }
 
 export async function getPatientEpisode(episodeId: string): Promise<EpisodeResponse> {
-  return apiGet<EpisodeResponse>(`/api/v1/patient/episodes/${episodeId}`);
+  const value = await apiGet<unknown>(`/api/v1/patient/episodes/${episodeId}`);
+  return requireComplete<EpisodeResponse>(value, data => typeof data.id === "string" && typeof data.status === "string");
 }
 
 export async function getPatientEpisodeIntake(episodeId: string): Promise<Record<string, unknown>> {
@@ -1514,7 +1542,8 @@ export type PatientEpisodeTimelineResponse = {
 };
 
 export async function getPatientEpisodeTimeline(episodeId: string): Promise<PatientEpisodeTimelineResponse> {
-  return apiGet<PatientEpisodeTimelineResponse>(`/api/v1/patient/episodes/${episodeId}/timeline`);
+  const value = await apiGet<unknown>(`/api/v1/patient/episodes/${episodeId}/timeline`);
+  return requireComplete<PatientEpisodeTimelineResponse>(value, data => Array.isArray(data.events));
 }
 
 export type PatientEpisodeField = {
@@ -1538,7 +1567,8 @@ export type PatientEpisodeFieldsResponse = {
 };
 
 export async function getPatientEpisodeFields(episodeId: string): Promise<PatientEpisodeFieldsResponse> {
-  return apiGet<PatientEpisodeFieldsResponse>(`/api/v1/patient/episodes/${episodeId}/fields`);
+  const value = await apiGet<unknown>(`/api/v1/patient/episodes/${episodeId}/fields`);
+  return requireComplete<PatientEpisodeFieldsResponse>(value, data => Array.isArray(data.fields));
 }
 
 // Medical Records File Upload/Download
@@ -2737,7 +2767,8 @@ export async function getAdminUsers(
     if (search) params.set("search", search);
     params.set("limit", String(limit));
     params.set("offset", String(offset));
-    return apiGet<AdminUsersListResponse>(`/api/v1/admin/admin-users?${params.toString()}`);
+    const value = await apiGet<unknown>(`/api/v1/admin/admin-users?${params.toString()}`);
+    return requireComplete<AdminUsersListResponse>(value, data => Array.isArray(data.admin_users) && typeof data.total === "number");
 }
 
 export async function getAdminUser(adminId: string): Promise<AdminUser> {
@@ -2935,7 +2966,8 @@ export async function getAdminConfigs(
     if (search) params.set("search", search);
     params.set("limit", String(limit));
     params.set("offset", String(offset));
-    return apiGet<AdminConfigsListResponse>(`/api/v1/admin/system-config?${params.toString()}`);
+    const value = await apiGet<unknown>(`/api/v1/admin/system-config?${params.toString()}`);
+    return requireComplete<AdminConfigsListResponse>(value, data => Array.isArray(data.configs));
 }
 
 export async function getAdminConfig(key: string): Promise<AdminSystemConfig> {

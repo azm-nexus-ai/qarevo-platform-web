@@ -1186,7 +1186,9 @@
     "bookingConfirmationUnavailable": "Booking confirmation unavailable",
     "assignedClinician": "Assigned clinician",
     "yourClinician": "your clinician",
-    "savedStatus": "Saved status: {status}"
+    "savedStatus": "Saved status: {status}",
+    "verifyingYourBooking": "Verifying your booking",
+    "yourConsultationIsBooked": "Your consultation is booked"
   },
   "bookingSafety": {
     "ifThisIsAnEmergency": "If this is an emergency, call 112 now.",

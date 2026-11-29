@@ -1186,7 +1186,9 @@
     "bookingConfirmationUnavailable": "Buchungsbestätigung nicht verfügbar",
     "assignedClinician": "Zugeordnete Ärztin / zugeordneter Arzt",
     "yourClinician": "Ihre Ärztin bzw. Ihr Arzt",
-    "savedStatus": "Gespeicherter Status: {status}"
+    "savedStatus": "Gespeicherter Status: {status}",
+    "verifyingYourBooking": "Buchung wird geprüft",
+    "yourConsultationIsBooked": "Ihre Sprechstunde ist gebucht"
   },
   "bookingSafety": {
     "ifThisIsAnEmergency": "Wenn es sich um einen Notfall handelt, rufen Sie jetzt die 112 an.",

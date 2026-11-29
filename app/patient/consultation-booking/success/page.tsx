@@ -1,6 +1,6 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import { appointmentStatusKey } from '@/lib/appointment-status'
 import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -8,6 +8,8 @@ import { useSearchParams } from 'next/navigation'
 import { apiGet, getApiErrorDetail } from '@/lib/api'
 import PatientPortalShell from '@/components/patient/PatientPortalShell'
 import { PATIENT_ROUTES } from '@/constants/patient-navigation'
+import { calendarFile } from '@/lib/calendar-file'
+import BrandLoader3D from '@/components/brand/BrandLoader3D'
 
 type SavedAppointment = {
   id: string; provider_id: string | null; provider_name: string | null; specialty: string | null
@@ -16,6 +18,8 @@ type SavedAppointment = {
 
 function SavedBooking({ id }: { id: string }) {
   const t = useTranslations('bookingSuccess')
+  const tDetails = useTranslations('patientAppointmentDetails')
+  const format = useFormatter()
   const tStatus = useTranslations('appointmentStatus')
   const appointmentStatus = (status?: string | null) => { const key = appointmentStatusKey(status); return key ? tStatus(key) : status?.replaceAll('_', ' ') || tStatus('unavailable') }
   const [appointment, setAppointment] = useState<SavedAppointment | null>(null)
@@ -35,20 +39,20 @@ function SavedBooking({ id }: { id: string }) {
     return () => { active = false }
   }, [id, revision, t])
   const confirmed = appointment && ['BOOKED','SCHEDULED','CONFIRMED'].includes(appointment.status || '')
-  const title = loading ? 'Verifying your booking' : confirmed ? 'Your consultation is booked' : appointment ? t('yourAppointmentStatus') : t('bookingConfirmationUnavailable')
+  const title = loading ? t('verifyingYourBooking') : confirmed ? t('yourConsultationIsBooked') : appointment ? t('yourAppointmentStatus') : t('bookingConfirmationUnavailable')
   const zone = appointment?.time_zone || 'Europe/Berlin'
   const formatDate = (value: string) => {
-    try { return new Date(value).toLocaleString('en-GB', {dateStyle:'full',timeStyle:'short',timeZone:zone}) }
-    catch { return new Date(value).toLocaleString('en-GB', {timeZone:'Europe/Berlin'}) }
+    try { return format.dateTime(new Date(value), { dateStyle: 'full', timeStyle: 'short', timeZone: zone }) }
+    catch { return format.dateTime(new Date(value), { dateStyle: 'full', timeStyle: 'short', timeZone: 'Europe/Berlin' }) }
   }
   function downloadCalendar() {
     if (!appointment) return
-    const date = (value:string) => new Date(value).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z')
-    const escape = (value:string) => value.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/[;,]/g,'\\$&')
-    const text = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Qarevo Health//Appointments//EN','BEGIN:VEVENT',`UID:${appointment.id}@qarevo-appointments`,`DTSTAMP:${date(new Date().toISOString())}`,`DTSTART:${date(appointment.start_at)}`,`DTEND:${date(appointment.end_at)}`,`SUMMARY:${escape('Qarevo consultation with '+(appointment.provider_name || t('yourClinician')))}`,'END:VEVENT','END:VCALENDAR',''].join('\r\n')
-    const url = URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}))
-    const anchor = document.createElement('a'); anchor.href=url; anchor.download='qarevo-appointment.ics'; anchor.click()
-    setTimeout(()=>URL.revokeObjectURL(url),0)
+    const doctor = appointment.provider_name || t('assignedClinician')
+    const url = `${window.location.origin}/patient/appointment-details?appointmentId=${encodeURIComponent(appointment.id)}`
+    const body = calendarFile({ uid: appointment.id, start: appointment.start_at, end: appointment.end_at, title: tDetails('calendarTitle', { doctor }), description: tDetails('calendarDescription', { url }), url })
+    const anchor = document.createElement('a'), href = URL.createObjectURL(new Blob([body], { type: 'text/calendar;charset=utf-8' }))
+    anchor.href = href; anchor.download = `qarevo-appointment-${appointment.start_at.slice(0, 10)}.ics`; anchor.click()
+    window.setTimeout(() => URL.revokeObjectURL(href), 1000)
   }
   return <PatientPortalShell eyebrow={t('consultationBooking')} title={title} description={t('yourSavedAppointmentIsThe')}>
     <section aria-busy={loading} className='rounded-3xl border border-theme bg-surface p-5 md:p-8'>
@@ -56,9 +60,14 @@ function SavedBooking({ id }: { id: string }) {
       {!loading && !id && <p role='alert'>{t('noSavedAppointmentWasSelected')}</p>}
       {error && <div role='alert'><p>{error}</p><button className='mt-4 min-h-11 rounded-xl border border-theme px-4 text-link' onClick={()=>{setError(''); setAppointment(null); setLoading(true); setRevision(value=>value+1)}}>{t('retryLoadingBooking')}</button></div>}
       {appointment && <>
-        <p className='text-sm font-semibold text-muted'>{t('savedStatus', { status: appointmentStatus(appointment.status) })}</p>
-        <h2 className='mt-3 text-2xl font-semibold tracking-tight'>{appointment.provider_name || t('assignedClinician')}</h2>
-        {appointment.specialty && <p className='mt-2 text-muted'>{appointment.specialty}</p>}
+        <div className='flex items-start gap-5'>
+          <div className='min-w-0 flex-1'>
+            <p className='text-sm font-semibold text-muted'>{t('savedStatus', { status: appointmentStatus(appointment.status) })}</p>
+            <h2 className='mt-3 text-2xl font-semibold tracking-tight'>{appointment.provider_name || t('assignedClinician')}</h2>
+            {appointment.specialty && <p className='mt-2 text-muted'>{appointment.specialty}</p>}
+          </div>
+          {confirmed && <span className='hidden shrink-0 sm:block'><BrandLoader3D size={72} motion='float' /></span>}
+        </div>
         <dl className='my-6 grid gap-5 sm:grid-cols-2'>
           <div><dt className='text-sm text-muted'>{t('starts')}</dt><dd className='mt-1 font-medium'>{formatDate(appointment.start_at)}</dd></div>
           <div><dt className='text-sm text-muted'>{t('ends')}</dt><dd className='mt-1 font-medium'>{formatDate(appointment.end_at)}</dd></div>

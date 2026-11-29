@@ -2,7 +2,7 @@
 // Content is clinical content owned by authorised administrators; this module
 // only transports and validates its shape. Outcomes are computed by the API.
 
-import { apiGet, apiPost, apiPut } from '@/lib/api'
+import { apiGet, apiPost, apiPut, requireComplete } from '@/lib/api'
 
 export type SafetyRoute = 'EMERGENCY' | 'URGENT' | 'IN_PERSON'
 export type SafetyOutcome = SafetyRoute | 'CONTINUE'
@@ -70,9 +70,12 @@ export type Grant = {
 }
 
 const base = '/api/v1/admin/clinical-safety'
-export const getMySafetyPermissions = () => apiGet<MyPermissions>(`${base}/me`)
-export const listSafetyVersions = () => apiGet<{ versions: VersionSummary[] }>(`${base}/versions`)
-export const getSafetyVersion = (id: string) => apiGet<VersionDetail>(`${base}/versions/${encodeURIComponent(id)}`)
+export const getMySafetyPermissions = () => apiGet<unknown>(`${base}/me`)
+  .then(value => requireComplete<MyPermissions>(value, data => Array.isArray(data.permissions)))
+export const listSafetyVersions = () => apiGet<unknown>(`${base}/versions`)
+  .then(value => requireComplete<{ versions: VersionSummary[] }>(value, data => Array.isArray(data.versions)))
+export const getSafetyVersion = (id: string) => apiGet<unknown>(`${base}/versions/${encodeURIComponent(id)}`)
+  .then(value => requireComplete<VersionDetail>(value, data => Array.isArray((data.content as { questions?: unknown } | null)?.questions) && Boolean(data.can && typeof data.can === 'object') && Array.isArray(data.audit)))
 export const createSafetyDraft = (body: { locale: string; title: string; content: SafetyContent; change_note?: string; based_on_version_id?: string }) =>
   apiPost<VersionDetail>(`${base}/versions`, body)
 export const updateSafetyDraft = (id: string, body: { lock_version: number; title: string; content: SafetyContent; change_note?: string }) =>
@@ -83,7 +86,8 @@ export const publishSafetyVersion = (id: string, lockVersion: number) =>
   apiPost<VersionDetail>(`${base}/versions/${encodeURIComponent(id)}/publish`, { lock_version: lockVersion })
 export const retireSafetyVersion = (id: string, lockVersion: number, reason?: string) =>
   apiPost<VersionDetail>(`${base}/versions/${encodeURIComponent(id)}/retire`, { lock_version: lockVersion, reason })
-export const listSafetyGrants = () => apiGet<{ grants: Grant[] }>(`${base}/grants`)
+export const listSafetyGrants = () => apiGet<unknown>(`${base}/grants`)
+  .then(value => requireComplete<{ grants: Grant[] }>(value, data => Array.isArray(data.grants)))
 export const grantSafetyPermission = (adminId: string, permission: 'AUTHOR' | 'APPROVE') =>
   apiPost<{ id: string }>(`${base}/grants`, { admin_id: adminId, permission })
 export const revokeSafetyPermission = (grantId: string) => apiPost<{ id: string }>(`${base}/grants/${encodeURIComponent(grantId)}/revoke`)

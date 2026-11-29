@@ -3,7 +3,7 @@ export type CalendarEvent = { uid: string; start: string; end: string; title: st
 
 const stamp = (value: Date) => value.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
 /** Text values escape backslash, semicolon, comma and newlines. */
-const text = (value: string) => value.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
+const text = (value: string) => value.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
 /** Lines longer than 75 octets fold with CRLF + space. */
 function fold(line: string) {
   const out: string[] = []

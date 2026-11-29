@@ -1,6 +1,6 @@
 'use client'
 
-import { useLocale, useTranslations } from 'next-intl'
+import { useLocale, useNow, useTranslations } from 'next-intl'
 import { appointmentStatusKey } from '@/lib/appointment-status'
 import { Suspense, useState } from 'react'
 import Link from 'next/link'
@@ -34,13 +34,14 @@ function AppointmentDetails() {
   const [rescheduleFor, setRescheduleFor] = useState<string | null>(null)
   const active = appointment && ['BOOKED', 'SCHEDULED', 'CONFIRMED'].includes(appointment.status || '')
   const locale = useLocale(), dateLocale = locale.startsWith('de') ? 'de-DE' : 'en-GB'
+  const now = useNow({ updateInterval: 60_000 })
   const formatTime = (value: string) => new Date(value).toLocaleString(dateLocale, {
     weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit',
     timeZone: appointment?.time_zone || 'Europe/Berlin',
   })
   /** "in 2 days" / "in 3 Stunden": the nearest sensible unit, only for upcoming appointments. */
   const startsIn = (value: string) => {
-    const minutes = Math.round((new Date(value).getTime() - Date.now()) / 60000)
+    const minutes = Math.round((new Date(value).getTime() - now.getTime()) / 60000)
     if (!Number.isFinite(minutes) || minutes < 0) return null
     const format = new Intl.RelativeTimeFormat(dateLocale, { numeric: 'auto' })
     return minutes < 90 ? format.format(minutes, 'minute') : minutes < 36 * 60 ? format.format(Math.round(minutes / 60), 'hour') : format.format(Math.round(minutes / 1440), 'day')
@@ -51,7 +52,7 @@ function AppointmentDetails() {
     const url = `${window.location.origin}/patient/appointment-details?appointmentId=${encodeURIComponent(appointment.id)}`
     const body = calendarFile({ uid: appointment.id, start: appointment.start_at, end: appointment.end_at, title: t('calendarTitle', { doctor }), description: t('calendarDescription', { url }), url })
     const link = document.createElement('a'), href = URL.createObjectURL(new Blob([body], { type: 'text/calendar;charset=utf-8' }))
-    link.href = href; link.download = `qarevo-termin-${appointment.start_at.slice(0, 10)}.ics`; link.click()
+    link.href = href; link.download = `qarevo-appointment-${appointment.start_at.slice(0, 10)}.ics`; link.click()
     window.setTimeout(() => URL.revokeObjectURL(href), 1000)
   }
   return <PatientPortalShell title={t('appointmentDetails')} description={t('yourSavedAppointmentCareTeam')}>

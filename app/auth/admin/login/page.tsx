@@ -112,7 +112,8 @@ export default function AdminLoginPage() {
         background: "var(--surface)",
         backdropFilter: 'blur(22px) saturate(180%)',
         WebkitBackdropFilter: 'blur(22px) saturate(180%)',
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.92), 0 2px 8px rgba(4,53,77,0.06), 0 14px 34px rgba(4,53,77,0.10), 0 40px 84px rgba(4,53,77,0.08)',
+        border: '1px solid var(--border)',
+        boxShadow: 'var(--shadow-card), var(--shadow-float)',
         padding: 'clamp(22px, 5vw, 40px)',
         borderRadius: '20px',
       }}>
