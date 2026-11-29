@@ -264,14 +264,14 @@ export default function DoctorLoginPage() {
       type="button"
       onClick={() => setShowPassword(s => !s)}
       aria-label={showPassword ? t('hidePassword') : t('showPassword')}
-      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: T.slate2, display: 'flex' }}
+      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '5px', margin: '-5px', color: T.slate2, display: 'flex' }}
     >
       <Ico p={showPassword ? ICONS.eyeOff : ICONS.eye} size={14} sw={1.75} />
     </button>
   )
 
   return (
-    <div style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex' }}>
+    <main style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex' }}>
       <style>{`* { box-sizing: border-box; } input::placeholder { color: var(--text-muted); } @media (max-width: 860px) { .doctor-login-left { display: none !important; } } .doctor-login-scene { --size: clamp(110px, calc(100vh - 640px), 230px) !important; } @media (max-height: 760px) { .doctor-login-scene { display: none !important; } }`}</style>
 
       {/* Left panel */}
@@ -423,6 +423,6 @@ export default function DoctorLoginPage() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   )
 }

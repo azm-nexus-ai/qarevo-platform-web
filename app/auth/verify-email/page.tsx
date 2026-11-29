@@ -368,7 +368,7 @@ export default function VerifyEmailPage() {
   const m = email ? masked(email) : 'your email address'
 
   return (
-    <div style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px 20px 56px' }}>
+    <main style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px 20px 56px' }}>
       <style>{`
         * { box-sizing: border-box; }
         input[type=text], input[type=number] { -webkit-tap-highlight-color: transparent; }
@@ -762,6 +762,6 @@ export default function VerifyEmailPage() {
           </div>
         </div>
       )}
-    </div>
+    </main>
   )
 }

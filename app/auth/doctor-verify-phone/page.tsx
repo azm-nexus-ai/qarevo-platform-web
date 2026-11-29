@@ -425,8 +425,8 @@ function DoctorVerifyPhonePageContent() {
 
 export default function DoctorVerifyPhonePage() {
   return (
-    <Suspense>
+    <main><Suspense>
       <DoctorVerifyPhonePageContent />
-    </Suspense>
+    </Suspense></main>
   )
 }

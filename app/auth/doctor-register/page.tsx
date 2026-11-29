@@ -398,10 +398,9 @@ export default function DoctorRegisterPage() {
   const pwToggle = (
     <button
       type="button"
-      tabIndex={-1}
       onClick={() => setShowPassword(s => !s)}
       aria-label={showPassword ? t('hidePasswordLabel') : t('showPasswordLabel')}
-      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: T.slate2, display: 'flex' }}
+      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '5px', margin: '-5px', color: T.slate2, display: 'flex' }}
     >
       <Ico p={showPassword ? ICONS.eyeOff : ICONS.eye} size={14} sw={1.75} />
     </button>
