@@ -146,7 +146,10 @@ function LeftPanel() {
       height: '100vh',
       display: 'flex',
       flexDirection: 'column',
-      justifyContent: 'space-between',
+      // Top-aligned with fixed gaps, not spread to the bottom: the panel starts below the
+      // appearance bar, so anything pinned to its bottom edge would sit under the fold.
+      justifyContent: 'flex-start',
+      gap: 'clamp(20px, 4vh, 40px)',
       padding: '44px 44px',
       overflow: 'hidden',
     }}>
@@ -171,7 +174,7 @@ function LeftPanel() {
       </div>
 
       <div style={{ position: 'relative', zIndex: 1 }}>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
           {[t('chipEmailVerification'), t('chipClinicianReview'), t('chipProtectedAccess')].map(b => (
             <span key={b} style={{ padding: '4px 12px', borderRadius: '100px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', fontSize: "13px", fontWeight: 600, color: "rgba(255,255,255,0.78)", letterSpacing: '0.04em' }}>{b}</span>
           ))}
@@ -269,7 +272,7 @@ export default function DoctorLoginPage() {
 
   return (
     <div style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex' }}>
-      <style>{`* { box-sizing: border-box; } input::placeholder { color: var(--text-muted); } @media (max-width: 860px) { .doctor-login-left { display: none !important; } } .doctor-login-scene { --size: clamp(110px, calc(100vh - 730px), 230px) !important; } @media (max-height: 760px) { .doctor-login-scene { display: none !important; } }`}</style>
+      <style>{`* { box-sizing: border-box; } input::placeholder { color: var(--text-muted); } @media (max-width: 860px) { .doctor-login-left { display: none !important; } } .doctor-login-scene { --size: clamp(110px, calc(100vh - 640px), 230px) !important; } @media (max-height: 760px) { .doctor-login-scene { display: none !important; } }`}</style>
 
       {/* Left panel */}
       <div className="doctor-login-left">
