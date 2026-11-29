@@ -1,5 +1,6 @@
 'use client'
 
+import PagerText from '@/components/ui/PagerText'
 import { getApiErrorDetail } from '@/lib/api'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -287,7 +288,7 @@ export default function DoctorMessagesPage() {
           </div>
           {!loading && conversationMeta.totalCount > conversationMeta.pageSize ? (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '12px 14px', borderTop: "1px solid var(--border)", background: 'rgba(255,255,255,0.55)' }}>
-              <span style={{ fontSize: "13px", color: T.slate2, fontWeight: 700 }}>Page {conversationMeta.page}</span>
+              <span style={{ fontSize: "13px", color: T.slate2, fontWeight: 700 }}><PagerText kind='page' page={conversationMeta.page} /></span>
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button type="button" disabled={!conversationMeta.hasPrevious || loading} onClick={() => setConversationPage((current) => Math.max(1, current - 1))} style={{ minHeight: '32px', padding: '0 10px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy, fontSize: "13px", fontWeight: 700, cursor: conversationMeta.hasPrevious && !loading ? 'pointer' : 'not-allowed', opacity: conversationMeta.hasPrevious && !loading ? 1 : 0.48 }}>
                   {t('prev')}

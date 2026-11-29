@@ -245,9 +245,11 @@ export default function DoctorDashboard() {
           getDoctorDashboard(),
           getDoctorEpisodes(undefined, { page: 1, page_size: 5 }),
         ])
+        // A response without its statistics is treated like a failed load, not rendered half.
+        if (!data || typeof data !== 'object' || !data.stats || typeof data.stats !== 'object') throw new Error('Incomplete dashboard response')
         if (!cancelled) {
-          setDashboardData(data)
-          setEpisodeData(episodes)
+          setDashboardData({ ...data, recent_appointments: Array.isArray(data.recent_appointments) ? data.recent_appointments : [], recent_consultations: Array.isArray(data.recent_consultations) ? data.recent_consultations : [] })
+          setEpisodeData(episodes && Array.isArray(episodes.episodes) ? episodes : null)
           setError(null)
         }
       } catch (err) {

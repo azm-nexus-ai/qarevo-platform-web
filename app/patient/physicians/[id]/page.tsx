@@ -185,6 +185,8 @@ function PhysicianProfilePageContent() {
 
     getPatientDoctor(physicianId)
       .then(async (doctor) => {
+        // A profile without identity or its lists is treated like a failed load (and never rewrites the address).
+        if (!doctor || typeof doctor.id !== 'string' || typeof doctor.name !== 'string' || !Array.isArray(doctor.consultationTypes)) throw new Error('Incomplete physician profile')
         if (!cancelled) {
           const loadedProfile = toProfile(doctor)
           const initialService = loadedProfile.services.some((service) => service.type === preselectedService)

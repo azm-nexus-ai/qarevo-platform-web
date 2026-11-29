@@ -11,7 +11,15 @@
     },
     "signingOut": "Signing out…",
     "validationSummary": "Please check the following before continuing:",
-    "progress": "Progress"
+    "progress": "Progress",
+    "pager": {
+      "showing": "Page {page} · Showing {shown} of {total}",
+      "showingPatients": "Page {page} · Showing {shown} of {total} patients",
+      "page": "Page {page}",
+      "upToVersions": "Page {page} · Up to {size} versions per page",
+      "upToPatients": "Page {page} · Up to {size} patients per page",
+      "upToUpdates": "Page {page} · Up to {size} updates per page"
+    }
   },
   "nav": {
     "patient": {
@@ -1079,7 +1087,9 @@
     "attentionNeeded": "Attention Needed",
     "criticalIssues": "Critical Issues",
     "unableToLoadDashboardData": "Unable to load dashboard data right now.",
-    "newPatients7Days": "{count, plural, one {# new patient in the last 7 days} other {# new patients in the last 7 days}}"
+    "newPatients7Days": "{count, plural, one {# new patient in the last 7 days} other {# new patients in the last 7 days}}",
+    "verifiedCount": "Verified: {count}",
+    "pendingCount": "{count} pending"
   },
   "patientAppointments": {
     "startsIn": "Starts in",
@@ -4751,7 +4761,8 @@
     "noneText": "Patient bookings will appear here once scheduled.",
     "showAll": "Show all appointments",
     "previous": "Previous appointments",
-    "next": "Next appointments"
+    "next": "Next appointments",
+    "pageSummary": "Page {page} · Showing {shown} of {total}"
   },
   "doctorMessages": {
     "filterAll": "All",
@@ -6089,5 +6100,11 @@
     "cookies": "Cookie information — development",
     "home": "Qarevo Health — European Healthcare Platform",
     "description": "Qarevo Health connects patients and independent practices through a clinician-led digital care journey. Development preview."
+  },
+  "pageError": {
+    "title": "This page could not be displayed",
+    "body": "Please try again. Your previously saved information remains in your account. Unsaved changes may need to be entered again.",
+    "retry": "Try again",
+    "home": "Return to home"
   }
 }

@@ -11,7 +11,15 @@
     },
     "signingOut": "Abmeldung läuft…",
     "validationSummary": "Bitte prüfen Sie Folgendes, bevor Sie fortfahren:",
-    "progress": "Fortschritt"
+    "progress": "Fortschritt",
+    "pager": {
+      "showing": "Seite {page} · {shown} von {total} angezeigt",
+      "showingPatients": "Seite {page} · {shown} von {total} Patientinnen und Patienten",
+      "page": "Seite {page}",
+      "upToVersions": "Seite {page} · bis zu {size} Versionen pro Seite",
+      "upToPatients": "Seite {page} · bis zu {size} Patientinnen und Patienten pro Seite",
+      "upToUpdates": "Seite {page} · bis zu {size} Meldungen pro Seite"
+    }
   },
   "nav": {
     "patient": {
@@ -1079,7 +1087,9 @@
     "attentionNeeded": "Handlungsbedarf",
     "criticalIssues": "Kritische Probleme",
     "unableToLoadDashboardData": "Die Übersichtsdaten können gerade nicht geladen werden.",
-    "newPatients7Days": "{count, plural, one {# neue Patientin bzw. neuer Patient in den letzten 7 Tagen} other {# neue Patientinnen und Patienten in den letzten 7 Tagen}}"
+    "newPatients7Days": "{count, plural, one {# neue Patientin bzw. neuer Patient in den letzten 7 Tagen} other {# neue Patientinnen und Patienten in den letzten 7 Tagen}}",
+    "verifiedCount": "Verifiziert: {count}",
+    "pendingCount": "{count} ausstehend"
   },
   "patientAppointments": {
     "startsIn": "Beginnt in",
@@ -4751,7 +4761,8 @@
     "noneText": "Buchungen von Patientinnen und Patienten erscheinen hier, sobald sie geplant sind.",
     "showAll": "Alle Termine anzeigen",
     "previous": "Vorherige Termine",
-    "next": "Nächste Termine"
+    "next": "Nächste Termine",
+    "pageSummary": "Seite {page} · {shown} von {total} angezeigt"
   },
   "doctorMessages": {
     "filterAll": "Alle",
@@ -6089,5 +6100,11 @@
     "cookies": "Cookie-Hinweise – Entwicklung",
     "home": "Qarevo Health – Europäische Gesundheitsplattform",
     "description": "Qarevo Health verbindet Patientinnen und Patienten mit unabhängigen Praxen – digital und ärztlich begleitet. Entwicklungsvorschau."
+  },
+  "pageError": {
+    "title": "Diese Seite konnte nicht angezeigt werden",
+    "body": "Bitte versuchen Sie es erneut. Ihre bereits gespeicherten Angaben bleiben in Ihrem Konto erhalten. Nicht gespeicherte Änderungen müssen Sie gegebenenfalls erneut eingeben.",
+    "retry": "Erneut versuchen",
+    "home": "Zur Startseite"
   }
 }

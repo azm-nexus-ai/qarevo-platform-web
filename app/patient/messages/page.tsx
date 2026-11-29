@@ -1,5 +1,6 @@
 'use client'
 
+import PagerText from '@/components/ui/PagerText'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { getApiErrorDetail } from '@/lib/api'
@@ -276,6 +277,7 @@ function MessagesPageInner() {
     setError('')
     try {
       const payload = await getPatientMessages({ page: conversationPage, page_size: 20 })
+      if (!payload || !Array.isArray(payload.conversations)) throw new Error('Incomplete conversations response')
       setConversations(payload.conversations)
       setConversationMeta({
         totalCount: payload.total_count ?? payload.conversations.length,
@@ -285,7 +287,7 @@ function MessagesPageInner() {
         hasPrevious: Boolean(payload.has_previous),
       })
       const contacts = await getPatientMessageContacts().catch(() => null)
-      if (contacts) setDoctorContacts(contacts.contacts)
+      if (contacts && Array.isArray(contacts.contacts)) setDoctorContacts(contacts.contacts)
       setActiveConvId((current) => {
         if (selectInitial && payload.conversations.length > 0) {
           const initialConversation = initialContactId
@@ -708,7 +710,7 @@ function MessagesPageInner() {
           </div>
           {!loading && conversationMeta.totalCount > conversationMeta.pageSize ? (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '12px 14px', borderTop: "1px solid var(--border)", background: 'rgba(255,255,255,0.55)' }}>
-              <span style={{ fontSize: "13px", color: T.slate2, fontWeight: 700 }}>Page {conversationMeta.page}</span>
+              <span style={{ fontSize: "13px", color: T.slate2, fontWeight: 700 }}><PagerText kind='page' page={conversationMeta.page} /></span>
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button type="button" disabled={!conversationMeta.hasPrevious || loading} onClick={() => setConversationPage((current) => Math.max(1, current - 1))} style={{ minHeight: '32px', padding: '0 10px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy, fontSize: "13px", fontWeight: 700, cursor: conversationMeta.hasPrevious && !loading ? 'pointer' : 'not-allowed', opacity: conversationMeta.hasPrevious && !loading ? 1 : 0.48 }}>
                   {t('prev')}
