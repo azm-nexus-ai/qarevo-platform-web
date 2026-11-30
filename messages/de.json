@@ -4837,7 +4837,24 @@
     "none": "Keine",
     "videoSessionId": "ID der Videositzung",
     "joinVideo": "Video beitreten",
-    "backToWorkspace": "Zurück zum Arbeitsbereich"
+    "backToWorkspace": "Zurück zum Arbeitsbereich",
+    "back": "← Zurück",
+    "caseStatus": {
+      "label": "Fallstatus",
+      "step": "Schritt {number}",
+      "consultation": "Sprechstunde",
+      "documentation": "Dokumentation",
+      "billing": "Abrechnungsfreigabe",
+      "scheduled": "Geplant",
+      "inProgress": "Läuft",
+      "finished": "Beendet",
+      "cancelled": "Abgesagt",
+      "checking": "Wird geprüft …",
+      "notStarted": "Noch nicht begonnen",
+      "draftSaved": "Entwurf gespeichert, noch nicht freigegeben",
+      "published": "Freigegeben und für die Patientin bzw. den Patienten sichtbar",
+      "billingUnavailable": "Noch nicht verfügbar"
+    }
   },
   "doctorPatients": {
     "loadFailedTech": "Patientinnen und Patienten konnten nicht geladen werden",

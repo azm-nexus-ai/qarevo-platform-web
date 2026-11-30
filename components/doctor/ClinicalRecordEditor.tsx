@@ -12,13 +12,13 @@ import { apiGet, apiPost, apiPut, completeDoctorConsultation } from '@/lib/api'
 import { clinicalFields, contentOf, emptyRecord, recordErrors, type ClinicalRecordState, type PublishedClinicalRecord, type RecordContent } from '@/lib/clinical-record'
 import { publicationHref } from '@/lib/clinical-publications'
 
-type Props = { consultationId: string; consultationStatus: string; onPublished: () => Promise<void> }
+type Props = { consultationId: string; consultationStatus: string; onPublished: () => Promise<void>; onStage?: (stage: 'none' | 'draft' | 'published') => void }
 const control = 'mt-2 w-full rounded-xl border border-theme bg-canvas px-4 py-3 text-ink focus:outline-none focus:ring-2 focus:ring-blue-500'
 /** Pause after the last keystroke before a draft is saved automatically. */
 const AUTOSAVE_DELAY_MS = 4000
 const secondary = 'rounded-xl border border-theme bg-surface px-4 py-3 font-semibold text-ink hover:bg-surface-subtle disabled:opacity-60'
 
-export default function ClinicalRecordEditor({ consultationId, consultationStatus, onPublished }: Props) {
+export default function ClinicalRecordEditor({ consultationId, consultationStatus, onPublished, onStage }: Props) {
   const t = useTranslations('recordEditor'), timeLocale = useLocale().startsWith('de') ? 'de-DE' : []
   const path = `/api/v1/doctor/workspace/${encodeURIComponent(consultationId)}/clinical-record`
   const [state, setState] = useState<ClinicalRecordState>({ draft: null, published: null })
@@ -40,6 +40,9 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
   const [autosave, setAutosave] = useState<{ state: 'idle' | 'saving' | 'saved' | 'failed'; at?: string }>({ state: 'idle' })
   const [autosaveStopped, setAutosaveStopped] = useState(false)
   const latest = useRef({ form, amendment })
+  // Tell the page where documentation stands, for its case status line.
+  const stage = state.draft ? 'draft' : state.published ? 'published' : 'none'
+  useEffect(() => { if (!loading) onStage?.(stage) }, [stage, loading, onStage])
   useEffect(() => { latest.current = { form, amendment } }, [form, amendment])
   const navigation = useNavigationGuard({
     // Session expiry/logout must still remove clinical content from the screen.

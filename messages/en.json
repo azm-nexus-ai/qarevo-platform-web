@@ -4837,7 +4837,24 @@
     "none": "None",
     "videoSessionId": "Video Session ID",
     "joinVideo": "Join Video",
-    "backToWorkspace": "Back to Workspace"
+    "backToWorkspace": "Back to Workspace",
+    "back": "← Back",
+    "caseStatus": {
+      "label": "Case status",
+      "step": "Step {number}",
+      "consultation": "Consultation",
+      "documentation": "Documentation",
+      "billing": "Billing release",
+      "scheduled": "Scheduled",
+      "inProgress": "In progress",
+      "finished": "Finished",
+      "cancelled": "Cancelled",
+      "checking": "Checking…",
+      "notStarted": "Not started",
+      "draftSaved": "Draft saved, not yet approved",
+      "published": "Approved and shared with the patient",
+      "billingUnavailable": "Not available yet"
+    }
   },
   "doctorPatients": {
     "loadFailedTech": "Failed to load doctor patients",
