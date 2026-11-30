@@ -21,3 +21,15 @@ test('the root set stays small: portal namespaces belong to their portal', () =>
   const size = JSON.stringify(Object.fromEntries(scopes.root.map(name => [name, catalogue[name]]))).length
   assert.ok(size < 60_000, `root messages are ${size} bytes; move portal namespaces out of shared root components`)
 })
+
+test('nothing imports a portal layout: they are server components that only add messages', () => {
+  const path = require('node:path')
+  const root = path.join(__dirname, '..')
+  const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    if (['node_modules', '.next', 'e2e', 'tests'].includes(entry.name)) return []
+    const full = path.join(dir, entry.name)
+    return entry.isDirectory() ? walk(full) : /\.tsx?$/.test(entry.name) ? [full] : []
+  })
+  const offenders = walk(root).filter(file => /from\s+['"](?:@\/app|\.{1,2})\/(?:[\w-]+\/)*(?:admin|doctor|patient|practice|auth|support)\/layout['"]/.test(fs.readFileSync(file, 'utf8')))
+  assert.deepEqual(offenders.map(file => path.relative(root, file)), [], 'import the portal *Shell component instead')
+})
