@@ -3698,8 +3698,10 @@
       "intakeSubmitted": "Anamnese übermittelt: {date}",
       "draftInProgress": "KI-Entwurf in Arbeit",
       "refresh": "Aktualisieren: {title}",
-      "loadingTitle": "Wird geladen: {title} …",
-      "retryTitle": "Erneut versuchen: {title}"
+      "loadingConsultations": "Sprechstunden werden geladen …",
+      "retryConsultations": "Sprechstunden erneut laden",
+      "loadingEpisodes": "Klinische Episoden werden geladen …",
+      "retryEpisodes": "Klinische Episoden erneut laden"
     },
     "inWaitingRoom": "Im Wartezimmer · seit {minutes} Min.",
     "dueFor": "Seit {minutes} Min. fällig",

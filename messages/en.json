@@ -3698,8 +3698,10 @@
       "intakeSubmitted": "Intake submitted: {date}",
       "draftInProgress": "AI draft in progress",
       "refresh": "Refresh: {title}",
-      "loadingTitle": "Loading: {title} …",
-      "retryTitle": "Try again: {title}"
+      "loadingConsultations": "Loading consultations…",
+      "retryConsultations": "Retry consultations",
+      "loadingEpisodes": "Loading clinical workflow episodes…",
+      "retryEpisodes": "Retry clinical workflow episodes"
     },
     "inWaitingRoom": "In the waiting room · {minutes} min",
     "dueFor": "Due {minutes} min ago",

@@ -26,15 +26,15 @@ function QueueState({ state, minutes }: { state?: string | null; minutes: number
 function initials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'PT'
 }
-function QueueSection({ id, title, description, loading, error, retry, children }: { id: string; title: string; description?: string; loading: boolean; error: string; retry: () => void; children: ReactNode }) {
+function QueueSection({ id, title, description, loading, error, retry, loadingLabel, retryLabel, children }: { id: string; title: string; description?: string; loading: boolean; error: string; retry: () => void; loadingLabel: string; retryLabel: string; children: ReactNode }) {
   const t = useTranslations('doctorWorkspace.extra')
   return <section aria-labelledby={id} aria-busy={loading} className='rounded-2xl border border-theme bg-surface p-5 sm:p-6'>
     <div className='mb-5 flex flex-wrap items-center justify-between gap-3'>
       <div><h2 id={id} className='portal-h2'>{title}</h2>{description && <p className='text-sm text-muted'>{description}</p>}</div>
       <PortalButton disabled={loading} onClick={retry}>{t('refresh', { title })}</PortalButton>
     </div>
-    {loading ? <p role='status' className='py-8 text-center text-muted'>{t('loadingTitle', { title })}</p>
-      : error ? <div role='alert' className='rounded-xl border border-theme bg-surface-subtle p-5 text-ink'><p>{error}</p><PortalButton onClick={retry}>{t('retryTitle', { title })}</PortalButton></div>
+    {loading ? <p role='status' className='py-8 text-center text-muted'>{loadingLabel}</p>
+      : error ? <div role='alert' className='rounded-xl border border-theme bg-surface-subtle p-5 text-ink'><p>{error}</p><PortalButton onClick={retry}>{retryLabel}</PortalButton></div>
       : children}
   </section>
 }
@@ -131,7 +131,7 @@ export default function PhysicianWorkspace() {
     {Boolean(workspaceData?.waiting_count) && <p role='status' className='flex items-center gap-3 rounded-2xl border border-[var(--primary-border)] bg-[var(--primary-soft)] px-5 py-4 font-semibold text-ink'>
       <span aria-hidden className='h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500' />{t('waitingRoomCount', { count: workspaceData!.waiting_count! })}</p>}
 
-    <QueueSection id='consultations-title' title={t('extra.consultations')} loading={loading} error={error} retry={() => setConsultationReload(value => value + 1)}>
+    <QueueSection id='consultations-title' title={t('extra.consultations')} loadingLabel={t('extra.loadingConsultations')} retryLabel={t('extra.retryConsultations')} loading={loading} error={error} retry={() => setConsultationReload(value => value + 1)}>
       {!workspaceData?.consultations.length ? <div className='py-8 text-center'><h3 className='portal-h3'>{statusFilter ? t('extra.noneWithStatus', { status: selectedLabel || statusFilter }) : t('extra.none')}</h3><p className='text-muted'>{statusFilter ? t('extra.chooseAll') : t('extra.noneText')}</p></div>
         : <div className='grid gap-3'>{workspaceData.consultations.map(consultation => <button key={consultation.consultation_id} type='button' onClick={() => router.push(`/doctor/workspace/${consultation.consultation_id}`)} className='flex w-full flex-col items-start justify-between gap-4 rounded-xl border border-theme bg-canvas p-4 text-left transition-colors hover:bg-surface-subtle sm:flex-row sm:items-center'>
           <span className='flex min-w-0 items-center gap-3'><span aria-hidden className='grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-subtle font-semibold text-ink'>{initials(consultation.patient_name)}</span>
@@ -141,7 +141,7 @@ export default function PhysicianWorkspace() {
       {workspaceData && <Pagination data={workspaceData} count={workspaceData.consultations.length} name='consultations' onPage={setConsultationPage} />}
     </QueueSection>
 
-    <QueueSection id='clinical-episodes-title' title={t('extra.episodes')} description={t('extra.episodesIntro')} loading={episodesLoading} error={episodeError} retry={() => setEpisodeReload(value => value + 1)}>
+    <QueueSection id='clinical-episodes-title' title={t('extra.episodes')} loadingLabel={t('extra.loadingEpisodes')} retryLabel={t('extra.retryEpisodes')} description={t('extra.episodesIntro')} loading={episodesLoading} error={episodeError} retry={() => setEpisodeReload(value => value + 1)}>
       {!episodeData?.episodes.length ? <p className='py-8 text-center text-muted'>{t('extra.noEpisodes')}</p>
         : <div className='grid gap-3'>{episodeData.episodes.map(episode => <button key={episode.episode_id} type='button' onClick={() => router.push(`/doctor/episodes/${episode.episode_id}`)} className='flex w-full flex-col items-start justify-between gap-4 rounded-xl border border-theme bg-canvas p-4 text-left transition-colors hover:bg-surface-subtle sm:flex-row sm:items-center'>
           <span className='flex min-w-0 items-center gap-3'><span aria-hidden className='grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-subtle font-semibold text-ink'>{initials(episode.patient.name)}</span><span className='min-w-0'><span className='block font-semibold text-ink'>{episode.patient.name}</span><span className='block text-sm text-muted'>{episode.chief_complaint || episode.status.replaceAll('_', ' ')}</span>{episode.intake_submitted_at && <span className='mt-1 block text-xs text-secondary'>{t('extra.intakeSubmitted', { date: formatDate(episode.intake_submitted_at, t('extra.notScheduled'), dateLocale) })}</span>}</span></span>
