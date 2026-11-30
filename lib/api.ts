@@ -1085,12 +1085,16 @@ export type DoctorConsultationInQueue = {
     status: string;
     priority: string | null;
     waiting_duration_minutes: number | null;
-    queue_state?: 'UPCOMING' | 'DUE' | 'IN_PROGRESS' | 'MISSED' | null;
+    queue_state?: 'UPCOMING' | 'WAITING' | 'DUE' | 'IN_PROGRESS' | 'MISSED' | null;
+    /** When the patient entered the video waiting room, while that check-in is current. */
+    checked_in_at?: string | null;
 };
 
 export type DoctorWorkspaceResponse = {
     status_options?: { value: string; label: string }[];
     active_consultation_count?: number;
+    /** Patients in the waiting room now, across all pages. */
+    waiting_count?: number;
     consultations: DoctorConsultationInQueue[];
     total_count: number;
     filtered_count: number;

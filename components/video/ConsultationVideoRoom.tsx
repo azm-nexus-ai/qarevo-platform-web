@@ -65,6 +65,24 @@ function VerifiedVideoRoom({ role, id }: Props & { id: string }) {
     return () => { window.removeEventListener('pagehide', stop); window.removeEventListener('pageshow', restored); stop() }
   }, [t])
   useEffect(() => { const dialog=endDialog.current; if(confirmEnd) dialog?.showModal(); return()=>dialog?.close() },[confirmEnd])
+  // Patients check in when they open the room, so their clinician's queue shows them as waiting.
+  // Best effort: joining the call never depends on it. Before the room opens, check in again at the opening time.
+  const [checkIn, setCheckIn] = useState<{ checked_in_at: string | null; opens_at: string | null } | null>(null)
+  const consultationStatus = consultation?.status ?? null, consultationLoaded = Boolean(consultation)
+  useEffect(() => {
+    if (role !== 'patient' || !consultationLoaded || ['ENDED', 'CANCELLED', 'COMPLETED'].includes(consultationStatus || '')) return
+    let live = true, timer: number | undefined
+    const attemptCheckIn = () => apiPost<{ checked_in_at: string | null; opens_at: string | null }>(`/api/v1/consultations/${encodeURIComponent(id)}/check-in`, {})
+      .then(result => {
+        if (!live) return
+        setCheckIn(result)
+        const wait = result.opens_at ? new Date(result.opens_at).getTime() - Date.now() : NaN
+        if (!result.checked_in_at && wait > 0 && wait < 3 * 3_600_000) timer = window.setTimeout(attemptCheckIn, wait + 1_000)
+      })
+      .catch(() => { /* the call itself still works; the clinician sees the patient when they join */ })
+    void attemptCheckIn()
+    return () => { live = false; window.clearTimeout(timer) }
+  }, [role, id, consultationLoaded, consultationStatus])
 
   async function join() {
     if (!consultation || busy.current || !audio.current || ended) return
@@ -137,6 +155,7 @@ function VerifiedVideoRoom({ role, id }: Props & { id: string }) {
     <audio ref={audio} autoPlay/>
     <div className='consultation-context'><div><span>{role==='doctor'?t('patient'):t('clinician')}</span><strong>{otherName}</strong></div><div><span>{t('appointment')}</span><strong>{consultation?.scheduled_at?new Date(consultation.scheduled_at).toLocaleString(dateLocale, {dateStyle:'medium',timeStyle:'short'}):t('timeAtJoin')}</strong></div><div><span>{t('participants')}</span><strong>{connected?t('connectedCount', { count: others + 1 }):t('waitingToJoin')}</strong></div></div>
     <p className='consultation-live-status' role='status' aria-live='polite'>{loading?t('verifyingAppointment'):state==='connecting'?t('connectingDevices'):state==='reconnecting'?t('interrupted'):state==='connected'?(others?t('connectedPresent'):t('connectedWaiting')):notice||(closedByServer?t('closed'):t('readyToJoin'))}</p>
+    {role==='patient'&&!connected&&checkIn&&(checkIn.checked_in_at||checkIn.opens_at)&&<p className='consultation-checkin' role='status'>{checkIn.checked_in_at?t('checkedIn',{time:new Date(checkIn.checked_in_at).toLocaleTimeString(dateLocale,{hour:'2-digit',minute:'2-digit'})}):t('checkInOpens',{time:new Date(checkIn.opens_at!).toLocaleTimeString(dateLocale,{hour:'2-digit',minute:'2-digit'})})}</p>}
     {(error || metadataError)&&<div role='alert' className='consultation-error'>{error || metadataError}{!consultation&&metadataError&&<button className='clinical-action' onClick={retry}>{t('retryCheck')}</button>}</div>}
     <div className='consultation-video-grid' aria-label={t('participantsLabel')}>
       <MediaTile tile={localTile} connection={connection.current} local name={t('you')} camera={camera}/>
