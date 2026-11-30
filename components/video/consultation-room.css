@@ -8,6 +8,7 @@
 .consultation-context{display:flex;flex-wrap:wrap;gap:20px 36px;border-block:1px solid var(--border);padding:16px 0;margin-top:20px}
 .consultation-context>div{display:grid;gap:5px;min-width:0}.consultation-context span{font-size:12px;font-weight:650;color:var(--text-secondary)}.consultation-context strong{font-size:14px;font-weight:650;overflow-wrap:anywhere}
 .consultation-live-status{font-size:14px;line-height:1.65;color:var(--text-secondary);margin:16px 0}
+.consultation-checkin{font-size:14px;line-height:1.6;color:var(--text);margin:-8px 0 16px;padding:10px 14px;border-radius:12px;border:1px solid var(--primary-border);background:var(--primary-soft)}
 .consultation-video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0;min-width:0}
 .consultation-media-tile{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:var(--radius-lg,16px);background:var(--video-stage-bg,var(--surface-subtle));color:var(--video-stage-text,var(--text));aspect-ratio:16/10;margin:0;min-width:0}
 .consultation-media-tile video{width:100%;height:100%;object-fit:contain}

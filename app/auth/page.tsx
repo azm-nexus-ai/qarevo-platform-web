@@ -225,12 +225,12 @@ function RightPanel() {
 
 export default function WelcomePage() {
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', fontFamily: "'Inter', sans-serif" }}>
+    <main style={{ display: 'flex', minHeight: '100vh', fontFamily: "'Inter', sans-serif" }}>
       <style>{`* { box-sizing: border-box; } @media (max-width: 860px) { .auth-left { display: none !important; } }`}</style>
       <div className="auth-left" style={{ flex: '0 0 52%' }}>
         <LeftPanel />
       </div>
       <RightPanel />
-    </div>
+    </main>
   )
 }

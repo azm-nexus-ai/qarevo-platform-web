@@ -495,7 +495,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex' }}>
+    <main style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex' }}>
       <style>{`
         * { box-sizing: border-box; }
         input::placeholder { color: var(--text-muted); }
@@ -847,6 +847,6 @@ export default function ForgotPasswordPage() {
           </p>
         </div>
       </div>
-    </div>
+    </main>
   )
 }

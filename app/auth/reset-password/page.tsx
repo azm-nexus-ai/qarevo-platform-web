@@ -1003,8 +1003,8 @@ function ResetPasswordPageContent() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense>
+    <main><Suspense>
       <ResetPasswordPageContent />
-    </Suspense>
+    </Suspense></main>
   )
 }

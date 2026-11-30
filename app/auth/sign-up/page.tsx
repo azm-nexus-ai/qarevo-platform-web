@@ -164,9 +164,8 @@ function PasswordField({ label, value, onChange, error, showStrength, confirm }:
   const toggle = (
     <button
       type="button"
-      tabIndex={-1}
       onClick={() => setShow(s => !s)}
-      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: T.slate2, display: 'flex', alignItems: 'center' }}
+      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '5px', margin: '-5px', color: T.slate2, display: 'flex', alignItems: 'center' }}
       aria-label={show ? t('hidePassword') : t('showPassword')}
     >
       <Ico p={show ? ICONS.eyeOff : ICONS.eye} size={14} sw={1.75} />
@@ -499,7 +498,7 @@ export default function SignUpPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex' }}>
+    <main style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex' }}>
       <style>{`
         * { box-sizing: border-box; }
         input::placeholder, textarea::placeholder { color: var(--text-muted); }
@@ -651,7 +650,7 @@ export default function SignUpPage() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   )
 }
 

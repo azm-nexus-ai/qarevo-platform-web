@@ -100,14 +100,14 @@ export default function AdminLoginPage() {
       type="button"
       onClick={() => setShowPw(s => !s)}
       aria-label={showPw ? t('hidePassword') : t('showPassword')}
-      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: T.slate2, display: 'flex' }}
+      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '5px', margin: '-5px', color: T.slate2, display: 'flex' }}
     >
       <Ico p={showPw ? ICONS.eyeOff : ICONS.eye} size={14} sw={1.75} />
     </button>
   )
 
   return (
-    <div style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'clamp(40px, 6vw, 96px)', padding: '20px' }}>
+    <main style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'clamp(40px, 6vw, 96px)', padding: '20px' }}>
       <div className='auth-ambient-3d'><BrandScene3D size={300} /></div>
       <div style={{
         width: '100%',
@@ -298,6 +298,6 @@ export default function AdminLoginPage() {
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   )
 }

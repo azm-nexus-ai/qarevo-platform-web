@@ -165,8 +165,10 @@ function requestHeaders(portal: Portal, marker: string | null, extra?: HeadersIn
     if(marker) headers.set('X-Qarevo-Session',marker); else headers.delete('X-Qarevo-Session');
     return headers;
 }
+/** Calls that end with a new browser session (or clear it). Every sign-in step that returns a session must be listed,
+ *  or the page never learns about the session it just received (tests/session-paths.test.cjs). */
 function sessionMutation(path: string): boolean {
-    return /^\/api\/v1\/auth\/(?:login|(?:admin|doctor)\/login|practice\/(?:verify|invitations\/accept-owner)|mfa\/verify-(?:email|phone)|verify-(?:otp|email|email-code)|passkeys\/authenticate|social\/(?:google|apple)\/finish)$/.test(path) || ['/api/v1/security/password','/api/v1/security/sessions/revoke-all','/api/v1/practice/security/password','/api/v1/practice/security/sessions/revoke-all'].includes(path);
+    return /^\/api\/v1\/auth\/(?:login|(?:admin|doctor)\/login|practice\/(?:verify|invitations\/accept-owner)|mfa\/verify-(?:email|phone)|admin\/mfa\/verify(?:-app)?|verify-(?:otp|email|email-code)|passkeys\/authenticate|social\/(?:google|apple|microsoft)\/finish)$/.test(path) || ['/api/v1/security/password','/api/v1/security/sessions/revoke-all','/api/v1/practice/security/password','/api/v1/practice/security/sessions/revoke-all'].includes(path);
 }
 async function withSessionLock<T>(portal: Portal, operation: () => Promise<T>): Promise<T> {
     if(typeof navigator==='undefined'||!navigator.locks) throw new SessionRefreshError('Secure sessions require a current browser on HTTPS or localhost. Please update your browser.');
@@ -1087,12 +1089,16 @@ export type DoctorConsultationInQueue = {
     status: string;
     priority: string | null;
     waiting_duration_minutes: number | null;
-    queue_state?: 'UPCOMING' | 'DUE' | 'IN_PROGRESS' | 'MISSED' | null;
+    queue_state?: 'UPCOMING' | 'WAITING' | 'DUE' | 'IN_PROGRESS' | 'MISSED' | null;
+    /** When the patient entered the video waiting room, while that check-in is current. */
+    checked_in_at?: string | null;
 };
 
 export type DoctorWorkspaceResponse = {
     status_options?: { value: string; label: string }[];
     active_consultation_count?: number;
+    /** Patients in the waiting room now, across all pages. */
+    waiting_count?: number;
     consultations: DoctorConsultationInQueue[];
     total_count: number;
     filtered_count: number;

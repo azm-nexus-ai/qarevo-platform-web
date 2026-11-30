@@ -189,7 +189,9 @@
       "verificationSubmitted": "Neue Verifizierung zur Prüfung",
       "practiceMembershipChanged": "Ihre Praxismitgliedschaft wurde geändert",
       "practiceInvitationAccepted": "{actor} ist Ihrer Praxis beigetreten",
-      "statementIssued": "Neue Monatsabrechnung verfügbar"
+      "statementIssued": "Neue Monatsabrechnung verfügbar",
+      "appointmentReminder": "Terminerinnerung",
+      "patientCheckedIn": "{actor} ist im Wartezimmer"
     },
     "labUploadsTitle": "Hochgeladene Laborbefunde",
     "labUploadsIntro": "Befunde, die Patientinnen und Patienten zu Ihren Laboraufträgen hochgeladen haben.",
@@ -3677,7 +3679,6 @@
     }
   },
   "doctorWorkspace": {
-    "waitingFor": "Wartet seit {minutes} Min.",
     "missed": "Nicht gestartet – Termin verpasst",
     "inProgress": "Läuft",
     "extra": {
@@ -3704,8 +3705,15 @@
       "noneWithStatus": "Keine Sprechstunden mit dem Status „{status}“",
       "intakeSubmitted": "Anamnese übermittelt: {date}",
       "draftInProgress": "KI-Entwurf in Arbeit",
-      "refresh": "Aktualisieren: {title}"
-    }
+      "refresh": "Aktualisieren: {title}",
+      "loadingConsultations": "Sprechstunden werden geladen …",
+      "retryConsultations": "Sprechstunden erneut laden",
+      "loadingEpisodes": "Klinische Episoden werden geladen …",
+      "retryEpisodes": "Klinische Episoden erneut laden"
+    },
+    "inWaitingRoom": "Im Wartezimmer · seit {minutes} Min.",
+    "dueFor": "Seit {minutes} Min. fällig",
+    "waitingRoomCount": "{count, plural, one {# Patient wartet} other {# Patientinnen und Patienten warten}} im Wartezimmer"
   },
   "doctorBookability": {
     "title": "Für Patientinnen und Patienten buchbar?",
@@ -4214,7 +4222,9 @@
     "confirmEnd": "Beenden bestätigen",
     "backToAppointments": "Zurück zu den Terminen",
     "openWorkspace": "Klinischen Arbeitsbereich öffnen",
-    "viewDraft": "KI-Entwurf und Anamnese anzeigen"
+    "viewDraft": "KI-Entwurf und Anamnese anzeigen",
+    "checkedIn": "Ihre Praxis weiß, dass Sie da sind (seit {time} Uhr).",
+    "checkInOpens": "Das Wartezimmer öffnet um {time} Uhr. Ihre Praxis erfährt dann, dass Sie da sind."
   },
   "accountSecurity": {
     "cancel": "Abbrechen",
@@ -4606,7 +4616,11 @@
     "confirmCompletion": "Abschluss der Sprechstunde bestätigen",
     "n4500CharactersTheOriginal": "4–500 Zeichen. Der ursprünglich veröffentlichte Eintrag bleibt erhalten. Dieser Grund ist auch für die Patientin bzw. den Patienten sichtbar.",
     "requiredSuffix": "(Pflichtfeld)",
-    "requiredToPublish": "(für die Veröffentlichung erforderlich)"
+    "requiredToPublish": "(für die Veröffentlichung erforderlich)",
+    "autosaving": "Entwurf wird gespeichert …",
+    "autosaveOn": "Entwürfe werden wenige Sekunden nach der letzten Eingabe automatisch gespeichert.",
+    "autosaveStopped": "Automatisches Speichern angehalten. Ihr Text ist noch da: Entwurf speichern oder neu laden.",
+    "approvedOn": "Freigegeben am {date}"
   },
   "doctorLabNotifications": {
     "retryMarkNamed": "Befundmitteilung {id} erneut als gelesen markieren",
@@ -4831,7 +4845,24 @@
     "none": "Keine",
     "videoSessionId": "ID der Videositzung",
     "joinVideo": "Video beitreten",
-    "backToWorkspace": "Zurück zum Arbeitsbereich"
+    "backToWorkspace": "Zurück zum Arbeitsbereich",
+    "back": "← Zurück",
+    "caseStatus": {
+      "label": "Fallstatus",
+      "step": "Schritt {number}",
+      "consultation": "Sprechstunde",
+      "documentation": "Dokumentation",
+      "billing": "Abrechnungsfreigabe",
+      "scheduled": "Geplant",
+      "inProgress": "Läuft",
+      "finished": "Beendet",
+      "cancelled": "Abgesagt",
+      "checking": "Wird geprüft …",
+      "notStarted": "Noch nicht begonnen",
+      "draftSaved": "Entwurf gespeichert, noch nicht freigegeben",
+      "published": "Freigegeben und für die Patientin bzw. den Patienten sichtbar",
+      "billingUnavailable": "Noch nicht verfügbar"
+    }
   },
   "doctorPatients": {
     "loadFailedTech": "Patientinnen und Patienten konnten nicht geladen werden",

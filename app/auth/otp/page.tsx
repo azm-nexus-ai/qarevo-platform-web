@@ -676,12 +676,12 @@ function OtpPageContent() {
 
 export default function OtpPage() {
   return (
-    <Suspense fallback={
+    <main><Suspense fallback={
       <div style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ width: '48px', height: '48px', borderRadius: '50%', border: '3px solid rgba(32,181,223,0.2)', borderTopColor: T.blue, animation: 'spin 1s linear infinite' }} />
       </div>
     }>
       <OtpPageContent />
-    </Suspense>
+    </Suspense></main>
   )
 }

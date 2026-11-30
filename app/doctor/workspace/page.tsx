@@ -12,11 +12,12 @@ type PageMetadata = { page: number; filtered_count: number; has_previous: boolea
 function formatDate(value: string | null, empty: string, locale: string | undefined) {
   return value ? new Date(value).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) : empty
 }
-/** Due, missed or in progress. Older APIs send only minutes: more than 120 means missed. */
+/** In the waiting room, due, missed or in progress. Older APIs send only minutes: more than 120 means missed. */
 function QueueState({ state, minutes }: { state?: string | null; minutes: number | null }) {
   const t = useTranslations('doctorWorkspace')
   const resolved = state ?? (minutes === null ? null : minutes > 120 ? 'MISSED' : 'DUE')
-  if (resolved === 'DUE' && minutes !== null) return <span className='mt-1 block text-xs font-semibold text-ink'>{t('waitingFor', { minutes })}</span>
+  if (resolved === 'WAITING') return <span className='mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-link'><span aria-hidden className='h-2 w-2 rounded-full bg-emerald-500' />{t('inWaitingRoom', { minutes: minutes ?? 0 })}</span>
+  if (resolved === 'DUE' && minutes !== null) return <span className='mt-1 block text-xs font-semibold text-ink'>{t('dueFor', { minutes })}</span>
   if (resolved === 'MISSED') return <span className='mt-1 block text-xs text-secondary'>{t('missed')}</span>
   if (resolved === 'IN_PROGRESS') return <span className='mt-1 block text-xs text-secondary'>{t('inProgress')}</span>
   return null
@@ -25,15 +26,15 @@ function QueueState({ state, minutes }: { state?: string | null; minutes: number
 function initials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'PT'
 }
-function QueueSection({ id, title, description, loading, error, retry, children }: { id: string; title: string; description?: string; loading: boolean; error: string; retry: () => void; children: ReactNode }) {
+function QueueSection({ id, title, description, loading, error, retry, loadingLabel, retryLabel, children }: { id: string; title: string; description?: string; loading: boolean; error: string; retry: () => void; loadingLabel: string; retryLabel: string; children: ReactNode }) {
   const t = useTranslations('doctorWorkspace.extra')
   return <section aria-labelledby={id} aria-busy={loading} className='rounded-2xl border border-theme bg-surface p-5 sm:p-6'>
     <div className='mb-5 flex flex-wrap items-center justify-between gap-3'>
       <div><h2 id={id} className='portal-h2'>{title}</h2>{description && <p className='text-sm text-muted'>{description}</p>}</div>
       <PortalButton disabled={loading} onClick={retry}>{t('refresh', { title })}</PortalButton>
     </div>
-    {loading ? <p role='status' className='py-8 text-center text-muted'>Loading {title.toLowerCase()}…</p>
-      : error ? <div role='alert' className='rounded-xl border border-theme bg-surface-subtle p-5 text-ink'><p>{error}</p><PortalButton onClick={retry}>Retry {title.toLowerCase()}</PortalButton></div>
+    {loading ? <p role='status' className='py-8 text-center text-muted'>{loadingLabel}</p>
+      : error ? <div role='alert' className='rounded-xl border border-theme bg-surface-subtle p-5 text-ink'><p>{error}</p><PortalButton onClick={retry}>{retryLabel}</PortalButton></div>
       : children}
   </section>
 }
@@ -79,6 +80,18 @@ export default function PhysicianWorkspace() {
     return () => { current = false }
   }, [router, statusFilter, consultationPage, consultationKey, t])
 
+  // Arrivals in the waiting room show up without a manual refresh: re-read the open page quietly
+  // every 30 seconds while the tab is visible (no loading state, errors keep the last good list).
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return
+      getDoctorWorkspace(statusFilter || undefined, { page: consultationPage, page_size: pageSize })
+        .then(data => { if (data && Array.isArray(data.consultations)) setWorkspace(previous => previous?.key === consultationKey ? { ...previous, data } : previous) })
+        .catch(() => { /* keep the last list; the next tick tries again */ })
+    }, 30_000)
+    return () => window.clearInterval(timer)
+  }, [statusFilter, consultationPage, consultationKey])
+
   useEffect(() => {
     let current = true
     // CWS episodes have a separate lifecycle. A consultation status must never
@@ -115,17 +128,20 @@ export default function PhysicianWorkspace() {
     </header>
     <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'>{cards.map(([label, count]) => <div key={label} className='rounded-xl border border-theme bg-surface p-5'><p className='text-sm font-medium text-secondary'>{label}</p><p className='mt-2 text-3xl font-bold text-ink'>{count ?? '—'}</p></div>)}</div>
 
-    <QueueSection id='consultations-title' title={t('extra.consultations')} loading={loading} error={error} retry={() => setConsultationReload(value => value + 1)}>
+    {Boolean(workspaceData?.waiting_count) && <p role='status' className='flex items-center gap-3 rounded-2xl border border-[var(--primary-border)] bg-[var(--primary-soft)] px-5 py-4 font-semibold text-ink'>
+      <span aria-hidden className='h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500' />{t('waitingRoomCount', { count: workspaceData!.waiting_count! })}</p>}
+
+    <QueueSection id='consultations-title' title={t('extra.consultations')} loadingLabel={t('extra.loadingConsultations')} retryLabel={t('extra.retryConsultations')} loading={loading} error={error} retry={() => setConsultationReload(value => value + 1)}>
       {!workspaceData?.consultations.length ? <div className='py-8 text-center'><h3 className='portal-h3'>{statusFilter ? t('extra.noneWithStatus', { status: selectedLabel || statusFilter }) : t('extra.none')}</h3><p className='text-muted'>{statusFilter ? t('extra.chooseAll') : t('extra.noneText')}</p></div>
         : <div className='grid gap-3'>{workspaceData.consultations.map(consultation => <button key={consultation.consultation_id} type='button' onClick={() => router.push(`/doctor/workspace/${consultation.consultation_id}`)} className='flex w-full flex-col items-start justify-between gap-4 rounded-xl border border-theme bg-canvas p-4 text-left transition-colors hover:bg-surface-subtle sm:flex-row sm:items-center'>
           <span className='flex min-w-0 items-center gap-3'><span aria-hidden className='grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-subtle font-semibold text-ink'>{initials(consultation.patient_name)}</span>
-            <span className='min-w-0'><span className='block font-semibold text-ink'>{consultation.patient_name}</span><span className='block text-sm text-muted'>{formatDate(consultation.scheduled_time, t('extra.notScheduled'), dateLocale)}</span><QueueState state={consultation.queue_state} minutes={consultation.waiting_duration_minutes} /></span>
+            <span className='min-w-0'><span className='block font-semibold text-ink'>{consultation.patient_name}</span><span className='block text-sm text-muted'>{formatDate(consultation.scheduled_time, t('extra.notScheduled'), dateLocale)}</span><QueueState state={consultation.queue_state} minutes={consultation.waiting_duration_minutes} /><QueueState state={consultation.queue_state} minutes={consultation.waiting_duration_minutes} /></span>
           </span><span className='flex shrink-0 items-center gap-3'><ClinicalStatusBadge status={consultation.status} domain='consultation' /><span aria-hidden className='text-muted'>→</span></span>
         </button>)}</div>}
       {workspaceData && <Pagination data={workspaceData} count={workspaceData.consultations.length} name='consultations' onPage={setConsultationPage} />}
     </QueueSection>
 
-    <QueueSection id='clinical-episodes-title' title={t('extra.episodes')} description={t('extra.episodesIntro')} loading={episodesLoading} error={episodeError} retry={() => setEpisodeReload(value => value + 1)}>
+    <QueueSection id='clinical-episodes-title' title={t('extra.episodes')} loadingLabel={t('extra.loadingEpisodes')} retryLabel={t('extra.retryEpisodes')} description={t('extra.episodesIntro')} loading={episodesLoading} error={episodeError} retry={() => setEpisodeReload(value => value + 1)}>
       {!episodeData?.episodes.length ? <p className='py-8 text-center text-muted'>{t('extra.noEpisodes')}</p>
         : <div className='grid gap-3'>{episodeData.episodes.map(episode => <button key={episode.episode_id} type='button' onClick={() => router.push(`/doctor/episodes/${episode.episode_id}`)} className='flex w-full flex-col items-start justify-between gap-4 rounded-xl border border-theme bg-canvas p-4 text-left transition-colors hover:bg-surface-subtle sm:flex-row sm:items-center'>
           <span className='flex min-w-0 items-center gap-3'><span aria-hidden className='grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-subtle font-semibold text-ink'>{initials(episode.patient.name)}</span><span className='min-w-0'><span className='block font-semibold text-ink'>{episode.patient.name}</span><span className='block text-sm text-muted'>{episode.chief_complaint || episode.status.replaceAll('_', ' ')}</span>{episode.intake_submitted_at && <span className='mt-1 block text-xs text-secondary'>{t('extra.intakeSubmitted', { date: formatDate(episode.intake_submitted_at, t('extra.notScheduled'), dateLocale) })}</span>}</span></span>

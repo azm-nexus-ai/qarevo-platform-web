@@ -8,6 +8,8 @@ import { useTranslations } from 'next-intl'
 import { useRouter, useParams } from 'next/navigation'
 import ClinicalRecordEditor from '@/components/doctor/ClinicalRecordEditor'
 import WorkCertificates from '@/components/doctor/WorkCertificates'
+import CaseStatusLine, { type RecordStage } from '@/components/doctor/CaseStatusLine'
+import ClinicalStatusBadge from '@/components/ui/ClinicalStatusBadge'
 import {
   clearPortalSession,
   getDoctorConsultation,
@@ -25,6 +27,7 @@ export default function ConsultationDetailPage() {
   const [consultationData, setConsultationData] = useState<DoctorConsultationDetailResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [recordStage, setRecordStage] = useState<RecordStage>('loading')
 
   useEffect(() => {
     if (!readSessionMarker()) {
@@ -112,7 +115,7 @@ export default function ConsultationDetailPage() {
             onClick={handleBack}
             className="p-2 hover:bg-surface-subtle rounded-lg transition-colors"
           >
-            ← Back
+            {t('back')}
           </button>
           <div>
             <h1 className="text-2xl font-bold text-ink">{t('title')}</h1>
@@ -131,6 +134,8 @@ export default function ConsultationDetailPage() {
           {consultation.episode_id && <button type="button" className="clinical-action clinical-action--ai" onClick={()=>router.push(`/doctor/episodes/${consultation.episode_id}`)}>{t('viewIntake')}</button>}
         </div>
       </div>
+
+      <CaseStatusLine consultationStatus={consultation.status} record={recordStage} />
 
       {/* Patient Information */}
       <div className="bg-surface rounded-lg shadow-sm border border-theme">
@@ -175,7 +180,7 @@ export default function ConsultationDetailPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <p className="text-sm font-medium text-secondary">{t('status')}</p>
-              <p className="mt-1 text-ink">{consultation.status.replace('_', ' ').toUpperCase()}</p>
+              <p className="mt-1"><ClinicalStatusBadge status={consultation.status} domain='consultation' /></p>
             </div>
             <div>
               <p className="text-sm font-medium text-secondary">{t('modality')}</p>
@@ -206,7 +211,7 @@ export default function ConsultationDetailPage() {
       </div>
 
       <ClinicalRecordEditor key={consultationId} consultationId={consultationId} consultationStatus={consultation.status}
-        onPublished={async () => { setConsultationData(await getDoctorConsultation(consultationId)) }} />
+        onPublished={async () => { setConsultationData(await getDoctorConsultation(consultationId)) }} onStage={setRecordStage} />
       <div className="mt-6"><WorkCertificates consultationId={consultationId} started={['STARTED', 'COMPLETED', 'ENDED'].includes(String(consultation.status).toUpperCase())} /></div>
     </div>
   )

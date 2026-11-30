@@ -17,7 +17,7 @@ export type NotificationPortal = 'patient' | 'doctor' | 'admin' | 'practice'
 const KNOWN_EVENTS = new Set([
   'message_received', 'appointment_booked', 'appointment_rescheduled', 'appointment_cancelled', 'lab_result_received',
   'lab_result_uploaded', 'verification_decided', 'verification_submitted', 'practice_membership_changed',
-  'practice_invitation_accepted', 'statement_issued',
+  'practice_invitation_accepted', 'statement_issued', 'appointment_reminder', 'patient_checked_in',
 ])
 
 const eventKey = (type: string) => type.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase())

@@ -189,7 +189,9 @@
       "verificationSubmitted": "New verification to review",
       "practiceMembershipChanged": "Your practice membership changed",
       "practiceInvitationAccepted": "{actor} joined your practice",
-      "statementIssued": "New monthly statement available"
+      "statementIssued": "New monthly statement available",
+      "appointmentReminder": "Appointment reminder",
+      "patientCheckedIn": "{actor} is in the waiting room"
     },
     "labUploadsTitle": "Uploaded lab results",
     "labUploadsIntro": "Results that patients uploaded for the lab requests you ordered.",
@@ -3677,7 +3679,6 @@
     }
   },
   "doctorWorkspace": {
-    "waitingFor": "Waiting {minutes} min",
     "missed": "Not started – missed",
     "inProgress": "In progress",
     "extra": {
@@ -3704,8 +3705,15 @@
       "noneWithStatus": "No consultations with the status \"{status}\"",
       "intakeSubmitted": "Intake submitted: {date}",
       "draftInProgress": "AI draft in progress",
-      "refresh": "Refresh: {title}"
-    }
+      "refresh": "Refresh: {title}",
+      "loadingConsultations": "Loading consultations…",
+      "retryConsultations": "Retry consultations",
+      "loadingEpisodes": "Loading clinical workflow episodes…",
+      "retryEpisodes": "Retry clinical workflow episodes"
+    },
+    "inWaitingRoom": "In the waiting room · {minutes} min",
+    "dueFor": "Due {minutes} min ago",
+    "waitingRoomCount": "{count, plural, one {# patient is} other {# patients are}} in the waiting room"
   },
   "doctorBookability": {
     "title": "Can patients book you?",
@@ -4214,7 +4222,9 @@
     "confirmEnd": "Confirm end call",
     "backToAppointments": "Back to appointments",
     "openWorkspace": "Open clinical workspace",
-    "viewDraft": "View AI Draft & Intake"
+    "viewDraft": "View AI Draft & Intake",
+    "checkedIn": "Your clinician has been told you are here (since {time}).",
+    "checkInOpens": "The waiting room opens at {time}. Your clinician will be told when you arrive."
   },
   "accountSecurity": {
     "cancel": "Cancel",
@@ -4606,7 +4616,11 @@
     "confirmCompletion": "Confirm consultation completion",
     "n4500CharactersTheOriginal": "4–500 characters. The original published record will be retained. This reason is also visible to the patient.",
     "requiredSuffix": "(required)",
-    "requiredToPublish": "(required to publish)"
+    "requiredToPublish": "(required to publish)",
+    "autosaving": "Saving draft…",
+    "autosaveOn": "Drafts save automatically a few seconds after you stop typing.",
+    "autosaveStopped": "Automatic saving stopped. Your text is still here: save the draft or reload.",
+    "approvedOn": "Approved {date}"
   },
   "doctorLabNotifications": {
     "retryMarkNamed": "Retry marking result update {id} as read",
@@ -4831,7 +4845,24 @@
     "none": "None",
     "videoSessionId": "Video Session ID",
     "joinVideo": "Join Video",
-    "backToWorkspace": "Back to Workspace"
+    "backToWorkspace": "Back to Workspace",
+    "back": "← Back",
+    "caseStatus": {
+      "label": "Case status",
+      "step": "Step {number}",
+      "consultation": "Consultation",
+      "documentation": "Documentation",
+      "billing": "Billing release",
+      "scheduled": "Scheduled",
+      "inProgress": "In progress",
+      "finished": "Finished",
+      "cancelled": "Cancelled",
+      "checking": "Checking…",
+      "notStarted": "Not started",
+      "draftSaved": "Draft saved, not yet approved",
+      "published": "Approved and shared with the patient",
+      "billingUnavailable": "Not available yet"
+    }
   },
   "doctorPatients": {
     "loadFailedTech": "Failed to load doctor patients",

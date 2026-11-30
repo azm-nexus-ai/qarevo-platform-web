@@ -287,17 +287,16 @@ export default function SignInPage() {
   const pwToggle = (
     <button
       type="button"
-      tabIndex={-1}
       onClick={() => setShowPw(s => !s)}
       aria-label={showPw ? t('hidePassword') : t('showPassword')}
-      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: T.slate2, display: 'flex' }}
+      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '5px', margin: '-5px', color: T.slate2, display: 'flex' }}
     >
       <Ico p={showPw ? ICONS.eyeOff : ICONS.eye} size={14} sw={1.75} />
     </button>
   )
 
   return (
-    <div className="signin-page" style={{ minHeight: '100dvh', background: PAGE_BG, display: 'flex', alignItems: 'stretch', width: '100%' }}>
+    <main className="signin-page" style={{ minHeight: '100dvh', background: PAGE_BG, display: 'flex', alignItems: 'stretch', width: '100%' }}>
       <style>{`
         * { box-sizing: border-box; }
         input::placeholder { color: var(--text-muted); }
@@ -569,6 +568,6 @@ export default function SignInPage() {
           </p>
         </div>
       </div>
-    </div>
+    </main>
   )
 }
