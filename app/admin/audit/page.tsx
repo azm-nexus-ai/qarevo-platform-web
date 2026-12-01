@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { T, Sh } from '@/lib/tokens'
 import ClinicalAccessAuditPanel from '@/components/admin/ClinicalAccessAuditPanel'
+import SecurityEventsPanel from '@/components/admin/SecurityEventsPanel'
 import {
   clearPortalSession,
   getAdminAuditLogs,
@@ -309,5 +310,5 @@ function AdminActionAuditPanel() {
 
 
 export default function AuditLogsPage() {
-  return <div className='space-y-8'><AdminActionAuditPanel /><ClinicalAccessAuditPanel /></div>
+  return <div className='space-y-8'><AdminActionAuditPanel /><SecurityEventsPanel /><ClinicalAccessAuditPanel /></div>
 }
