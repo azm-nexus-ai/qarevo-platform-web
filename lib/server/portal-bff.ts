@@ -29,7 +29,9 @@ const SECRET_FIELDS = new Set(['access_token', 'refresh_token', 'temp_token', 'r
 const SOCIAL_TICKET_MINUTES = 30;
 const REGISTRATION_PATHS: Partial<Record<Portal, string>> = { patient: '/api/v1/patient/register', doctor: '/api/v1/doctor/register' };
 const RESPONSE_HEADERS = ['content-type', 'content-disposition', 'retry-after', 'server-timing', 'x-query-count', 'x-querycount'];
-const SHARED_NAMESPACES = new Set(['session', 'security', 'consultations', 'meetings']);
+// `notifications` serves the bell and inbox for patients, clinicians and administrators (the API scopes
+// every row to the caller). Practice sessions use their own token audience and are refused below.
+const SHARED_NAMESPACES = new Set(['session', 'security', 'consultations', 'meetings', 'notifications']);
 const MFA_PATHS = new Set(['mfa/verify-email', 'mfa/resend-email', 'mfa/verify-phone', 'mfa/resend-phone']);
 const PUBLIC_AUTH = new Set(['forgot-password', 'resend-password-reset', 'reset-password', 'resend-verification-email',
   'resend-verification-sms', 'verify-email', 'verify-email-code', 'verify-phone-code', 'verify-otp']);

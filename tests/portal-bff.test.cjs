@@ -651,3 +651,16 @@ test('issuing a settlement invoice forwards one strong statement version and ref
   const other = await run(req('/api/v1/admin/settlement/statements/11111111-1111-4111-8111-111111111111/issue', { portal: 'practice', method: 'POST', headers: { 'If-Match': '"3"' }, body: {} }), 'practice', async () => { throw new Error('must not proxy') })
   assert.equal(other.status, 403)
 })
+
+test('the notification bell reaches the API for patients, clinicians and administrators', async () => {
+  for (const portal of ['patient', 'doctor', 'admin']) {
+    for (const [endpoint, method] of [['/api/v1/notifications/unread-count', 'GET'], ['/api/v1/notifications', 'GET'], ['/api/v1/notifications/read-all', 'POST']]) {
+      let forwarded = ''
+      const response = await run(req(endpoint, { portal, method, body: method === 'POST' ? {} : undefined }), portal, async url => { forwarded = String(url); return Response.json({ unread_count: 0, enabled: true }) })
+      assert.equal(response.status, 200, `${portal} ${endpoint}`)
+      assert.ok(forwarded.endsWith(endpoint), forwarded)
+    }
+  }
+  const practice = await run(req('/api/v1/notifications/unread-count', { portal: 'practice' }), 'practice')
+  assert.equal(practice.status, 403)
+})
