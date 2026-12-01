@@ -6280,7 +6280,7 @@
     "title": "Sign-ins and account security",
     "description": "Sign-ins, failed attempts, password resets and verifications across all accounts, newest first. Use it to spot unusual addresses or repeated failures.",
     "refresh": "Refresh",
-    "retry": "Try again",
+    "retry": "Retry security events",
     "loading": "Loading security events…",
     "loadFailed": "Security events could not be loaded.",
     "unexpected": "The response was incomplete.",

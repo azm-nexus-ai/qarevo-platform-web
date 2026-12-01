@@ -6280,7 +6280,7 @@
     "title": "Anmeldungen und Kontosicherheit",
     "description": "Anmeldungen, fehlgeschlagene Versuche, Passwort-Zurücksetzungen und Bestätigungen aller Konten, neueste zuerst. So fallen ungewöhnliche Adressen oder wiederholte Fehlversuche auf.",
     "refresh": "Aktualisieren",
-    "retry": "Erneut versuchen",
+    "retry": "Sicherheitsereignisse erneut laden",
     "loading": "Sicherheitsereignisse werden geladen …",
     "loadFailed": "Die Sicherheitsereignisse konnten nicht geladen werden.",
     "unexpected": "Die Antwort war unvollständig.",

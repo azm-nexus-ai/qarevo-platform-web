@@ -137,7 +137,7 @@ test('administrative review, suspension and reopening use current saved versions
 test('a profile edit keeps its original write version and refuses stale overwrites', async ({ page, context }) => {
   const state = await openOwner(page, context); await page.getByRole('button', { name: 'Edit practice profile' }).click(); await page.getByLabel('Practice name (Required)').fill('Unsaved local draft')
   state.practice.version = 2; state.practice.name = 'Newer saved practice'; await page.evaluate(() => window.dispatchEvent(new Event('focus'))); await expect(page.getByRole('heading', { name: 'Newer saved practice', level: 2, exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Save practice profile' }).click(); await expect(page.getByRole('alert').filter({ hasText: 'This record changed.' })).toContainText('This record changed.'); expect(state.writes[0].version).toBe('"1"'); expect(state.practice.name).toBe('Newer saved practice')
+  await page.getByRole('button', { name: 'Save practice profile' }).click(); await expect(page.getByRole('alert').filter({ hasText: 'These details were changed in the meantime.' })).toContainText('Reload the page and try again.'); expect(state.writes[0].version).toBe('"1"'); expect(state.practice.name).toBe('Newer saved practice')
 })
 
 test('foreign practice/member responses fail closed instead of rendering another tenant', async ({ page, context }) => {

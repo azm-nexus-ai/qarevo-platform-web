@@ -101,7 +101,8 @@ export default function PatientMobileNavigation() {
   }, [router, identityRevision, t])
 
   return (
-    <div>
+    // display: contents lets the sticky top bar stick to the page, not to this wrapper (which is only as tall as the bar).
+    <div style={{ display: 'contents' }}>
       <style>{`
         .pmn-topbar {
           display: none;

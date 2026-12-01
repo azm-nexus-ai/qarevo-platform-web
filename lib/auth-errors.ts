@@ -1,4 +1,5 @@
 'use client'
+import { useCallback } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { ApiError } from './api'
 
@@ -48,11 +49,12 @@ const CODES: Record<string, string> = {
 /** Localised message for an authentication error, with waits and remaining tries. */
 export function useAuthErrorMessage() {
   const t = useTranslations('authErrors')
-  const wait = (seconds: number | null) => {
-    const value = Math.max(1, seconds ?? 60)
-    return value < 90 ? t('waitSeconds', { count: value }) : t('waitMinutes', { count: Math.ceil(value / 60) })
-  }
-  return (error: unknown, fallback: 'signIn' | 'code' | 'generic' = 'generic') => {
+  // Stable per language: callers keep it in effect and callback dependencies.
+  return useCallback((error: unknown, fallback: 'signIn' | 'code' | 'generic' = 'generic') => {
+    const wait = (seconds: number | null) => {
+      const value = Math.max(1, seconds ?? 60)
+      return value < 90 ? t('waitSeconds', { count: value }) : t('waitMinutes', { count: Math.ceil(value / 60) })
+    }
     const info = apiErrorInfo(error)
     const key = info.code ? CODES[info.code] : undefined
     if (key === 'codeInvalid' && info.attemptsRemaining !== null) return t('codeInvalid', { count: info.attemptsRemaining })
@@ -63,7 +65,7 @@ export function useAuthErrorMessage() {
     if (info.status === 503) return t('serviceUnavailable')
     if (info.status === null) return t('network')
     return fallback === 'code' ? t('codeNotAccepted') : t('generic')
-  }
+  }, [t])
 }
 
 /**
@@ -72,11 +74,11 @@ export function useAuthErrorMessage() {
  * The German interface never shows untranslated API text.
  */
 export function useApiErrorMessage() {
-  const describe = useAuthErrorMessage(), locale = useLocale()
-  return (error: unknown, englishDetail: string | null) => {
+  const describe = useAuthErrorMessage(), english = useLocale().startsWith('en')
+  return useCallback((error: unknown, englishDetail: string | null) => {
     const info = apiErrorInfo(error)
     if (info.code && CODES[info.code]) return describe(error)
-    if (info.status !== null && locale.startsWith('en') && englishDetail) return englishDetail
+    if (info.status !== null && english && englishDetail) return englishDetail
     return describe(error)
-  }
+  }, [describe, english])
 }

@@ -64,7 +64,7 @@ test('other administrators are told the list is for owners, and an outage can be
   await panel.getByRole('button', { name: 'Refresh', exact: true }).click()
   await expect(panel.getByRole('alert')).toContainText('Synthetic security log unavailable.')
   state.fail = false
-  await panel.getByRole('button', { name: 'Try again', exact: true }).click()
+  await panel.getByRole('button', { name: 'Retry security events', exact: true }).click()
   await expect(panel.getByRole('listitem')).toHaveCount(25)
 })
 
