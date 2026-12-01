@@ -17,7 +17,6 @@ import Ico from '@/components/ui/Ico'
 import { apiPost, type DoctorLoginRequest } from '@/lib/api'
 import { apiErrorInfo, useAuthErrorMessage } from '@/lib/auth-errors'
 import { usePortalAction } from '@/lib/portal-action'
-import PortalSwitch from '@/components/marketing/PortalSwitch'
 
 // Page background
 const PAGE_BG = [
@@ -421,7 +420,6 @@ export default function DoctorLoginPage() {
                 {t('createAccount')}
               </Link>
             </p>
-            <PortalSwitch current='physicians' mode='signIn' />
           </div>
         </div>
       </div>

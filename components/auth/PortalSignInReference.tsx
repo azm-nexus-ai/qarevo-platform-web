@@ -25,5 +25,6 @@ export default function PortalSignInReference({ portal }: { portal: PatientDocto
   return <nav className={styles.reference} aria-label={t('otherSignInPortal')}>
     <span>{destination === 'PROVIDER' ? t('areYouAPhysician') : t('lookingForPatientCare')}</span>
     <Link href={portalSignInHref(destination, next)}>{destination === 'PROVIDER' ? t('physicianSignIn') : t('patientSignIn')}<span aria-hidden='true'> ↗</span></Link>
+    <Link href='/auth/practice/login'>{t('practiceSignIn')}<span aria-hidden='true'> ↗</span></Link>
   </nav>
 }

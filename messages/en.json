@@ -5983,7 +5983,8 @@
     "continuePatient": "Continue to patient sign-in",
     "chooseYourSignInPortal": "Choose your sign-in portal",
     "clinicianSignIn": "Clinician sign-in",
-    "administratorSignIn": "Administrator sign-in"
+    "administratorSignIn": "Administrator sign-in",
+    "practiceSignIn": "Practice sign-in"
   },
   "support": {
     "supportTicketUnavailable": "Support ticket unavailable",

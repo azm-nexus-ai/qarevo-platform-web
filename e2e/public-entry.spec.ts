@@ -78,8 +78,6 @@ test('the landing page lets each audience register, sign in or read more', async
 test('sign-in and registration pages point to the other portals', async ({ page }) => {
   const cases = [
     { path: '/auth/practice/login', expected: ['/auth/sign-in', '/auth/doctor/login'] },
-    { path: '/auth/sign-in', expected: ['/auth/doctor/login', '/auth/practice/login'] },
-    { path: '/auth/doctor/login', expected: ['/auth/sign-in', '/auth/practice/login'] },
     { path: '/auth/doctor-register', expected: ['/auth/sign-up', '/auth/practice/register'] },
     { path: '/auth/sign-up', expected: ['/auth/doctor-register', '/auth/practice/register'] },
     { path: '/auth/practice/register', expected: ['/auth/sign-up', '/auth/doctor-register'] },
@@ -89,6 +87,12 @@ test('sign-in and registration pages point to the other portals', async ({ page 
     const links = page.getByRole('navigation', { name: 'Other portals', exact: true }).getByRole('link')
     await expect(links).toHaveCount(2)
     expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual(item.expected)
+  }
+  // Patient and physician sign-in keep their own reference (it carries a cross-role destination) plus practice sign-in.
+  for (const [path, expected] of [['/auth/sign-in', ['/auth/doctor/login', '/auth/practice/login']], ['/auth/doctor/login', ['/auth/sign-in', '/auth/practice/login']]] as const) {
+    await page.goto(path)
+    const links = page.getByRole('navigation', { name: 'Other sign-in portal', exact: true }).getByRole('link')
+    expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual(expected)
   }
   await page.goto('/auth')
   await expect(page.locator('a[href="/auth/practice/register"]')).toHaveCount(1)

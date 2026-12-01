@@ -5983,7 +5983,8 @@
     "continuePatient": "Weiter zur Anmeldung für Patientinnen und Patienten",
     "chooseYourSignInPortal": "Anmeldeportal wählen",
     "clinicianSignIn": "Anmeldung für Ärztinnen und Ärzte",
-    "administratorSignIn": "Anmeldung für Administratoren"
+    "administratorSignIn": "Anmeldung für Administratoren",
+    "practiceSignIn": "Anmeldung Praxen"
   },
   "support": {
     "supportTicketUnavailable": "Support-Ticket nicht verfügbar",
