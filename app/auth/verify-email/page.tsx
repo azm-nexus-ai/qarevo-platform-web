@@ -722,7 +722,7 @@ export default function VerifyEmailPage() {
 
       {/* Email modal */}
       {emailModal && (
-        <div onClick={() => setEmailModal(false)} style={{ position: 'fixed', inset: 0, background: "var(--surface-hover)", backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50, padding: '20px' }}>
+        <div onClick={() => setEmailModal(false)} style={{ position: 'fixed', inset: 0, background: "var(--surface-hover)", backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 'var(--layer-modal)', padding: '20px' }}>
           <div onClick={e => e.stopPropagation()} style={{
             background: "var(--surface-glass)", backdropFilter: 'blur(32px)', WebkitBackdropFilter: 'blur(32px)',
             borderRadius: '22px', border: "1px solid var(--border)",

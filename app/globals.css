@@ -243,6 +243,12 @@ button {
 /* Shared design foundation: patient, clinician, administration and public routes. */
 /* Approved Qarevo kit hex values; functional tones preserve contrast. */
 :root {
+  /* Shared layer scale: page content < sidebars < portal chrome (top bars and their menus) < dialogs < toasts.
+     Page code never uses a number between --layer-chrome and --layer-modal (tests/layers.test.cjs). */
+  --layer-sidebar: 10;
+  --layer-chrome: 400;
+  --layer-modal: 1000;
+  --layer-toast: 1100;
   color-scheme: light;
   --brand-cyan: #20B5DF;
   --brand-navy: #04354D;
@@ -364,8 +370,8 @@ button:disabled { cursor: not-allowed; }
 .theme-dark-icon { display: none; }
 [data-theme=dark] .theme-light-icon { display: none; }
 [data-theme=dark] .theme-dark-icon { display: inline; }
-.portal-appearance { position: fixed; bottom: 24px; left: 28px; z-index: 30; }
-.public-appearance { position: fixed; bottom: 24px; left: 24px; z-index: 30; }
+.portal-appearance { position: fixed; bottom: 24px; left: 28px; z-index: var(--layer-chrome); }
+.public-appearance { position: fixed; bottom: 24px; left: 24px; z-index: var(--layer-chrome); }
 .portal-shell aside nav { padding-bottom: 88px !important; }
 .portal-shell main { min-width: 0; }
 .portal-card { border-color: var(--border-subtle); }
@@ -465,12 +471,12 @@ button:disabled { cursor: not-allowed; }
 @media(max-width:600px) { .corporate-footer-content { grid-template-columns: minmax(0,1fr); } .preferences-dialog-actions .theme-toggle { white-space: normal; text-align: left; } }
 
 /* Portal chrome is independent from the page's content width. */
-.portal-desktop-navbar { position: sticky; top: 0; width: 100%; z-index: 30 !important; }
+.portal-desktop-navbar { position: sticky; top: 0; width: 100%; z-index: var(--layer-chrome) !important; }
 .portal-navbar-title { flex: 1; min-width: 0; }
 .portal-navbar-brand { margin-right: 4px; flex: 0 0 auto; display: inline-flex; align-items: center; }
 @media (min-width:921px) {
   .portal-desktop-navbar { height: 80px; }
-  .patient-appearance-navigation { min-height: 80px; position: sticky; top: 0; z-index: 30; }
+  .patient-appearance-navigation { min-height: 80px; position: sticky; top: 0; z-index: var(--layer-chrome); }
   html[data-patient-right-sidebar=collapsed] #patient-secondary-sidebar { display: none !important; }
   html[data-patient-right-sidebar=collapsed] .pps-shell-has-rail,
   html[data-patient-right-sidebar=collapsed] .pd-shell,
@@ -566,7 +572,7 @@ button:disabled { cursor: not-allowed; }
 /* ── Shared portal header, main area and dialogs (doctor, admin, practice) ───────────────
    Theme tokens only, so light, dark and high contrast follow automatically. */
 .portal-header {
-  position: sticky; top: 0; z-index: 30; min-height: 80px; padding: 12px 24px;
+  position: sticky; top: 0; z-index: var(--layer-chrome); min-height: 80px; padding: 12px 24px;
   background: var(--surface-glass); backdrop-filter: blur(22px) saturate(175%); -webkit-backdrop-filter: blur(22px) saturate(175%);
   border-bottom: 1px solid var(--border); box-shadow: var(--shadow-sm);
 }
@@ -593,7 +599,7 @@ button:disabled { cursor: not-allowed; }
 @media (min-width: 921px) and (max-width: 1240px) { .portal-signout-button { display: none; } }
 
 .portal-dialog-backdrop {
-  position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 24px;
+  position: fixed; inset: 0; z-index: var(--layer-toast); display: flex; align-items: center; justify-content: center; padding: 24px;
   background: color-mix(in srgb, var(--canvas) 55%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
 .portal-dialog { width: 100%; max-width: 400px; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-float); padding: 24px; color: var(--text); }

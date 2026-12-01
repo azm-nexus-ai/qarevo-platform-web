@@ -333,7 +333,7 @@ function LabRequestsPageContent() {
         .select-input, .text-input { width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: ${T.navy}; padding: 0 12px; font-size: 13px; font-weight: 700; }
         .toggle-pill { min-height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: ${T.navy}; padding: 0 12px; font-size: 13px; font-weight: 800; cursor: pointer; }
         .toggle-pill.active { background: rgba(32,181,223,0.12); color: ${T.blue}; border-color: rgba(32,181,223,0.24); }
-        .modal-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(3,28,41,0.42); display: grid; place-items: center; padding: 18px; }
+        .modal-backdrop { position: fixed; inset: 0; z-index: var(--layer-modal); background: rgba(3,28,41,0.42); display: grid; place-items: center; padding: 18px; }
         .modal-card { width: min(620px, 100%); max-height: 88vh; overflow: auto; border-radius: 24px; background: var(--surface); box-shadow: 0 24px 70px rgba(3,28,41,0.3); padding: 22px; }
         .icon-btn { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-subtle); color: ${T.navy}; cursor: pointer; font-size: 20px; line-height: 1; }
         @media (max-width: 720px) {

@@ -107,7 +107,7 @@ export default function PatientMobileNavigation() {
           display: none;
           position: sticky;
           top: 0;
-          z-index: 900;
+          z-index: var(--layer-chrome);
           align-items: center;
           justify-content: space-between;
           gap: 12px;
@@ -151,7 +151,7 @@ export default function PatientMobileNavigation() {
           display: none;
           position: fixed;
           inset: 0;
-          z-index: 1000;
+          z-index: var(--layer-modal);
           background: color-mix(in srgb, var(--canvas) 60%, transparent);
           backdrop-filter: blur(10px);
           -webkit-backdrop-filter: blur(10px);
@@ -164,7 +164,7 @@ export default function PatientMobileNavigation() {
           bottom: 0;
           width: 320px;
           max-width: min(88vw, 360px);
-          z-index: 1001;
+          z-index: calc(var(--layer-modal) + 1);
           background: var(--surface);
           border-right: 1px solid var(--border);
           box-shadow: var(--shadow-float);

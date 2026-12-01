@@ -166,7 +166,7 @@ export default function NavigationBar() {
         style={{
           position: 'sticky',
           top: 0,
-          zIndex: 50,
+          zIndex: 'var(--layer-chrome)',
           transition: 'height 0.2s ease, box-shadow 0.2s ease, background 0.2s ease',
           ...navBg,
         }}
@@ -424,7 +424,7 @@ export default function NavigationBar() {
         style={{
           position: 'fixed',
           inset: 0,
-          zIndex: 48,
+          zIndex: 'calc(var(--layer-chrome) - 2)',
           background: "var(--surface-hover)",
           backdropFilter: 'blur(4px)',
           WebkitBackdropFilter: 'blur(4px)',
@@ -451,7 +451,7 @@ export default function NavigationBar() {
           bottom: 0,
           width: '280px',
           maxWidth: '85vw',
-          zIndex: 49,
+          zIndex: 'calc(var(--layer-chrome) - 1)',
           background: "var(--surface-subtle)",
           backdropFilter: 'blur(24px) saturate(180%)',
           WebkitBackdropFilter: 'blur(24px) saturate(180%)',

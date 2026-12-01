@@ -88,7 +88,7 @@ function saveBlob(blob: Blob, filename: string) {
 function NoticeDialog({ title, body, onClose }: { title: string; body: string; onClose: () => void }) {
   const t = useTranslations('patientMessages')
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="message-notice-title" style={{ position: 'fixed', inset: 0, zIndex: 320, display: 'grid', placeItems: 'center', padding: '20px' }}>
+    <div role="dialog" aria-modal="true" aria-labelledby="message-notice-title" style={{ position: 'fixed', inset: 0, zIndex: 'var(--layer-modal)', display: 'grid', placeItems: 'center', padding: '20px' }}>
       <button type="button" aria-label={t('closeNotice')} onClick={onClose} style={{ position: 'absolute', inset: 0, border: 'none', background: "var(--surface-hover)", backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)', cursor: 'default' }} />
       <section style={{ position: 'relative', width: '100%', maxWidth: '430px', borderRadius: '20px', border: "1px solid var(--border)", background: "var(--surface-glass)", boxShadow: Sh.float, padding: '24px' }}>
         <button type="button" aria-label={t('close')} onClick={onClose} style={{ position: 'absolute', right: '14px', top: '14px', width: '36px', height: '36px', borderRadius: '10px', border: "1px solid var(--border)", background: "var(--surface)", color: T.slate, cursor: 'pointer', display: 'grid', placeItems: 'center' }}>
@@ -114,7 +114,7 @@ function ContactDetailsDialog({
 }) {
   const t = useTranslations('patientMessages')
   return (
-    <div className="msg-contact-details-modal" role="dialog" aria-modal="true" aria-labelledby="contact-details-title" style={{ position: 'fixed', inset: 0, zIndex: 320, placeItems: 'center', padding: '20px' }}>
+    <div className="msg-contact-details-modal" role="dialog" aria-modal="true" aria-labelledby="contact-details-title" style={{ position: 'fixed', inset: 0, zIndex: 'var(--layer-modal)', placeItems: 'center', padding: '20px' }}>
       <button type="button" aria-label={t('closeContactDetails')} onClick={onClose} style={{ position: 'absolute', inset: 0, border: 'none', background: "var(--surface-hover)", backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)', cursor: 'default' }} />
       <section style={{ position: 'relative', width: '100%', maxWidth: '420px', borderRadius: '22px', border: "1px solid var(--border)", background: "var(--surface-glass)", boxShadow: Sh.float, padding: '26px' }}>
         <button type="button" aria-label={t('close')} onClick={onClose} style={{ position: 'absolute', right: '14px', top: '14px', width: '38px', height: '38px', borderRadius: '12px', border: "1px solid var(--border)", background: "var(--surface)", color: T.slate, cursor: 'pointer', display: 'grid', placeItems: 'center', boxShadow: '0 6px 18px rgba(4,53,77,0.08)' }}>
@@ -170,7 +170,7 @@ function NewMessageModal({
   const canSend = Boolean(recipient && message.trim() && !sending)
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 'var(--layer-modal)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
       <div aria-hidden onClick={onClose} style={{ position: 'absolute', inset: 0, background: "var(--surface-hover)", backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' }} />
       <div
         role="dialog"
