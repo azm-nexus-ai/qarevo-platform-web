@@ -18,6 +18,7 @@ import { usePortalAction } from '@/lib/portal-action'
 import { ICONS } from '@/constants/icons'
 import Ico from '@/components/ui/Ico'
 import SocialSignInButtons from '@/components/auth/SocialSignInButtons'
+import PortalSwitch from '@/components/marketing/PortalSwitch'
 
 // ─── Page bg ──────────────────────────────────────────────────────────────────
 
@@ -527,6 +528,7 @@ export default function SignInPage() {
                   {t('noAccount')}{' '}
                   <Link href="/auth/sign-up" style={{ color: T.link, fontWeight: 700, textDecoration: 'none' }}>{t('createAccount')}</Link>
                 </p>
+                <PortalSwitch current='patients' mode='signIn' />
               </div>
             </form>
 

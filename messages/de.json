@@ -493,7 +493,8 @@
       "testAccounts": "Testkonten",
       "n8Chars": "8+ Zeichen",
       "consentTerms": "Mir ist bewusst, dass dies ein Entwicklungstest ist. Lesen Sie den <link>Status Nutzungsbedingungen</link> (erforderlich)",
-      "consentPrivacy": "Ich verwende ausschließlich synthetische Testdaten. Lesen Sie den <link>Status Datenschutz</link> (erforderlich). Freigegebene Datenschutz- und Behandlungseinwilligungen sind noch nicht veröffentlicht."
+      "consentPrivacy": "Ich verwende ausschließlich synthetische Testdaten. Lesen Sie den <link>Status Datenschutz</link> (erforderlich). Freigegebene Datenschutz- und Behandlungseinwilligungen sind noch nicht veröffentlicht.",
+      "alreadyHaveAccount": "Sie haben bereits ein Konto?"
     },
     "forgotPassword": {
       "recoverAccessSafely": "Zugang sicher wiederherstellen.",
@@ -5882,7 +5883,9 @@
     "signIn": "Anmelden",
     "or": "oder",
     "physicianPortal": "Arztportal",
-    "footerNote": "E-Mail-Bestätigung · Geschützter Kontozugang"
+    "footerNote": "E-Mail-Bestätigung · Geschützter Kontozugang",
+    "practiceRegistration": "Praxis registrieren",
+    "practicePortal": "Praxisportal"
   },
   "sessionPolicy": {
     "forYourSecuritySessionsExpire": "Zu Ihrer Sicherheit enden Sitzungen nach Inaktivität oder nach der maximalen Dauer. Speichern Sie Ihre Arbeit, wenn ein Hinweis auf das Ablaufen erscheint.",
@@ -6037,14 +6040,6 @@
     "findGuidanceAndReturnTo": "Finden Sie Hilfe und kehren Sie zu Ihrem Behandlungsbereich zurück."
   },
   "marketingNav": {
-    "section": {
-      "overview": "Plattform",
-      "clinical": "Klinische Intelligenz",
-      "security": "Sicherheit und Governance"
-    },
-    "accessPlatform": "Zur Plattform",
-    "signIn": "Anmelden",
-    "physicianPortal": "Arztportal",
     "logout": "Abmelden",
     "dashboard": "Übersicht",
     "mainNavigation": "Hauptnavigation",
@@ -6052,7 +6047,16 @@
     "closeNavigationMenu": "Navigationsmenü schließen",
     "openNavigationMenu": "Navigationsmenü öffnen",
     "navigationMenu": "Navigationsmenü",
-    "mobileNavigation": "Mobile Navigation"
+    "forPatients": "Für Patienten",
+    "forPhysicians": "Für Ärzte",
+    "forPractices": "Für Praxen",
+    "audiences": "Für wen",
+    "signInMenu": "Anmelden",
+    "signInAs": "Anmelden als",
+    "signInPatient": "Patientin/Patient",
+    "signInPhysician": "Ärztin/Arzt",
+    "signInPractice": "Praxis",
+    "getStarted": "Jetzt starten"
   },
   "landing": {
     "readTheWhitepaper": "Whitepaper lesen",
@@ -6331,6 +6335,183 @@
       "practiceLoginCodeFailure": "Praxis-Code abgelehnt",
       "practiceLoginLimited": "Praxis-Anmeldung begrenzt",
       "practiceLogout": "Praxis abgemeldet"
+    }
+  },
+  "audiences": {
+    "preview": "Entwicklungsvorschau: Alle angezeigten Namen und Daten sind synthetisch.",
+    "switch": {
+      "title": "Suchen Sie etwas anderes?",
+      "patients": "Übersicht für Patienten",
+      "physicians": "Übersicht für Ärzte",
+      "practices": "Übersicht für Praxen"
+    },
+    "portalSwitch": {
+      "label": "Andere Portale",
+      "notYou": "Nicht das richtige Portal?",
+      "patients": "Anmeldung Patienten",
+      "physicians": "Anmeldung Ärzte",
+      "practices": "Anmeldung Praxen",
+      "patientsJoin": "Als Patient/in registrieren",
+      "physiciansJoin": "Als Ärztin oder Arzt registrieren",
+      "practicesJoin": "Praxis registrieren"
+    },
+    "chooser": {
+      "kicker": "Drei Zugänge",
+      "title": "Wählen Sie, wie Sie Qarevo Health nutzen",
+      "description": "Patienten, Ärztinnen und Ärzte sowie Praxen haben jeweils ein eigenes Portal mit eigener Anmeldung. Beginnen Sie mit der passenden Übersicht.",
+      "learnMore": "So funktioniert es",
+      "signUp": "Registrieren",
+      "signIn": "Anmelden"
+    },
+    "patients": {
+      "kicker": "Für Patienten",
+      "title": "Ärztlicher Rat per Video – und Ihre Behandlung an einem Ort",
+      "lead": "Finden Sie eine geprüfte Ärztin oder einen geprüften Arzt, buchen Sie eine Videosprechstunde und behalten Sie Termine, Dokumente, Rezepte und Nachrichten im Blick – auf Deutsch oder Englisch.",
+      "card": "Geprüfte Ärztinnen und Ärzte finden, Videosprechstunde buchen, Unterlagen gebündelt behalten.",
+      "signUp": "Patientenkonto erstellen",
+      "signIn": "Anmeldung Patienten",
+      "metaTitle": "Für Patienten",
+      "metaDescription": "Geprüfte Ärztinnen und Ärzte finden, Videosprechstunden buchen und Termine, Dokumente und Rezepte an einem Ort behalten.",
+      "valueTitle": "Was Sie erhalten",
+      "value": {
+        "one": {
+          "title": "Geprüfte Ärztinnen und Ärzte",
+          "text": "Jede Ärztin, jeder Arzt und jede Praxis wird von unserem Team geprüft, bevor sie buchbar sind."
+        },
+        "two": {
+          "title": "Videosprechstunden",
+          "text": "Termin wählen, Kamera und Mikrofon testen und im Wartezimmer warten, bis Ihre Ärztin oder Ihr Arzt dazukommt."
+        },
+        "three": {
+          "title": "Ihre Unterlagen gebündelt",
+          "text": "Laden Sie Dokumente hoch und sehen Sie nach der Sprechstunde Zusammenfassungen, Rezepte, Behandlungspläne und Laboraufträge."
+        },
+        "four": {
+          "title": "Erinnerungen und Nachrichten",
+          "text": "Sie werden vor jedem Termin erinnert und schreiben Ihrem Behandlungsteam direkt im Portal."
+        }
+      },
+      "stepsTitle": "So funktioniert es",
+      "steps": {
+        "one": {
+          "title": "Konto erstellen",
+          "text": "Registrieren Sie sich mit Ihrer E-Mail-Adresse und bestätigen Sie sie mit einem Code."
+        },
+        "two": {
+          "title": "Ärztin oder Arzt finden",
+          "text": "Suchen Sie nach Fachrichtung, Sprache oder freien Terminen und öffnen Sie das Profil."
+        },
+        "three": {
+          "title": "Buchen und teilnehmen",
+          "text": "Wählen Sie eine Zeit und nehmen Sie aus dem Wartezimmer an der Videosprechstunde teil."
+        },
+        "four": {
+          "title": "Nachsorge",
+          "text": "Zusammenfassung, Rezepte und nächste Schritte finden Sie in Ihrem Portal."
+        }
+      },
+      "closingTitle": "Bereit für Ihre erste Sprechstunde?",
+      "closingText": "Das Konto ist in wenigen Minuten erstellt. Die Sprache können Sie jederzeit wechseln."
+    },
+    "physicians": {
+      "kicker": "Für Ärzte",
+      "title": "Per Video behandeln und in einem ruhigen Arbeitsbereich dokumentieren",
+      "lead": "Bieten Sie Videosprechstunden an, steuern Sie Warteschlange und Wartezimmer und dokumentieren, beauftragen und bescheinigen Sie ohne Werkzeugwechsel.",
+      "card": "Videosprechstunden anbieten, Wartezimmer steuern und in einem Arbeitsbereich dokumentieren.",
+      "signUp": "Als Ärztin oder Arzt registrieren",
+      "signIn": "Anmeldung Ärzte",
+      "metaTitle": "Für Ärztinnen und Ärzte",
+      "metaDescription": "Videosprechstunden anbieten, Verfügbarkeit und Wartezimmer steuern sowie dokumentieren, Labor beauftragen und Bescheinigungen ausstellen – in einem Arbeitsbereich.",
+      "valueTitle": "Was Sie erhalten",
+      "value": {
+        "one": {
+          "title": "Ihr buchbares Profil",
+          "text": "Legen Sie Fachrichtungen, Sprachen, Angebote und Preise fest; Patienten buchen die Zeiten, die Sie freigeben."
+        },
+        "two": {
+          "title": "Warteschlange und Wartezimmer",
+          "text": "Sie sehen, wer eingecheckt ist und wie lange gewartet wird, und starten die Sprechstunde aus der Warteschlange."
+        },
+        "three": {
+          "title": "Dokumentation, die mitspeichert",
+          "text": "Behandlungsdokumentation speichert Entwürfe beim Tippen und zeigt den Fallstatus bis zur Freigabe."
+        },
+        "four": {
+          "title": "Aufträge und Bescheinigungen",
+          "text": "Labor beauftragen, Befunde prüfen und Arbeitsunfähigkeitsbescheinigungen im Rahmen der Fernbehandlungsregeln ausstellen."
+        }
+      },
+      "stepsTitle": "So funktioniert es",
+      "steps": {
+        "one": {
+          "title": "Registrieren",
+          "text": "Konto erstellen und E-Mail-Adresse sowie Telefonnummer bestätigen."
+        },
+        "two": {
+          "title": "Prüfung",
+          "text": "Unser Team prüft Approbation und Angaben, bevor Patienten Sie buchen können."
+        },
+        "three": {
+          "title": "Kalender öffnen",
+          "text": "Sprechstundenzeiten freigeben oder einer geprüften Praxis beitreten, die Sie einlädt."
+        },
+        "four": {
+          "title": "Behandeln und dokumentieren",
+          "text": "Patienten per Video sehen und die Dokumentation am selben Ort abschließen."
+        }
+      },
+      "closingTitle": "Bereit für Ihre Online-Sprechstunde?",
+      "closingText": "Die Registrierung dauert wenige Minuten; vor der Freischaltung prüfen wir Ihre Angaben."
+    },
+    "practices": {
+      "kicker": "Für Praxen",
+      "title": "Bringen Sie Ihre Praxis und Ihre Ärztinnen und Ärzte online",
+      "lead": "Registrieren Sie Ihre Praxis, schließen Sie die Prüfung ab, laden Sie Ihre Ärztinnen und Ärzte ein und behalten Sie Sprechstunden und Monatsabrechnungen im Praxis-Arbeitsbereich im Blick.",
+      "card": "Praxis registrieren, Ärztinnen und Ärzte einladen und Abrechnungen in einem Arbeitsbereich verfolgen.",
+      "signUp": "Praxis registrieren",
+      "signIn": "Anmeldung Praxen",
+      "metaTitle": "Für Praxen",
+      "metaDescription": "Praxis registrieren und prüfen lassen, Ärztinnen und Ärzte einladen sowie Sprechstunden und Monatsabrechnungen im Praxis-Arbeitsbereich verfolgen.",
+      "valueTitle": "Was Sie erhalten",
+      "value": {
+        "one": {
+          "title": "Ein Praxis-Arbeitsbereich",
+          "text": "Praxisprofil, Team und Einstellungen an einem Ort – getrennt von Ihren persönlichen Konten."
+        },
+        "two": {
+          "title": "Prüfung integriert",
+          "text": "Die nötigen Nachweise laden Sie einmal hoch; zwei Personen unseres Teams prüfen sie, bevor Patienten buchen können."
+        },
+        "three": {
+          "title": "Ihre Ärztinnen und Ärzte eingeladen",
+          "text": "Laden Sie per E-Mail ein; sie treten mit ihrem eigenen geprüften Arztkonto bei."
+        },
+        "four": {
+          "title": "Abrechnungen und Rechnungen",
+          "text": "Verfolgen Sie Sprechstunden und erhalten Sie monatliche Abrechnungen und Rechnungen für Ihre Praxis."
+        }
+      },
+      "stepsTitle": "So funktioniert es",
+      "steps": {
+        "one": {
+          "title": "Praxis registrieren",
+          "text": "Inhaberkonto mit Praxisnamen anlegen und Postfach mit einem Code bestätigen."
+        },
+        "two": {
+          "title": "Prüfung abschließen",
+          "text": "Praxisangaben und Nachweise ergänzen und die Plattformvereinbarung annehmen."
+        },
+        "three": {
+          "title": "Team einladen",
+          "text": "Einladungen an die Ärztinnen und Ärzte senden, die über Ihre Praxis behandeln."
+        },
+        "four": {
+          "title": "Praxis führen",
+          "text": "Buchungen, Sprechstunden und Monatsabrechnungen im Arbeitsbereich verfolgen."
+        }
+      },
+      "closingTitle": "Bereit, Ihre Praxis zu registrieren?",
+      "closingText": "Beginnen Sie mit dem Inhaberkonto; die Prüfung schließen Sie Schritt für Schritt ab."
     }
   }
 }

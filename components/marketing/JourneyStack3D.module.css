@@ -1,0 +1,25 @@
+/* Isometric journey stack. Later steps sit behind and above the first; the stack eases apart on hover. */
+.scene { width: 100%; max-width: 420px; aspect-ratio: 1 / 0.92; margin: 0 auto; perspective: 1200px; display: grid; place-items: center; }
+.stack { position: relative; width: 74%; aspect-ratio: 1.55; margin: 0; padding: 0; list-style: none; transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(-38deg); }
+.card { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 12px; padding: 16px 18px; border-radius: 18px;
+  border: 1px solid var(--border); background: linear-gradient(145deg, var(--surface), var(--surface-subtle));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 18px 30px rgba(4, 53, 77, 0.16);
+  transform: translateZ(calc((var(--n) - 1 - var(--i)) * 34px));
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.card:first-child { background: linear-gradient(145deg, #20b5df, #1b6fa8); color: #fff; border-color: transparent; }
+.number { flex: 0 0 auto; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--primary-soft); color: var(--link); font-weight: 800; font-size: 15px; }
+.card:first-child .number { background: rgba(255, 255, 255, 0.22); color: #fff; }
+.title { font-weight: 750; font-size: 15px; line-height: 1.25; color: inherit; }
+.scene:hover .card { transform: translateZ(calc((var(--n) - 1 - var(--i)) * 46px)); }
+@media (prefers-reduced-motion: no-preference) {
+  .stack { animation: drift 9s ease-in-out infinite alternate; }
+}
+@keyframes drift { from { transform: rotateX(56deg) rotateZ(-38deg); } to { transform: rotateX(52deg) rotateZ(-32deg); } }
+
+/* Static fallback for small screens: a flat, still, readable stack. */
+@media (max-width: 640px) {
+  .scene { perspective: none; aspect-ratio: auto; max-width: 100%; }
+  .stack { position: static; width: 100%; aspect-ratio: auto; transform: none; animation: none; display: grid; gap: 8px; }
+  .card { position: static; transform: none !important; padding: 12px 14px; align-items: center; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }

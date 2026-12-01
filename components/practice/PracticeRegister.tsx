@@ -10,6 +10,7 @@ import { PortalButton, PortalCard } from '@/components/patient/PatientPortalPrim
 import { FieldFeedback, ValidationSummary, focusValidation } from '@/components/ui/ValidationFeedback'
 import { ActionFeedback, PracticeGate } from './PracticeShared'
 import { Entry, challengeResult, verifiedSession } from './PracticeAuth'
+import PortalSwitch from '@/components/marketing/PortalSwitch'
 
 const strongPassword = (value: string) => value.length >= 8 && value.length <= 128 && /[a-z]/.test(value) && /[A-Z]/.test(value) && /\d/.test(value) && /[^A-Za-z0-9]/.test(value)
 
@@ -17,6 +18,7 @@ export default function PracticeRegister() {
   const t = useTranslations('practiceWs.register')
   return <Entry title={t('title')} description={t('description')}>
     <PracticeGate><RegisterForm /></PracticeGate>
+    <PortalSwitch current='practices' mode='signUp' />
   </Entry>
 }
 

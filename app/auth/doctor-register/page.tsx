@@ -11,6 +11,7 @@ import { ICONS } from '@/constants/icons'
 import Ico from '@/components/ui/Ico'
 import { ApiError, checkDoctorUsernameAvailability, getApiErrorDetail, registerDoctor, type DoctorRegisterRequest } from '@/lib/api'
 import { cancelSocialRegistration, clearSocialProfile, readSocialProfile, type SocialProfile } from '@/lib/social-auth'
+import PortalSwitch from '@/components/marketing/PortalSwitch'
 
 // Page background
 const PAGE_BG = [
@@ -793,6 +794,7 @@ export default function DoctorRegisterPage() {
                 {t('signIn')}
               </Link>
             </p>
+            <PortalSwitch current='physicians' mode='signUp' />
           </div>
         </div>
       </main>

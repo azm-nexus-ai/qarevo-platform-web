@@ -197,6 +197,10 @@ function RightPanel() {
           >
             {t('physicianRegistration')}
           </Link>
+
+          <Link href="/auth/practice/register" className='auth-chooser-practice'>
+            {t('practiceRegistration')}
+          </Link>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '16px' }}>
@@ -210,6 +214,8 @@ function RightPanel() {
           <Link href="/auth/sign-in" style={{ color: T.link, fontWeight: 700, textDecoration: 'none' }}>{t('signIn')}</Link>
           {' '}{t('or')}{' '}
           <Link href="/auth/doctor/login" style={{ color: T.link, fontWeight: 700, textDecoration: 'none' }}>{t('physicianPortal')}</Link>
+          {' · '}
+          <Link href="/auth/practice/login" style={{ color: T.link, fontWeight: 700, textDecoration: 'none' }}>{t('practicePortal')}</Link>
         </p>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginTop: '20px', paddingTop: '20px', borderTop: "1px solid var(--border)" }}>

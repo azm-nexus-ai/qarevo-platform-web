@@ -284,7 +284,7 @@ for (const flow of ['signup', 'password-reset', 'administrator-invitation'] as c
     // form unmounts. A full page.goto would discard the vulnerable continuation.
     await page.locator('footer').getByRole('link', { name: 'Privacy', exact: true }).click()
     await page.getByRole('link', { name: 'Return to Home', exact: true }).click()
-    await page.getByRole('link', { name: 'Physician Portal', exact: true }).first().click()
+    await page.getByRole('link', { name: 'Sign in: For physicians', exact: true }).click()
     const doctorHome = page.locator('footer').getByRole('link', { name: 'Qarevo Health home', exact: true })
     await expect(doctorHome).toHaveAttribute('href', '/doctor/dashboard')
     await doctorHome.click()

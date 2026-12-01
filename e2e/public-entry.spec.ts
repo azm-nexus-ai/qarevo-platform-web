@@ -1,0 +1,122 @@
+import { test, expect, type Page } from '@playwright/test'
+
+/** Landing page, the three overview pages and the public navigation lead every visitor to the right portal. */
+const AUDIENCES = [
+  { path: '/for-patients', nav: 'For patients', heading: /See a physician online/, signUp: '/auth/sign-up', signIn: '/auth/sign-in' },
+  { path: '/for-physicians', nav: 'For physicians', heading: /Consult by video/, signUp: '/auth/doctor-register', signIn: '/auth/doctor/login' },
+  { path: '/for-practices', nav: 'For practices', heading: /Bring your practice/, signUp: '/auth/practice/register', signIn: '/auth/practice/login' },
+]
+const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+
+test('the navigation links all three overviews and marks the current one', async ({ page }) => {
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: 'Main navigation', exact: true })
+  for (const item of AUDIENCES) {
+    await nav.getByRole('link', { name: item.nav, exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`${item.path}$`))
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(item.heading)
+    await expect(nav.getByRole('link', { name: item.nav, exact: true })).toHaveAttribute('aria-current', 'page')
+  }
+})
+
+test('each overview offers its own registration and sign-in and links the other two', async ({ page }) => {
+  for (const item of AUDIENCES) {
+    await page.goto(item.path)
+    const main = page.locator('main')
+    const hero = main.locator('section').first()
+    const links = hero.getByRole('link')
+    await expect(links.nth(0)).toHaveAttribute('href', item.signUp)
+    await expect(links.nth(1)).toHaveAttribute('href', item.signIn)
+    const others = page.getByRole('navigation', { name: 'Looking for something else?', exact: true }).getByRole('link')
+    await expect(others).toHaveCount(2)
+    for (const other of AUDIENCES.filter(entry => entry.path !== item.path)) await expect(page.locator(`main a[href="${other.path}"]`)).toHaveCount(1)
+  }
+})
+
+test('the sign-in menu reaches every portal and closes with Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/for-practices')
+  const nav = page.getByRole('navigation', { name: 'Main navigation', exact: true })
+  const toggle = nav.getByRole('button', { name: 'Sign in', exact: true })
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(nav.getByRole('link', { name: 'Patient', exact: true })).toHaveAttribute('href', '/auth/sign-in')
+  await expect(nav.getByRole('link', { name: 'Physician', exact: true })).toHaveAttribute('href', '/auth/doctor/login')
+  await expect(nav.getByRole('link', { name: 'Practice', exact: true })).toHaveAttribute('href', '/auth/practice/login')
+  await page.keyboard.press('Escape')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await toggle.click()
+  await nav.getByRole('link', { name: 'Practice', exact: true }).click()
+  await expect(page).toHaveURL(/\/auth\/practice\/login$/)
+})
+
+test('on a phone the menu opens as a dialog, keeps focus inside and closes', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Open navigation menu', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Navigation menu', exact: true })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('link', { name: 'For physicians', exact: true })).toBeVisible()
+  await expect(dialog.getByRole('link', { name: 'Get started', exact: true })).toHaveAttribute('href', '/auth')
+  for (let step = 0; step < 14; step++) await page.keyboard.press('Tab')
+  expect(await dialog.evaluate(node => node.contains(document.activeElement))).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Open navigation menu', exact: true })).toBeFocused()
+})
+
+test('the landing page lets each audience register, sign in or read more', async ({ page }) => {
+  await page.goto('/')
+  const chooser = page.getByRole('region', { name: 'Choose how you use Qarevo Health', exact: true })
+  for (const item of AUDIENCES) {
+    await expect(chooser.locator(`a[href="${item.signUp}"]`)).toHaveCount(1)
+    await expect(chooser.locator(`a[href="${item.signIn}"]`)).toHaveCount(1)
+    await expect(chooser.locator(`a[href="${item.path}"]`)).toHaveCount(2)
+  }
+})
+
+test('sign-in and registration pages point to the other portals', async ({ page }) => {
+  const cases = [
+    { path: '/auth/practice/login', expected: ['/auth/sign-in', '/auth/doctor/login'] },
+    { path: '/auth/sign-in', expected: ['/auth/doctor/login', '/auth/practice/login'] },
+    { path: '/auth/doctor/login', expected: ['/auth/sign-in', '/auth/practice/login'] },
+    { path: '/auth/doctor-register', expected: ['/auth/sign-up', '/auth/practice/register'] },
+    { path: '/auth/sign-up', expected: ['/auth/doctor-register', '/auth/practice/register'] },
+    { path: '/auth/practice/register', expected: ['/auth/sign-up', '/auth/doctor-register'] },
+  ]
+  for (const item of cases) {
+    await page.goto(item.path)
+    const links = page.getByRole('navigation', { name: 'Other portals', exact: true }).getByRole('link')
+    await expect(links).toHaveCount(2)
+    expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual(item.expected)
+  }
+  await page.goto('/auth')
+  await expect(page.locator('a[href="/auth/practice/register"]')).toHaveCount(1)
+  await expect(page.locator('a[href="/auth/practice/login"]')).toHaveCount(1)
+})
+
+test('the overview pages read in German', async ({ page, context }) => {
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: 'http://127.0.0.1:3100' }])
+  await page.goto('/for-practices')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bringen Sie Ihre Praxis und Ihre Ärztinnen und Ärzte online')
+  await expect(page.getByRole('navigation', { name: 'Hauptnavigation', exact: true }).getByRole('link', { name: 'Für Praxen', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('link', { name: 'Praxis registrieren' }).first()).toHaveAttribute('href', '/auth/practice/register')
+})
+
+for (const width of [320, 375, 768]) {
+  test(`landing and overview pages fit ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    for (const path of ['/', ...AUDIENCES.map(item => item.path)]) {
+      await page.goto(path)
+      expect(await noOverflow(page), `${path} overflows at ${width}px`).toBe(true)
+    }
+  })
+}
+
+test('the overview pages are indexable and listed in the sitemap', async ({ page, request }) => {
+  await page.goto('/for-physicians')
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/for-physicians$/)
+  const sitemap = await (await request.get('/sitemap.xml')).text()
+  for (const item of AUDIENCES) expect(sitemap).toContain(item.path)
+})

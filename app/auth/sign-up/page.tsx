@@ -16,6 +16,7 @@ import { getOnboarding, onboardingPath } from '@/lib/patient-onboarding'
 import { apiErrorInfo, useAuthErrorMessage } from '@/lib/auth-errors'
 import { storeSignupEmail } from '@/lib/signup-context'
 import { usePortalAction } from '@/lib/portal-action'
+import PortalSwitch from '@/components/marketing/PortalSwitch'
 
 // ─── Page background ──────────────────────────────────────────────────────────
 
@@ -627,9 +628,10 @@ export default function SignUpPage() {
 
                 {/* Sign-in link */}
                 <p style={{ textAlign: 'center', fontSize: '13.5px', color: T.slate2, margin: '4px 0 0', letterSpacing: '-0.01em' }}>
-                  Already have an account?{' '}
+                  {t('alreadyHaveAccount')}{' '}
                   <Link href="/auth/sign-in" style={{ color: T.link, fontWeight: 700, textDecoration: 'none' }}>{t('signIn')}</Link>
                 </p>
+                <PortalSwitch current='patients' mode='signUp' />
               </div>
             </form>
 

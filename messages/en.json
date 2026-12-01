@@ -493,7 +493,8 @@
       "testAccounts": "Test Accounts",
       "n8Chars": "8+ chars",
       "consentTerms": "I understand this is a development test. Read the <link>terms status</link> (Required)",
-      "consentPrivacy": "I will use synthetic test information only. Read the <link>privacy status</link> (Required). Approved privacy and care consent texts are not yet published."
+      "consentPrivacy": "I will use synthetic test information only. Read the <link>privacy status</link> (Required). Approved privacy and care consent texts are not yet published.",
+      "alreadyHaveAccount": "Already have an account?"
     },
     "forgotPassword": {
       "recoverAccessSafely": "Recover access safely.",
@@ -5882,7 +5883,9 @@
     "signIn": "Sign In",
     "or": "or",
     "physicianPortal": "Physician Portal",
-    "footerNote": "Email verification · Protected account access"
+    "footerNote": "Email verification · Protected account access",
+    "practiceRegistration": "Register a practice",
+    "practicePortal": "Practice portal"
   },
   "sessionPolicy": {
     "forYourSecuritySessionsExpire": "For your security, sessions expire after inactivity or the maximum session duration. Save your work when an expiry warning appears.",
@@ -6037,14 +6040,6 @@
     "findGuidanceAndReturnTo": "Find guidance and return to your care workspace."
   },
   "marketingNav": {
-    "section": {
-      "overview": "Platform Overview",
-      "clinical": "Clinical Intelligence",
-      "security": "Security & Governance"
-    },
-    "accessPlatform": "Access Platform",
-    "signIn": "Sign In",
-    "physicianPortal": "Physician Portal",
     "logout": "Logout",
     "dashboard": "Dashboard",
     "mainNavigation": "Main navigation",
@@ -6052,7 +6047,16 @@
     "closeNavigationMenu": "Close navigation menu",
     "openNavigationMenu": "Open navigation menu",
     "navigationMenu": "Navigation menu",
-    "mobileNavigation": "Mobile navigation"
+    "forPatients": "For patients",
+    "forPhysicians": "For physicians",
+    "forPractices": "For practices",
+    "audiences": "Who it is for",
+    "signInMenu": "Sign in",
+    "signInAs": "Sign in as",
+    "signInPatient": "Patient",
+    "signInPhysician": "Physician",
+    "signInPractice": "Practice",
+    "getStarted": "Get started"
   },
   "landing": {
     "readTheWhitepaper": "Read the Whitepaper",
@@ -6331,6 +6335,183 @@
       "practiceLoginCodeFailure": "Practice code rejected",
       "practiceLoginLimited": "Practice sign-in limited",
       "practiceLogout": "Practice signed out"
+    }
+  },
+  "audiences": {
+    "preview": "Development preview: all names and data shown are synthetic.",
+    "switch": {
+      "title": "Looking for something else?",
+      "patients": "Patient overview",
+      "physicians": "Physician overview",
+      "practices": "Practice overview"
+    },
+    "portalSwitch": {
+      "label": "Other portals",
+      "notYou": "Not the right portal?",
+      "patients": "Patient sign-in",
+      "physicians": "Physician sign-in",
+      "practices": "Practice sign-in",
+      "patientsJoin": "Register as a patient",
+      "physiciansJoin": "Register as a physician",
+      "practicesJoin": "Register a practice"
+    },
+    "chooser": {
+      "kicker": "Three ways in",
+      "title": "Choose how you use Qarevo Health",
+      "description": "Patients, physicians and practices each have their own portal with its own sign-in. Start with the overview that fits you.",
+      "learnMore": "See how it works",
+      "signUp": "Register",
+      "signIn": "Sign in"
+    },
+    "patients": {
+      "kicker": "For patients",
+      "title": "See a physician online, and keep your care in one place",
+      "lead": "Find a verified physician, book a video consultation and follow your care: appointments, documents, prescriptions and messages, in German or English.",
+      "card": "Find a verified physician, book a video consultation and keep your records together.",
+      "signUp": "Create a patient account",
+      "signIn": "Patient sign-in",
+      "metaTitle": "For patients",
+      "metaDescription": "Find verified physicians, book video consultations and keep appointments, documents and prescriptions in one place.",
+      "valueTitle": "What you get",
+      "value": {
+        "one": {
+          "title": "Verified physicians",
+          "text": "Every physician and practice is checked by our team before they can be booked."
+        },
+        "two": {
+          "title": "Video consultations",
+          "text": "Book a time, test your camera and microphone, and wait in the waiting room until your physician joins."
+        },
+        "three": {
+          "title": "Your records together",
+          "text": "Upload documents and see summaries, prescriptions, care plans and lab requests after your consultation."
+        },
+        "four": {
+          "title": "Reminders and messages",
+          "text": "Get a reminder before each appointment and write to your care team in the portal."
+        }
+      },
+      "stepsTitle": "How it works",
+      "steps": {
+        "one": {
+          "title": "Create your account",
+          "text": "Register with your email address and confirm it with a code."
+        },
+        "two": {
+          "title": "Find a physician",
+          "text": "Search by specialty, language or free appointments and open the physician’s profile."
+        },
+        "three": {
+          "title": "Book and join",
+          "text": "Choose a time, then join the video consultation from the waiting room."
+        },
+        "four": {
+          "title": "Follow up",
+          "text": "Find your summary, prescriptions and next steps in your portal."
+        }
+      },
+      "closingTitle": "Ready to book your first consultation?",
+      "closingText": "Creating an account takes a few minutes. You can switch the language at any time."
+    },
+    "physicians": {
+      "kicker": "For physicians",
+      "title": "Consult by video and document in one calm workspace",
+      "lead": "Offer video consultations to patients, run your queue and waiting room, and document, order and certify without switching tools.",
+      "card": "Offer video consultations, run your waiting room and document in one workspace.",
+      "signUp": "Register as a physician",
+      "signIn": "Physician sign-in",
+      "metaTitle": "For physicians",
+      "metaDescription": "Offer video consultations, manage availability and your waiting room, and document, order labs and issue certificates in one workspace.",
+      "valueTitle": "What you get",
+      "value": {
+        "one": {
+          "title": "Your bookable profile",
+          "text": "Set specialties, languages, offers and prices; patients book the times you release."
+        },
+        "two": {
+          "title": "Queue and waiting room",
+          "text": "See who has checked in and how long they have waited, and start the consultation from the queue."
+        },
+        "three": {
+          "title": "Documentation that saves itself",
+          "text": "Clinical records save drafts as you type and show the case status from consultation to release."
+        },
+        "four": {
+          "title": "Orders and certificates",
+          "text": "Request labs, review results and issue certificates of incapacity within the remote-consultation rules."
+        }
+      },
+      "stepsTitle": "How it works",
+      "steps": {
+        "one": {
+          "title": "Register",
+          "text": "Create your account and confirm your email address and phone number."
+        },
+        "two": {
+          "title": "Get verified",
+          "text": "Our team checks your licence and details before patients can book you."
+        },
+        "three": {
+          "title": "Open your calendar",
+          "text": "Release consultation times, or join a verified practice that invites you."
+        },
+        "four": {
+          "title": "Consult and document",
+          "text": "See patients by video and complete documentation in the same place."
+        }
+      },
+      "closingTitle": "Ready to see patients online?",
+      "closingText": "Registration takes a few minutes; verification follows before your profile goes live."
+    },
+    "practices": {
+      "kicker": "For practices",
+      "title": "Bring your practice and your physicians online",
+      "lead": "Register your practice, complete verification, invite your physicians and follow consultations and monthly statements in one practice workspace.",
+      "card": "Register your practice, invite your physicians and follow statements in one workspace.",
+      "signUp": "Register a practice",
+      "signIn": "Practice sign-in",
+      "metaTitle": "For practices",
+      "metaDescription": "Register and verify your practice, invite physicians and follow consultations and monthly statements in a practice workspace.",
+      "valueTitle": "What you get",
+      "value": {
+        "one": {
+          "title": "One practice workspace",
+          "text": "Keep the practice profile, team and settings together, separate from your personal accounts."
+        },
+        "two": {
+          "title": "Verification built in",
+          "text": "Upload the required evidence once; two members of our team review it before patients can book."
+        },
+        "three": {
+          "title": "Your physicians, invited",
+          "text": "Invite physicians by email; they join with their own verified physician account."
+        },
+        "four": {
+          "title": "Statements and invoices",
+          "text": "Follow consultations and receive monthly statements and invoices for your practice."
+        }
+      },
+      "stepsTitle": "How it works",
+      "steps": {
+        "one": {
+          "title": "Register the practice",
+          "text": "Create the owner account with the practice name and confirm your mailbox with a code."
+        },
+        "two": {
+          "title": "Complete verification",
+          "text": "Add the practice details and evidence and accept the platform agreement."
+        },
+        "three": {
+          "title": "Invite your team",
+          "text": "Send invitations to the physicians who will consult through your practice."
+        },
+        "four": {
+          "title": "Run the practice",
+          "text": "Follow bookings, consultations and monthly statements in the workspace."
+        }
+      },
+      "closingTitle": "Ready to register your practice?",
+      "closingText": "Start with the owner account; you can complete the verification step by step."
     }
   }
 }
