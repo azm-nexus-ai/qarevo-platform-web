@@ -81,6 +81,18 @@ test('mailbox OTP establishes a separate practice purpose without changing admin
   expect(state.writes.filter(item => item.path.endsWith('/verify'))).toHaveLength(1)
 })
 
+test('a rejected sign-in code is explained in the interface language, never in the API text', async ({ page, context }) => {
+  await prepare(context, page)
+  await page.route('**/api/v1/auth/practice/verify', route => route.fulfill({ status: 401, json: { detail: { error_code: 'PRACTICE_CODE_INVALID', message: 'Invalid or expired practice sign-in code. Start sign-in again if needed.' } } }))
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: 'http://127.0.0.1:3100' }])
+  await page.goto('/auth/practice/login')
+  await page.locator('#practice-email').fill('owner@example.invalid'); await page.locator('#practice-password').fill('Synthetic-Password2026!')
+  await page.getByRole('button', { name: 'Sicher fortfahren' }).click()
+  await page.getByLabel('Bestätigungscode (erforderlich)').fill('000000'); await page.getByRole('button', { name: /Bestätigen/ }).click()
+  await expect(page.getByText('Dieser Anmeldecode ist nicht korrekt oder abgelaufen.', { exact: false })).toBeVisible()
+  await expect(page.getByText('Invalid or expired practice sign-in code', { exact: false })).toHaveCount(0)
+})
+
 test('owner invitation is fragment-only, mailbox-bound and does not convert the global administrator role', async ({ page, context }) => {
   const state = await prepare(context, page); await page.goto('/auth/practice/accept-invitation#token=' + OWNER_TOKEN)
   await expect(page).toHaveURL(/\/auth\/practice\/accept-invitation$/); await expect(page.getByRole('heading', { name: 'Synthetic Practice', exact: true })).toBeVisible()

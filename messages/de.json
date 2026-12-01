@@ -3649,7 +3649,20 @@
     "socialIdentityInUse": "Dieses Anbieterkonto ist bereits mit einem Qarevo-Konto verbunden. Bitte melden Sie sich an.",
     "socialTicketInvalid": "Die Registrierung über den Anbieter ist abgelaufen. Starten Sie erneut mit dem Anbieter oder registrieren Sie sich mit E-Mail und Passwort.",
     "recoveryCodeInvalid": "Dieser Wiederherstellungscode ist nicht korrekt oder wurde bereits verwendet. Jeder Code funktioniert nur einmal.",
-    "useAuthenticatorApp": "Dieses Konto meldet sich mit einer Authenticator-App an. Geben Sie stattdessen den Code aus der App ein."
+    "useAuthenticatorApp": "Dieses Konto meldet sich mit einer Authenticator-App an. Geben Sie stattdessen den Code aus der App ein.",
+    "practiceCodeInvalid": "Dieser Anmeldecode ist nicht korrekt oder abgelaufen. Prüfen Sie die neueste E-Mail oder beginnen Sie erneut.",
+    "passwordPolicy": "Dieses Passwort erfüllt die Regeln nicht: mindestens 8 Zeichen mit Groß- und Kleinbuchstaben, einer Zahl und einem Sonderzeichen.",
+    "practiceRegistrationIncomplete": "Geben Sie Ihren Vor- und Nachnamen und den Namen der Praxis ein.",
+    "practiceMembershipRequired": "Dieses Konto hat keine aktive Praxismitgliedschaft. Bitten Sie die Praxisinhaberin oder den Praxisinhaber um eine Einladung.",
+    "practiceRoleConflict": "Dieses Konto hat bereits eine andere Rolle in einer Praxis. Bitte wenden Sie sich an den Support.",
+    "practiceIdentityReview": "Diese E-Mail-Adresse muss von unserem Team geprüft werden, bevor sie genutzt werden kann. Bitte wenden Sie sich an den Support.",
+    "practiceIdentityUnverified": "Wir konnten das bestehende Konto nicht bestätigen. Verwenden Sie das aktuelle Passwort und schließen Sie zuerst die E-Mail-Bestätigung ab.",
+    "practiceOwnerNameRequired": "Geben Sie Vor- und Nachnamen der Praxisinhaberin oder des Praxisinhabers ein.",
+    "practiceClinicianRequired": "Melden Sie sich als Ärztin oder Arzt an, um diese Einladung anzunehmen.",
+    "practiceInvitationOtherIdentity": "Melden Sie sich mit dem ärztlichen Konto an, das diese Einladung erhalten hat.",
+    "practiceSuspended": "Diese Praxis ist gesperrt. Bitte wenden Sie sich an den Support.",
+    "practiceInvitationInvalid": "Diese Einladung ist nicht mehr gültig oder abgelaufen. Bitten Sie um eine neue Einladung.",
+    "practiceRecordChanged": "Diese Angaben wurden zwischenzeitlich geändert. Laden Sie die Seite neu und versuchen Sie es erneut."
   },
   "socialAuth": {
     "checking": "Anmeldeoptionen werden geprüft …",

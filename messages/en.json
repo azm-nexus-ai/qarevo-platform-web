@@ -3649,7 +3649,20 @@
     "socialIdentityInUse": "This provider account is already connected to a Qarevo account. Please sign in.",
     "socialTicketInvalid": "The provider sign-up expired. Start again with the provider or register with email and password.",
     "recoveryCodeInvalid": "This recovery code is not correct or was already used. Each code works only once.",
-    "useAuthenticatorApp": "This account signs in with an authenticator app. Enter the code from the app instead."
+    "useAuthenticatorApp": "This account signs in with an authenticator app. Enter the code from the app instead.",
+    "practiceCodeInvalid": "This sign-in code is not correct or has expired. Check the latest email or start again.",
+    "passwordPolicy": "This password does not meet the rules: at least 8 characters with upper- and lower-case letters, a number and a symbol.",
+    "practiceRegistrationIncomplete": "Enter your first and last name and the practice name.",
+    "practiceMembershipRequired": "This account has no active practice membership. Ask the practice owner to invite you.",
+    "practiceRoleConflict": "This account already has a different role in a practice. Please contact support.",
+    "practiceIdentityReview": "This email address needs a check by our team before it can be used. Please contact support.",
+    "practiceIdentityUnverified": "We could not confirm the existing account. Use its current password and finish its email confirmation first.",
+    "practiceOwnerNameRequired": "Enter the practice owner’s first and last name.",
+    "practiceClinicianRequired": "Sign in as a physician to accept this invitation.",
+    "practiceInvitationOtherIdentity": "Sign in with the physician account that received this invitation.",
+    "practiceSuspended": "This practice is suspended. Please contact support.",
+    "practiceInvitationInvalid": "This invitation is no longer valid or has expired. Ask for a new invitation.",
+    "practiceRecordChanged": "These details were changed in the meantime. Reload the page and try again."
   },
   "socialAuth": {
     "checking": "Checking secure sign-in options…",

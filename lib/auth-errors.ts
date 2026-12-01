@@ -1,5 +1,5 @@
 'use client'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { ApiError } from './api'
 
 /** The structured parts of an API error, without leaking free text into the UI. */
@@ -33,6 +33,16 @@ const CODES: Record<string, string> = {
   CLINICIAN_APPROVAL_REQUIRED: 'clinicianApprovalRequired', MFA_EMAIL_RESEND_FAILED: 'resendFailed',
   SOCIAL_ACCOUNT_EXISTS: 'socialAccountExists', SOCIAL_EMAIL_MISMATCH: 'socialEmailMismatch',
   SOCIAL_IDENTITY_IN_USE: 'socialIdentityInUse', SOCIAL_TICKET_INVALID: 'socialTicketInvalid',
+  // Practice sign-in, registration and invitations (API practice_auth / practices).
+  PRACTICE_CODE_INVALID: 'practiceCodeInvalid', PRACTICE_SIGNIN_LIMITED: 'rateLimited', PRACTICE_REGISTRATION_LIMITED: 'rateLimited',
+  PASSWORD_POLICY: 'passwordPolicy', PRACTICE_REGISTRATION_INCOMPLETE: 'practiceRegistrationIncomplete',
+  PRACTICE_SESSION_ENDED: 'sessionExpired', PRACTICE_SESSION_INVALID: 'sessionExpired', PRACTICE_AUTH_REQUIRED: 'sessionExpired',
+  PRACTICE_SESSION_NOT_FOUND: 'sessionExpired', PRACTICE_MEMBERSHIP_REQUIRED: 'practiceMembershipRequired',
+  PRACTICE_WORKSPACE_DISABLED: 'serviceUnavailable', PRACTICE_ROLE_CONFLICT: 'practiceRoleConflict',
+  PRACTICE_IDENTITY_REVIEW: 'practiceIdentityReview', PRACTICE_IDENTITY_UNVERIFIED: 'practiceIdentityUnverified',
+  PRACTICE_OWNER_NAME_REQUIRED: 'practiceOwnerNameRequired', PRACTICE_CLINICIAN_REQUIRED: 'practiceClinicianRequired',
+  PRACTICE_INVITATION_OTHER_IDENTITY: 'practiceInvitationOtherIdentity', PRACTICE_SUSPENDED: 'practiceSuspended',
+  PRACTICE_INVITATION_INVALID: 'practiceInvitationInvalid', PRACTICE_RECORD_CHANGED: 'practiceRecordChanged',
 }
 
 /** Localised message for an authentication error, with waits and remaining tries. */
@@ -53,5 +63,20 @@ export function useAuthErrorMessage() {
     if (info.status === 503) return t('serviceUnavailable')
     if (info.status === null) return t('network')
     return fallback === 'code' ? t('codeNotAccepted') : t('generic')
+  }
+}
+
+/**
+ * Localised message for any API failure in a portal action: a known code is translated, a plain
+ * English API message is shown only in the English interface, and otherwise the status decides.
+ * The German interface never shows untranslated API text.
+ */
+export function useApiErrorMessage() {
+  const describe = useAuthErrorMessage(), locale = useLocale()
+  return (error: unknown, englishDetail: string | null) => {
+    const info = apiErrorInfo(error)
+    if (info.code && CODES[info.code]) return describe(error)
+    if (info.status !== null && locale.startsWith('en') && englishDetail) return englishDetail
+    return describe(error)
   }
 }

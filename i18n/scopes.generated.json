@@ -59,6 +59,7 @@
     "doctor": [
       "accountMenu",
       "accountSecurity",
+      "authErrors",
       "clinicalRecordsView",
       "clinicalStatus",
       "doctorAppointment",
@@ -148,6 +149,7 @@
     ],
     "practice": [
       "accountMenu",
+      "authErrors",
       "nav",
       "notifications",
       "practiceOps",
