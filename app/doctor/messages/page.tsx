@@ -301,7 +301,7 @@ export default function DoctorMessagesPage() {
           ) : null}
         </aside>
 
-        <main style={{ display: 'flex', flexDirection: 'column', borderRadius: '20px', border: "1px solid var(--border)", background: "var(--surface-glass)", boxShadow: Sh.card, overflow: 'hidden' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', borderRadius: '20px', border: "1px solid var(--border)", background: "var(--surface-glass)", boxShadow: Sh.card, overflow: 'hidden' }}>
           {activeConversation ? (
             <>
               <div style={{ padding: '18px 20px', borderBottom: "1px solid var(--border)", display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -392,7 +392,7 @@ export default function DoctorMessagesPage() {
               </div>
             </div>
           )}
-        </main>
+        </div>
       </section>
     </div>
   )

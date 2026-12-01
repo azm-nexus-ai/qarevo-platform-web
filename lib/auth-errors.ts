@@ -24,7 +24,7 @@ export function apiErrorInfo(error: unknown): ApiErrorInfo {
 }
 
 const CODES: Record<string, string> = {
-  CODE_INVALID: 'codeInvalid', CODE_SPENT: 'codeSpent', CODE_EXPIRED: 'codeExpired', CODE_REPLACED: 'codeReplaced',
+  CODE_INVALID: 'codeInvalid', RECOVERY_CODE_INVALID: 'recoveryCodeInvalid', USE_AUTHENTICATOR_APP: 'useAuthenticatorApp', CODE_SPENT: 'codeSpent', CODE_EXPIRED: 'codeExpired', CODE_REPLACED: 'codeReplaced',
   CODE_USED: 'codeUsed', CODE_MISSING: 'codeMissing', CODE_ATTEMPTS_LOCKED: 'codeAttemptsLocked',
   CODE_RESEND_COOLDOWN: 'codeResendCooldown', CODE_SEND_LIMIT: 'codeSendLimit', EMAIL_DELIVERY_UNAVAILABLE: 'emailDeliveryUnavailable',
   EMAIL_ALREADY_VERIFIED: 'emailAlreadyVerified', EMAIL_VERIFICATION_LOCKED: 'codeSendLimit', LINK_REPLACED: 'linkReplaced',

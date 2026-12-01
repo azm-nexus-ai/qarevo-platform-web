@@ -3643,7 +3643,9 @@
     "socialAccountExists": "Zu dieser E-Mail-Adresse gibt es bereits ein Konto. Melden Sie sich mit Ihrem Passwort an und verbinden Sie den Anbieter in den Kontoeinstellungen.",
     "socialEmailMismatch": "Bitte verwenden Sie die vom Anbieter bestätigte E-Mail-Adresse oder registrieren Sie sich ohne Anbieter.",
     "socialIdentityInUse": "Dieses Anbieterkonto ist bereits mit einem Qarevo-Konto verbunden. Bitte melden Sie sich an.",
-    "socialTicketInvalid": "Die Registrierung über den Anbieter ist abgelaufen. Starten Sie erneut mit dem Anbieter oder registrieren Sie sich mit E-Mail und Passwort."
+    "socialTicketInvalid": "Die Registrierung über den Anbieter ist abgelaufen. Starten Sie erneut mit dem Anbieter oder registrieren Sie sich mit E-Mail und Passwort.",
+    "recoveryCodeInvalid": "Dieser Wiederherstellungscode ist nicht korrekt oder wurde bereits verwendet. Jeder Code funktioniert nur einmal.",
+    "useAuthenticatorApp": "Dieses Konto meldet sich mit einer Authenticator-App an. Geben Sie stattdessen den Code aus der App ein."
   },
   "socialAuth": {
     "checking": "Anmeldeoptionen werden geprüft …",

@@ -3643,7 +3643,9 @@
     "socialAccountExists": "An account already exists for this email address. Sign in with your password and connect the provider in your account settings.",
     "socialEmailMismatch": "Use the email address confirmed by the provider, or register without it.",
     "socialIdentityInUse": "This provider account is already connected to a Qarevo account. Please sign in.",
-    "socialTicketInvalid": "The provider sign-up expired. Start again with the provider or register with email and password."
+    "socialTicketInvalid": "The provider sign-up expired. Start again with the provider or register with email and password.",
+    "recoveryCodeInvalid": "This recovery code is not correct or was already used. Each code works only once.",
+    "useAuthenticatorApp": "This account signs in with an authenticator app. Enter the code from the app instead."
   },
   "socialAuth": {
     "checking": "Checking secure sign-in options…",
