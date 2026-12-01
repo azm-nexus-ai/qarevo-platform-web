@@ -70,7 +70,7 @@ for(const width of [320,820,1440]){
     const file=await download
     expect(file.suggestedFilename()).toMatch(/^qarevo-appointment-\d{4}-\d{2}-\d{2}\.ics$/)
     const text=fs.readFileSync((await file.path())!,'utf8')
-    expect(text).toContain(`UID:${appt}@qarevo.health`)
+    expect(text).toContain(`UID:${appt}@qarevohealth.com`)
     expect(text.replace(/\r\n /g,'')).toContain(`SUMMARY:Video consultation: ${doctor.name}`)
   })
 }

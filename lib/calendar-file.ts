@@ -22,7 +22,7 @@ export function calendarFile(event: CalendarEvent): string {
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) throw new Error('Invalid appointment time')
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Qarevo Health//Patient portal//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-    'BEGIN:VEVENT', `UID:${text(event.uid)}@qarevo.health`, `DTSTAMP:${stamp(event.now ?? new Date())}`,
+    'BEGIN:VEVENT', `UID:${text(event.uid)}@qarevohealth.com`, `DTSTAMP:${stamp(event.now ?? new Date())}`,
     `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`, `SUMMARY:${text(event.title)}`, `DESCRIPTION:${text(event.description)}`,
     ...(event.url ? [`URL:${event.url}`] : []),
     'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT30M', `DESCRIPTION:${text(event.title)}`, 'END:VALARM',

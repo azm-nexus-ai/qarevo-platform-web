@@ -13,7 +13,7 @@ test('an appointment becomes a valid iCalendar event in UTC with a 30-minute rem
   const file = calendarFile(base)
   assert.match(file, /^BEGIN:VCALENDAR\r\nVERSION:2\.0\r\n/)
   assert.match(file, /\r\nDTSTART:20261204T090000Z\r\nDTEND:20261204T093000Z\r\n/)
-  assert.match(file, /\r\nUID:appt-1@qarevo\.health\r\n/)
+  assert.match(file, /\r\nUID:appt-1@qarevohealth\.com\r\n/)
   assert.match(file, /\r\nTRIGGER:-PT30M\r\n/)
   assert.ok(file.endsWith('END:VCALENDAR\r\n'))
 })

@@ -12,6 +12,7 @@ import { themeKey } from '@/lib/theme'
 import { currentPortal } from '@/lib/portal-scope'
 import { usePortalRole } from '@/lib/portal-navigation'
 import { SIDEBAR_PREFERENCE_CHANGED } from '@/components/layout/SidebarToggle'
+import { SUPPORT_EMAIL, companyAddressLine } from '@/lib/company'
 
 const LINKS = [
   ['linkImpressum', '/impressum'], ['linkPrivacy', '/privacy'], ['linkTerms', '/terms'],
@@ -63,6 +64,10 @@ export default function Footer() {
         {LINKS.map(([label, href]) => <Link href={href} key={href}>{t(label)}</Link>)}
         <button ref={trigger} type='button' onClick={() => { setMessage(''); dialog.current?.showModal() }}>{t('cookiePreferences')}</button>
       </nav>
+      <address className='corporate-footer-address' aria-label={t('companyAddress')}>
+        <span>{companyAddressLine()}</span>
+        <span>{t.rich('supportEmailLabel', { email: SUPPORT_EMAIL, mail: chunks => <a href={`mailto:${SUPPORT_EMAIL}`}>{chunks}</a> })}</span>
+      </address>
       <p className='corporate-footer-copyright'>{t('copyright', { year: new Date().getFullYear() })}</p>
     </div>
     <dialog ref={dialog} aria-labelledby='cookie-preferences-title' className='preferences-dialog' onClose={() => trigger.current?.focus()}>

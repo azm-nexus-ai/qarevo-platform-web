@@ -12,6 +12,7 @@ import { getApiErrorDetail, resendVerificationEmail, verifyEmailCode } from '@/l
 import { setOnboardingStage } from '@/lib/auth-flow'
 import { readSignupEmail } from '@/lib/signup-context'
 import { usePortalAction } from '@/lib/portal-action'
+import { SUPPORT_EMAIL } from '@/lib/company'
 
 const masked = (e: string) => e.replace(/(.{2}).+(@.+)/, '$1•••$2')
 const subscribeSignupEmail = () => () => {}
@@ -562,17 +563,17 @@ export default function VerifyEmailPage() {
               <TipRow
                 icon={ICONS.search}
                 title={t('checkYourSpamOrJunk')}
-                body="Verification emails can occasionally be filtered. Search for 'Qarevo Health' or 'noreply@qarevo.health' in all folders."
+                body={t('spamTipBody')}
               />
               <TipRow
                 icon={ICONS.ema}
                 title={t('isTheEmailAddressCorrect')}
-                body={email ? `Your link was sent to ${m}. If this is wrong, click Change Email above and re-enter your address.` : t('returnToSignUpAnd')}
+                body={email ? t('wrongAddressBody', { email: m }) : t('returnToSignUpAnd')}
               />
               <TipRow
                 icon={ICONS.info}
                 title={t('emailNotArrivedAfter5')}
-                body="Contact our support team at support@qarevo.health. We respond within minutes during business hours."
+                body={t('supportBody', { email: SUPPORT_EMAIL })}
               />
             </div>
           </div>
@@ -738,8 +739,8 @@ export default function VerifyEmailPage() {
             <h2 style={{ fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", fontSize: '18px', fontWeight: 800, color: T.navy, letterSpacing: '-0.03em', margin: '0 0 8px' }}>{t('openYourInbox')}</h2>
             <p style={{ fontSize: '13.5px', color: T.slate, lineHeight: 1.65, margin: '0 0 22px', letterSpacing: '-0.01em' }}>
               {t('lookForAnEmailFrom')}
-              <strong style={{ color: T.navy }}>noreply@qarevo.health</strong>
-              {' — subject: "Confirm your Qarevo Health account".'}
+              <strong style={{ color: T.navy }}>Qarevo Health</strong>
+              {t('subjectHint')}
             </p>
             {[
               { label: t('openGmail'),   href: 'https://mail.google.com'  },

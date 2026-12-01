@@ -447,6 +447,9 @@ button:disabled { cursor: not-allowed; }
 .corporate-footer nav { display: flex; align-content: start; flex-wrap: wrap; gap: 4px 18px; }
 .corporate-footer nav a,.corporate-footer nav button { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 0; font-size: 14px; color: var(--text-secondary); text-decoration: none; background: transparent; border: 0; cursor: pointer; }
 .corporate-footer nav a:hover,.corporate-footer nav button:hover { color: var(--link); text-decoration: underline; text-underline-offset: 4px; }
+.corporate-footer-address { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 24px; font-style: normal; font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
+.corporate-footer-address span { min-width: 0; overflow-wrap: anywhere; }
+.corporate-footer-address a { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); text-underline-offset: 4px; }
 .corporate-footer-copyright { grid-column: 1 / -1; border-top: 1px solid var(--border); margin: 0; padding-top: 22px; font-size: 12px; }
 .preferences-dialog { margin: auto; max-width: min(600px,calc(100vw - 32px)); max-height: calc(100dvh - 40px); overflow: auto; padding: clamp(20px,4vw,32px); border: 1px solid var(--border); border-radius: 20px; color: var(--text); background: var(--surface); box-shadow: var(--shadow-float); }
 .preferences-dialog::backdrop { background: rgba(0,12,25,.65); backdrop-filter: blur(4px); }

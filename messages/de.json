@@ -713,7 +713,11 @@
       "endToEndEncrypted": "Verschlüsselte Übertragung",
       "emailVerificationProtectedAccess": "E-Mail-Bestätigung · Geschützter Zugang",
       "medicalGradePrivacy": "Schutz von Gesundheitsdaten",
-      "digitLabel": "Ziffer {number} von 6 des Bestätigungscodes"
+      "digitLabel": "Ziffer {number} von 6 des Bestätigungscodes",
+      "spamTipBody": "Bestätigungs-E-Mails werden manchmal aussortiert. Suchen Sie in allen Ordnern nach „Qarevo Health“ oder „qarevohealth.com“.",
+      "wrongAddressBody": "Ihr Link wurde an {email} gesendet. Falls das falsch ist, wählen Sie oben „E-Mail ändern“ und geben Sie Ihre Adresse erneut ein.",
+      "supportBody": "Schreiben Sie unserem Support an {email}.",
+      "subjectHint": " (Betreff: „Bestätigen Sie Ihre E-Mail-Adresse“)."
     },
     "resetPassword": {
       "securityFirst": "Sicherheit zuerst.",
@@ -5898,7 +5902,9 @@
     "linkSupport": "Support",
     "opensNewTab": "{label} (öffnet in neuem Tab)",
     "copyright": "© {year} Qarevo Health. Alle Rechte vorbehalten.",
-    "noticeUnderReview": "Der vollständige Cookie- und Speicherhinweis wird noch geprüft."
+    "noticeUnderReview": "Der vollständige Cookie- und Speicherhinweis wird noch geprüft.",
+    "supportEmailLabel": "Support: <mail>{email}</mail>",
+    "companyAddress": "Firmenanschrift"
   },
   "sessionGuard": {
     "weCouldNotConfirmYour": "Ihre Sitzung konnte nicht bestätigt werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
@@ -6013,7 +6019,7 @@
     "noArticlesMatchYourSearch": "Keine Artikel passen zu Ihrer Suche. Versuchen Sie einen anderen Begriff.",
     "contactSupport": "Support kontaktieren",
     "liveChatAndSupportTickets": "Live-Chat und Support-Tickets sind in dieser Entwicklungsumgebung nicht angebunden. Hier können noch keine Anfragen gesendet werden.",
-    "supportChannelsAndResponseTimes": "Support-Kanäle und Antwortzeiten werden veröffentlicht, sobald sie eingerichtet sind.",
+    "supportChannelsAndResponseTimes": "Schreiben Sie an <mail>{email}</mail>. Bitte senden Sie keine Gesundheitsdaten per E-Mail; beschreiben Sie das Problem und die Seite, auf der es auftrat.",
     "help": "Hilfe",
     "findGuidanceAndReturnTo": "Finden Sie Hilfe und kehren Sie zu Ihrem Behandlungsbereich zurück."
   },

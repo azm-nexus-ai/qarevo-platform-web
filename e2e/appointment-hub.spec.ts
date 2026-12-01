@@ -23,6 +23,6 @@ test('the appointment page prepares the visit, links the room and exports a cale
   await page.getByRole('button', { name: 'Add to calendar', exact: true }).click()
   const file = fs.readFileSync(await (await download).path(), 'utf8')
   expect(file).toContain('BEGIN:VEVENT')
-  expect(file).toContain(`UID:${ID}@qarevo.health`)
+  expect(file).toContain(`UID:${ID}@qarevohealth.com`)
   expect(file.replace(/\r\n /g, '')).toContain('SUMMARY:Video consultation: Dr. Synthetic Doctor')
 })

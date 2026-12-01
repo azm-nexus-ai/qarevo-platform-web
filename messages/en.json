@@ -713,7 +713,11 @@
       "endToEndEncrypted": "End-to-end encrypted",
       "emailVerificationProtectedAccess": "Email verification · Protected access",
       "medicalGradePrivacy": "Medical-grade privacy",
-      "digitLabel": "Verification code digit {number} of 6"
+      "digitLabel": "Verification code digit {number} of 6",
+      "spamTipBody": "Verification emails are sometimes filtered. Search all folders for \"Qarevo Health\" or \"qarevohealth.com\".",
+      "wrongAddressBody": "Your link was sent to {email}. If this is wrong, choose Change email above and enter your address again.",
+      "supportBody": "Write to our support team at {email}.",
+      "subjectHint": " (subject: \"Confirm your email address\")."
     },
     "resetPassword": {
       "securityFirst": "Security first.",
@@ -5898,7 +5902,9 @@
     "linkSupport": "Support",
     "opensNewTab": "{label} (opens in a new tab)",
     "copyright": "© {year} Qarevo Health. All rights reserved.",
-    "noticeUnderReview": "The complete cookie and storage notice remains under review."
+    "noticeUnderReview": "The complete cookie and storage notice remains under review.",
+    "supportEmailLabel": "Support: <mail>{email}</mail>",
+    "companyAddress": "Company address"
   },
   "sessionGuard": {
     "weCouldNotConfirmYour": "We could not confirm your session. Check your connection and try again.",
@@ -6013,7 +6019,7 @@
     "noArticlesMatchYourSearch": "No articles match your search. Try a different term.",
     "contactSupport": "Contact support",
     "liveChatAndSupportTickets": "Live chat and support tickets are not connected in this development environment. No support request can be submitted here yet.",
-    "supportChannelsAndResponseTimes": "Support channels and response times will be published once they are configured.",
+    "supportChannelsAndResponseTimes": "Write to <mail>{email}</mail>. Please do not send health details by email; describe the problem and the page where it happened.",
     "help": "Help",
     "findGuidanceAndReturnTo": "Find guidance and return to your care workspace."
   },
