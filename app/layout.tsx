@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { siteUrl } from '@/lib/seo'
 import localFont from 'next/font/local'
 import './globals.css'
 import Footer from '@/components/layout/Footer'
@@ -25,6 +26,11 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description: t('description'),
     keywords: ['healthcare', 'telemedicine', 'physician', 'clinical intelligence'],
+    // Search engines: everything is noindex unless a page opts in (lib/seo.ts).
+    metadataBase: new URL(siteUrl()),
+    robots: { index: false, follow: true },
+    openGraph: { type: 'website', siteName: 'Qarevo Health', locale: 'de_DE', alternateLocale: ['en_GB'], images: [{ url: '/brand/qarevo-mark.png', alt: 'Qarevo Health' }] },
+    twitter: { card: 'summary' },
     // Official brand mark (LOGO3A) as a crisp vector favicon, with the PNG for older browsers and iOS.
     icons: {
       icon: [{ url: '/brand/logo/qarevo-mark-colour.svg', type: 'image/svg+xml' }, { url: '/brand/qarevo-mark.png', type: 'image/png' }],
