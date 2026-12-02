@@ -40,6 +40,8 @@ for(const [role,portal,home] of [['PATIENT','patient','/patient/dashboard'],['PR
       const logo=mobile.getByRole('link',{name:portal==='admin'?'Admin dashboard':new RegExp(`Qarevo Health ${portal} dashboard`,'i')})
       expect((await logo.boundingBox())!.x).toBeLessThan(30)
       await expect(logo).toHaveAttribute('href',home)
+      // Every portal's phone bar carries the notification bell (the patient bar had none).
+      if(portal!=='admin')await expect(mobile.getByRole('button',{name:/^Notifications/})).toBeVisible()
       await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
     }
   })

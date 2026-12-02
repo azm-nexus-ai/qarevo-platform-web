@@ -18,6 +18,7 @@ import { T, Glass } from '@/lib/tokens'
 import { PATIENT_ROUTES, PATIENT_SIDEBAR_ITEMS, isPatientNavActive } from '@/constants/patient-navigation'
 import { logoutCurrentUser, clearPortalSession, getPatientSettings, isAuthError, readSessionMarker } from '@/lib/api'
 import { NavLabel } from '@/components/ui/NavLabel'
+import { NotificationBell } from '@/components/notifications/NotificationCenter'
 
 export default function PatientMobileNavigation() {
   const t = useTranslations('patientMobileNav')
@@ -126,6 +127,8 @@ export default function PatientMobileNavigation() {
         @media(max-width:360px) {
           .pmn-topbar { padding-inline: 10px; gap: 8px; }
         }
+        /* Smallest phones: the bell (which also announces messages) stays; messages remain in the menu. */
+        @media (max-width: 379px) { .pmn-messages { display: none !important; } }
         .pmn-hamburger {
           width: 40px;
           height: 40px;
@@ -228,9 +231,11 @@ export default function PatientMobileNavigation() {
 
         </div>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexShrink: 0 }}>
+          <NotificationBell portal='patient' />
           <ThemeToggle />
           <button
             type="button"
+            className="pmn-messages"
             aria-label={t('openMessages')}
             onClick={() => router.push(PATIENT_ROUTES.messages)}
             style={{
