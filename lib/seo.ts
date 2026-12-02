@@ -13,10 +13,10 @@ import type { Metadata } from 'next'
  */
 export const DEFAULT_SITE_URL = 'https://qarevohealth.com'
 
-// The whitepaper, imprint, privacy, terms and cookie pages are placeholders until their
-// approved texts arrive (deliverables 23 and 25); add them here when they do.
+// The whitepaper, privacy, terms and cookie pages are placeholders until their approved
+// texts arrive (deliverables 17 and 25); add them here when they do.
 export const INDEXED_PATHS = [
-  '/', '/for-patients', '/for-physicians', '/for-practices', '/auth/sign-in', '/auth/sign-up', '/auth/doctor-register', '/auth/doctor/login',
+  '/', '/for-patients', '/for-physicians', '/for-practices', '/impressum', '/auth/sign-in', '/auth/sign-up', '/auth/doctor-register', '/auth/doctor/login',
   '/auth/practice/login', '/auth/practice/register',
 ] as const
 

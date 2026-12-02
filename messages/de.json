@@ -6149,8 +6149,6 @@
     "hideRight": "Rechte Seitenleiste ausblenden"
   },
   "legalPages": {
-    "impressumAwaitingApproval": "Impressum wartet auf Freigabe",
-    "thisDevelopmentPreviewIsNot": "Diese Entwicklungsvorschau ist nicht für die Behandlung echter Patientinnen und Patienten freigegeben. Firmen-, Vertretungs-, Register- und Kontaktangaben aus den vorliegenden Entwürfen müssen bestätigt und freigegeben werden, bevor das Impressum veröffentlicht wird.",
     "privacyInformation": "Datenschutzhinweise",
     "returnHome": "Zur Startseite",
     "privacyPolicy": "Datenschutzerklärung",
@@ -6166,7 +6164,7 @@
     "thePageYouAreLooking": "Die gesuchte Seite existiert nicht."
   },
   "pageTitles": {
-    "impressum": "Impressum – Entwicklung",
+    "impressum": "Impressum",
     "whitepaper": "Technische Übersicht – in Überarbeitung",
     "cookies": "Cookie-Hinweise – Entwicklung",
     "home": "Qarevo Health – Europäische Gesundheitsplattform",
@@ -6515,5 +6513,23 @@
       "closingTitle": "Bereit, Ihre Praxis zu registrieren?",
       "closingText": "Beginnen Sie mit dem Inhaberkonto; die Prüfung schließen Sie Schritt für Schritt ab."
     }
+  },
+  "imprint": {
+    "title": "Impressum",
+    "intro": "Angaben gemäß § 5 DDG",
+    "country": "Deutschland",
+    "representedBy": "Vertreten durch die Geschäftsführer",
+    "contact": "Kontakt",
+    "phone": "Telefon",
+    "email": "E-Mail",
+    "register": "Registereintrag",
+    "registeredIn": "Eintragung im Handelsregister.",
+    "court": "Registergericht",
+    "number": "Registernummer",
+    "vat": "Umsatzsteuer-ID",
+    "vatText": "Umsatzsteuer-Identifikationsnummer gemäß § 27 a Umsatzsteuergesetz:",
+    "notConfigured": "In dieser Umgebung noch nicht hinterlegt.",
+    "authoritative": "Maßgeblich ist die deutsche Fassung dieses Impressums.",
+    "support": "Für Fragen zur Plattform schreiben Sie an {email}."
   }
 }

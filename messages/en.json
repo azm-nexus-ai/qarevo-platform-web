@@ -6149,8 +6149,6 @@
     "hideRight": "Hide right sidebar"
   },
   "legalPages": {
-    "impressumAwaitingApproval": "Impressum awaiting approval",
-    "thisDevelopmentPreviewIsNot": "This development preview is not open for real-patient care. The company, representative, register and contact details in the supplied legal drafts must be confirmed and approved before the legal notice is published.",
     "privacyInformation": "Privacy information",
     "returnHome": "Return home",
     "privacyPolicy": "Privacy Policy",
@@ -6166,7 +6164,7 @@
     "thePageYouAreLooking": "The page you are looking for does not exist."
   },
   "pageTitles": {
-    "impressum": "Impressum — development",
+    "impressum": "Impressum",
     "whitepaper": "Technical overview — under review",
     "cookies": "Cookie information — development",
     "home": "Qarevo Health — European Healthcare Platform",
@@ -6515,5 +6513,23 @@
       "closingTitle": "Ready to register your practice?",
       "closingText": "Start with the owner account; you can complete the verification step by step."
     }
+  },
+  "imprint": {
+    "title": "Legal notice (Impressum)",
+    "intro": "Information pursuant to § 5 DDG (German Digital Services Act)",
+    "country": "Germany",
+    "representedBy": "Represented by the managing directors",
+    "contact": "Contact",
+    "phone": "Phone",
+    "email": "Email",
+    "register": "Commercial register",
+    "registeredIn": "Entered in the commercial register.",
+    "court": "Register court",
+    "number": "Register number",
+    "vat": "VAT ID",
+    "vatText": "VAT identification number pursuant to § 27 a of the German VAT Act (UStG):",
+    "notConfigured": "Not yet configured in this environment.",
+    "authoritative": "The German version of this notice is authoritative.",
+    "support": "For questions about the platform, write to {email}."
   }
 }
