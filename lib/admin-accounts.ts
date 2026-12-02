@@ -14,8 +14,16 @@ export type AccountSummary = {
 export type AccountList = { total: number; limit: number; offset: number; accounts: AccountSummary[] }
 export type AccountSession = { id: string; device: string | null; browser: string | null; os: string | null; network: string | null; started_at: string | null; last_seen_at: string | null }
 export type RetentionItem = { category: string; handling: string; retention: string | null }
+/** One role an identity holds, with that role's own state (one email, several roles). */
+export type AccountRoleState =
+  | { role: 'PATIENT'; profile: boolean; ready: boolean; onboarding: { complete: boolean; next_step: string | null; completed_steps: string[] } | null }
+  | { role: 'PROVIDER'; profile: boolean; approval: 'verified' | 'pending' | 'missing_profile'; license_verified: boolean }
+  | { role: 'PRACTICE'; profile: boolean; practices: { practice_id: string; name: string; membership: string; membership_status: string; practice_status: string }[] }
+
 export type AccountDetail = Omit<AccountSummary, 'active_sessions' | 'deletion_pending'> & {
   phone: string | null; phone_verified: boolean; sessions: AccountSession[]
+  // Every role the identity holds, with its verification, approval and onboarding state.
+  roles?: AccountRoleState[]
   activity: { event: string; category: string; success: boolean; at: string | null }[]
   admin_history: { action: string; by: string; reason: string | null; at: string | null }[]
   deletion: null | { state: 'PENDING'; requested_at: string; requested_by: string; reason: string; erase_contact_data_after: string; erasure_job: string }

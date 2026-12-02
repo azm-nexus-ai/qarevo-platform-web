@@ -178,6 +178,8 @@ function DoctorVerifyEmailPageContent() {
   const [notice, setNotice] = useState('')
   // After confirmation the account waits for review; that is the next step, not an error.
   const [confirmed, setConfirmed] = useState(() => searchParams.get('confirmed') === '1')
+  // A resumed registration or a code that could not be sent is said plainly.
+  const arrival = searchParams.get('sent') === '0' ? 'unsent' : searchParams.get('resumed') === '1' ? 'resumed' : null
   const countdown = useCountdown(0)
   const cooldown = countdown.seconds
   const setCooldown = countdown.start
@@ -200,7 +202,7 @@ function DoctorVerifyEmailPageContent() {
     let response: VerifyEmailCodeResponse | undefined
     const current = () => action.isCurrent({ completedSession: response?.browser_session })
     try {
-      response = await apiPost<VerifyEmailCodeResponse>('/api/v1/auth/verify-email-code', { email, code })
+      response = await apiPost<VerifyEmailCodeResponse>('/api/v1/auth/verify-email-code', { email, code, portal: 'PROVIDER' })
       if (!current()) return
       setConfirmed(true)
     } catch (error) {
@@ -219,7 +221,7 @@ function DoctorVerifyEmailPageContent() {
     setAuthError('')
     setNotice('')
     try {
-      await apiPost('/api/v1/auth/resend-verification-email', { email })
+      await apiPost('/api/v1/auth/resend-verification-email', { email, portal: 'PROVIDER' })
       if (!action.isCurrent()) return
       setNotice(t('sent'))
       setCooldown(60)
@@ -250,6 +252,7 @@ function DoctorVerifyEmailPageContent() {
                 </div>
                 <h1 style={{ fontSize: '24px', fontWeight: 800, color: T.navy, letterSpacing: '-0.035em', lineHeight: 1.2, margin: 0 }}>{t('confirmedTitle')}</h1>
                 <p style={{ fontSize: '14px', color: T.slate, lineHeight: 1.6, margin: 0 }}>{t('confirmedBody')}</p>
+                <p role="status" style={{ margin: 0, padding: '11px 14px', borderRadius: '12px', background: 'var(--primary-soft)', border: '1px solid var(--border)', fontSize: '14px', lineHeight: 1.5, color: 'var(--text)' }}>{t('accountCreated')}</p>
                 <ul style={{ margin: 0, paddingLeft: '18px', color: T.slate, fontSize: '14px', lineHeight: 1.7 }}>
                   <li>{t('confirmedNext1')}</li>
                   <li>{t('confirmedNext2')}</li>
@@ -266,6 +269,7 @@ function DoctorVerifyEmailPageContent() {
                   <p style={{ fontSize: '14px', color: T.slate, lineHeight: 1.6, margin: 0, overflowWrap: 'anywhere' }}>
                     {email ? t('subtitle', { email }) : t('subtitleNoEmail')}
                   </p>
+                  {arrival && <p role="status" style={{ margin: '12px 0 0', padding: '11px 14px', borderRadius: '12px', background: arrival === 'unsent' ? 'var(--warning-soft, #fff6e5)' : 'var(--primary-soft)', border: '1px solid var(--border)', fontSize: '14px', lineHeight: 1.5, color: 'var(--text)' }}>{arrival === 'unsent' ? t('arrivalUnsent') : t('arrivalResumed')}</p>}
                 </div>
                 {authError && <div role="alert" style={{ padding: '12px 16px', borderRadius: '11px', background: 'var(--danger-soft)', marginBottom: '18px', fontSize: '14px', lineHeight: 1.45, color: 'var(--text)' }}>{authError}</div>}
                 {notice && !authError && <div role="status" style={{ padding: '12px 16px', borderRadius: '11px', background: 'var(--success-soft)', marginBottom: '18px', fontSize: '14px', lineHeight: 1.45, color: 'var(--text)' }}>{notice}</div>}

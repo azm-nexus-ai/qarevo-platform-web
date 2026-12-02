@@ -141,6 +141,16 @@ function AccountPanel({ id, onChanged }: { id: string; onChanged: () => void }) 
       {can.cancel_deletion && <button className='acc-button' onClick={() => setAction('cancel-delete')}>{t('cancelDeletionRequest')}</button>}
       {can.request_deletion && <button className='acc-button danger subtle' onClick={() => setAction('delete')}>{t('requestDeletion')}</button>}
     </div> : <p className='acc-help'>{t('yourAdministratorRoleCanView')}</p>}
+    {detail.roles?.length ? <section aria-labelledby='acc-roles'><h3 id='acc-roles'>{t('rolesTitle')}</h3>
+      <ul className='acc-list'>{detail.roles.map(role => <li key={role.role}>
+        <strong>{t(`roleName.${role.role}`)}</strong>
+        <span>{role.role === 'PATIENT'
+          ? [role.ready ? t('roleReady') : t('roleAwaitingEmail'), role.onboarding ? (role.onboarding.complete ? t('onboardingComplete') : t('onboardingNext', { step: t(`onboardingStep.${role.onboarding.next_step ?? 'personal'}`) })) : t('noProfile')].join(' · ')
+          : role.role === 'PROVIDER'
+            ? [role.approval === 'verified' ? t('approved') : role.approval === 'pending' ? t('pendingReview') : t('noProfile'), detail.email_verified ? t('emailConfirmed') : t('roleAwaitingEmail')].join(' · ')
+            : role.practices.length ? role.practices.map(p => t('practiceLine', { name: p.name, membership: p.membership, status: p.practice_status })).join(' · ') : t('noProfile')}</span>
+      </li>)}</ul>
+    </section> : null}
     <div className='acc-columns'>
       <section aria-labelledby='acc-sessions'><h3 id='acc-sessions'>{t('sessions')}</h3>
         {detail.sessions.length ? <ul className='acc-list'>{detail.sessions.map(s => <li key={s.id}><strong>{[s.device, s.browser, s.os].filter(Boolean).join(' · ') || t('unknownDevice')}</strong><span>{t('sessionLine', { network: s.network || t('unknownNetwork'), started: formatBerlin(s.started_at), seen: formatBerlin(s.last_seen_at) })}</span></li>)}</ul> : <p className='acc-help'>{t('noActiveSessions')}</p>}

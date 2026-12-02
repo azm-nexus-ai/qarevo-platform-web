@@ -376,7 +376,11 @@ async function proxyPortalRequest(request: Request, params: { portal: string; pa
       const original = decoded as Record<string, unknown>;
       const identityValidation = upstream.status === 422 && (upstreamPath.startsWith('/api/v1/auth/') || ['/api/v1/security/password', '/api/v1/practice/security/password'].includes(upstreamPath));
       let payload = cleanJson(identityValidation ? safeIdentityValidation(original) : original) as Record<string, unknown>;
-      if (upstream.ok && (Object.hasOwn(original, 'access_token') || Object.hasOwn(original, 'refresh_token')) &&
+      // A token field that is absent or null means "no session" (registration, a
+      // physician's confirmed email); only a half session (one real token without the
+      // other) is broken. Treating null as broken turned created accounts into errors.
+      const issued = (value: unknown) => value !== undefined && value !== null;
+      if (upstream.ok && (issued(original.access_token) || issued(original.refresh_token)) &&
         (typeof original.access_token !== 'string' || !original.access_token || typeof original.refresh_token !== 'string' || !original.refresh_token)) {
         throw new BoundaryError(502, 'The application service returned an incomplete session response.');
       }

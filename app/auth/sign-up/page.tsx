@@ -10,6 +10,7 @@ import { T } from '@/lib/tokens'
 import { ICONS } from '@/constants/icons'
 import Ico from '@/components/ui/Ico'
 import { clearPortalSession, getApiErrorDetail, registerPatient } from '@/lib/api'
+import AccountExistsActions from '@/components/auth/AccountExistsActions'
 import { cancelSocialRegistration, clearSocialProfile, readSocialProfile, type SocialProfile } from '@/lib/social-auth'
 import { getOnboarding, onboardingPath } from '@/lib/patient-onboarding'
 import { apiErrorInfo, useAuthErrorMessage } from '@/lib/auth-errors'
@@ -279,6 +280,7 @@ export default function SignUpPage() {
   const [loading, setLoading] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [submitError, setSubmitError] = useState('')
+  const [accountExists, setAccountExists] = useState(false)
   // Continuing a Google/Microsoft/Apple sign-up: the provider's ticket stays in an
   // HttpOnly cookie; only the non-secret profile is used to pre-fill this form.
   const [social, setSocial] = useState<SocialProfile | null>(null)
@@ -334,6 +336,7 @@ export default function SignUpPage() {
     e.preventDefault()
     setSubmitted(true)
     setSubmitError('')
+    setAccountExists(false)
     setTouched({ email: true, password: true, confirmPassword: true })
     if (!isValid) {
       setSubmitError(t('completeRequired'))
@@ -370,9 +373,15 @@ export default function SignUpPage() {
       } catch {
         // Continue to verification even if session storage is unavailable.
       }
-      router.push('/auth/verify-email')
+      // The account exists now, whatever the email did: the code step says whether a
+      // code went out and offers a resend; a resumed registration is named as such.
+      const query = new URLSearchParams()
+      if (created.resumed || created.role_added) query.set('resumed', '1')
+      if (created.code_sent === false && !created.code_recent) query.set('sent', '0')
+      router.push(`/auth/verify-email${query.size ? `?${query}` : ''}`)
     } catch (error) {
       if (!action.isCurrent()) return
+      setAccountExists(apiErrorInfo(error).code === 'ACCOUNT_EXISTS')
       setSubmitError(errorMessageFor(error))
     } finally {
       if (action.isCurrent()) setLoading(false)
@@ -524,7 +533,7 @@ export default function SignUpPage() {
                     }}
                   >
                     <Ico p={ICONS.info} size={14} sw={1.9} color={T.red} style={{ marginTop: '2px', flexShrink: 0 }} />
-                    <span>{submitMessage}</span>
+                    <span>{submitMessage}{accountExists && <AccountExistsActions signInHref='/auth/sign-in' />}</span>
                   </div>
                 )}
 

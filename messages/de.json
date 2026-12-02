@@ -719,7 +719,10 @@
       "spamTipBody": "Bestätigungs-E-Mails werden manchmal aussortiert. Suchen Sie in allen Ordnern nach „Qarevo Health“ oder „qarevohealth.com“.",
       "wrongAddressBody": "Ihr Link wurde an {email} gesendet. Falls das falsch ist, wählen Sie oben „E-Mail ändern“ und geben Sie Ihre Adresse erneut ein.",
       "supportBody": "Schreiben Sie unserem Support an {email}.",
-      "subjectHint": " (Betreff: „Bestätigen Sie Ihre E-Mail-Adresse“)."
+      "subjectHint": " (Betreff: „Bestätigen Sie Ihre E-Mail-Adresse“).",
+      "arrivalResumed": "Willkommen zurück: Ihre Registrierung ist gespeichert. Bestätigen Sie Ihre E-Mail-Adresse, um dort fortzufahren, wo Sie aufgehört haben.",
+      "arrivalUnsent": "Ihr Konto ist angelegt, aber wir konnten den Code gerade nicht senden. Fordern Sie unten einen neuen Code an.",
+      "arrivalFromSignIn": "Bestätigen Sie Ihre E-Mail-Adresse, um sich anzumelden. Verwenden Sie den zuletzt gesendeten Code oder fordern Sie unten einen neuen an."
     },
     "resetPassword": {
       "securityFirst": "Sicherheit zuerst.",
@@ -830,13 +833,16 @@
       "verifying": "Wird geprüft …",
       "noCode": "Keine E-Mail erhalten? Prüfen Sie den Spam-Ordner, senden Sie einen neuen Code oder",
       "contactSupport": "kontaktieren Sie den Support",
-      "confirmedTitle": "E-Mail-Adresse bestätigt",
+      "confirmedTitle": "E-Mail-Adresse bestätigt: Ihr Arztkonto ist angelegt",
       "confirmedBody": "Vielen Dank. Ihr ärztliches Konto wird jetzt von Qarevo geprüft.",
       "confirmedNext1": "Wir prüfen Ihre Angaben und Nachweise.",
       "confirmedNext2": "Sie erhalten eine E-Mail, sobald Ihr Konto freigeschaltet ist.",
       "confirmedNext3": "Danach melden Sie sich mit Passwort und einem Anmeldecode an.",
       "toSignIn": "Zur Anmeldung",
-      "qarevoHealthHome": "Qarevo Health Startseite"
+      "qarevoHealthHome": "Qarevo Health Startseite",
+      "accountCreated": "Ihr Arztkonto ist angelegt. Sie können diese Seite schließen; wir informieren Sie per E-Mail, sobald die Prüfung abgeschlossen ist. Wenn Sie sich vorher anmelden, sehen Sie den Stand der Prüfung.",
+      "arrivalResumed": "Willkommen zurück: Ihre Registrierung ist gespeichert. Bestätigen Sie Ihre E-Mail-Adresse, um fortzufahren.",
+      "arrivalUnsent": "Ihr Konto ist angelegt, aber wir konnten den Code gerade nicht senden. Fordern Sie unten einen neuen Code an."
     },
     "otp": {
       "accountCreated": "Konto angelegt",
@@ -3359,7 +3365,27 @@
     "openAccount": "Konto {name} öffnen",
     "rowDates": "Registriert {registered} · letzte Anmeldung {signedIn}",
     "reasonShort": "Geben Sie einen Grund mit mindestens 10 Zeichen an. Er wird im Prüfprotokoll gespeichert.",
-    "reasonLong": "Der Grund darf höchstens 500 Zeichen lang sein."
+    "reasonLong": "Der Grund darf höchstens 500 Zeichen lang sein.",
+    "rolesTitle": "Rollen und Einrichtung",
+    "roleName": {
+      "PATIENT": "Patient/in",
+      "PROVIDER": "Ärztin/Arzt",
+      "PRACTICE": "Praxis"
+    },
+    "roleReady": "Kann sich anmelden",
+    "roleAwaitingEmail": "E-Mail noch nicht bestätigt",
+    "onboardingComplete": "Einrichtung abgeschlossen",
+    "onboardingNext": "Nächster Einrichtungsschritt: {step}",
+    "onboardingStep": {
+      "personal": "persönliche Angaben",
+      "contact": "Kontakt",
+      "health": "Vorgeschichte",
+      "coverage": "Versicherung"
+    },
+    "noProfile": "Noch kein Profil",
+    "approved": "Freigegeben",
+    "emailConfirmed": "E-Mail bestätigt",
+    "practiceLine": "{name} ({membership}, {status})"
   },
   "adminUsers": {
     "adminUsers": "Administration",
@@ -3664,7 +3690,14 @@
     "practiceInvitationOtherIdentity": "Melden Sie sich mit dem ärztlichen Konto an, das diese Einladung erhalten hat.",
     "practiceSuspended": "Diese Praxis ist gesperrt. Bitte wenden Sie sich an den Support.",
     "practiceInvitationInvalid": "Diese Einladung ist nicht mehr gültig oder abgelaufen. Bitten Sie um eine neue Einladung.",
-    "practiceRecordChanged": "Diese Angaben wurden zwischenzeitlich geändert. Laden Sie die Seite neu und versuchen Sie es erneut."
+    "practiceRecordChanged": "Diese Angaben wurden zwischenzeitlich geändert. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    "accountExists": "Für diese E-Mail-Adresse besteht bereits ein Konto. Melden Sie sich mit dem zugehörigen Passwort an, um fortzufahren, oder setzen Sie Ihr Passwort zurück.",
+    "usernameTaken": "Dieser Benutzername ist bereits vergeben. Bitte wählen Sie einen anderen.",
+    "roleNotAvailable": "Diese Anmeldung gilt nicht mehr für dieses Portal. Bitte melden Sie sich erneut an.",
+    "verificationResendFailed": "Für diese Adresse konnten wir keinen Code senden. Wenn Sie sie bereits bestätigt haben, melden Sie sich an.",
+    "verificationNotPending": "Für dieses Konto steht keine E-Mail-Bestätigung aus. Bitte melden Sie sich an.",
+    "accountExistsSignIn": "Anmelden",
+    "accountExistsReset": "Passwort zurücksetzen"
   },
   "socialAuth": {
     "checking": "Anmeldeoptionen werden geprüft …",

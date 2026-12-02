@@ -8,7 +8,8 @@ import { useRouter } from 'next/navigation'
 import { T, Sh, PAGE_BG } from '@/lib/tokens'
 import { ICONS } from '@/constants/icons'
 import Ico from '@/components/ui/Ico'
-import { getApiErrorDetail, resendVerificationEmail, verifyEmailCode } from '@/lib/api'
+import { resendVerificationEmail, verifyEmailCode } from '@/lib/api'
+import { useAuthErrorMessage } from '@/lib/auth-errors'
 import { setOnboardingStage } from '@/lib/auth-flow'
 import { readSignupEmail } from '@/lib/signup-context'
 import { usePortalAction } from '@/lib/portal-action'
@@ -177,6 +178,7 @@ function OtpInput({ email, onStart, onComplete }: { email: string; onStart: () =
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
   const [loading, setLoading] = useState(false)
+  const describeError = useAuthErrorMessage()
 
   const verifyCode = async (code: string) => {
     onStart()
@@ -184,7 +186,7 @@ function OtpInput({ email, onStart, onComplete }: { email: string; onStart: () =
     setLoading(true)
     setError('')
     try {
-      const response = await verifyEmailCode({ email, code })
+      const response = await verifyEmailCode({ email, code, portal: 'PATIENT' })
       if (!action.isCurrent({ completedSession: response.browser_session })) return
       setSuccess(true)
       setOnboardingStage('account-created')
@@ -193,7 +195,7 @@ function OtpInput({ email, onStart, onComplete }: { email: string; onStart: () =
       if (!action.isCurrent()) return
       setValues(['', '', '', '', '', ''])
       refs.current[0]?.focus()
-      setError(getApiErrorDetail(error) || t('incorrectCodePleaseCheckYour'))
+      setError(describeError(error, 'code') || t('incorrectCodePleaseCheckYour'))
     } finally {
       if (action.isCurrent()) setLoading(false)
     }
@@ -330,6 +332,15 @@ export default function VerifyEmailPage() {
   const [resendPending, setResendPending] = useState(false)
   const resendInFlight = useRef(false)
   const [resendError, setResendError] = useState('')
+  const describeError = useAuthErrorMessage()
+  // Why the visitor is here: a resumed registration, a code that could not be sent,
+  // or a sign-in that needs the address confirmed first. Read after mount (no SSR mismatch).
+  const [arrival, setArrival] = useState<{ resumed: boolean; unsent: boolean; fromSignIn: boolean } | null>(null)
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search)
+    const next = { resumed: query.get('resumed') === '1', unsent: query.get('sent') === '0', fromSignIn: query.get('from') === 'sign-in' }
+    if (next.resumed || next.unsent || next.fromSignIn) setArrival(next)
+  }, [])
   const [emailModal, setEmailModal] = useState(false)
   const [tab,        setTab]        = useState<'link' | 'code'>('link')
   // The server and first hydration render use the same anonymous snapshot.
@@ -352,14 +363,14 @@ export default function VerifyEmailPage() {
     resendInFlight.current = true
     setResendPending(true)
     try {
-      await resendVerificationEmail({ email })
+      await resendVerificationEmail({ email, portal: 'PATIENT' })
       if (!action.isCurrent()) return
       setResendOk(true)
       restart(90)
       action.after(4000, () => setResendOk(false))
     } catch (error) {
       if (!action.isCurrent()) return
-      setResendError(getApiErrorDetail(error) || t('weCouldNotResendThe'))
+      setResendError(describeError(error) || t('weCouldNotResendThe'))
     } finally {
       resendInFlight.current = false
       if (action.isCurrent()) setResendPending(false)
@@ -412,6 +423,12 @@ export default function VerifyEmailPage() {
             marginBottom: '14px',
           }}>
             <StepBar step={1} />
+            {arrival && (
+              <p role="status" style={{ margin: '0 0 18px', padding: '11px 14px', borderRadius: '12px', fontSize: '14px', lineHeight: 1.5,
+                background: arrival.unsent ? 'var(--warning-soft, #fff6e5)' : 'var(--primary-soft)', border: '1px solid var(--border)', color: 'var(--text)' }}>
+                {arrival.unsent ? t('arrivalUnsent') : arrival.fromSignIn ? t('arrivalFromSignIn') : t('arrivalResumed')}
+              </p>
+            )}
 
             {/* Illustration */}
             <div style={{ padding: '4px 0 28px' }}>

@@ -15,6 +15,8 @@ import { T } from '@/lib/tokens'
 import { setAuthenticatedOnboardingStage } from '@/lib/auth-flow'
 import { ApiError, getApiErrorDetail, getLoginThrottleMessage, loginPatient, loginPatientWithPasskey, type AuthTokenResponse } from '@/lib/api'
 import { usePortalAction } from '@/lib/portal-action'
+import { apiErrorInfo, useAuthErrorMessage } from '@/lib/auth-errors'
+import { storeSignupEmail } from '@/lib/signup-context'
 import { ICONS } from '@/constants/icons'
 import Ico from '@/components/ui/Ico'
 import SocialSignInButtons from '@/components/auth/SocialSignInButtons'
@@ -218,6 +220,21 @@ export default function SignInPage() {
   const [authError, setAuthError] = useState('')
   const [handoff, setHandoff] = useState<PortalHandoff | null>(null)
   const cooldown = useLoginCooldown()
+  const describeError = useAuthErrorMessage()
+  // An account whose address is not confirmed yet continues at the code step (the API
+  // has just sent a fresh code within its send budget); other structured answers are
+  // translated; anything else falls back to the page's own wording.
+  const explain = (error: unknown, action: { portal: Parameters<typeof storeSignupEmail>[1] }) => {
+    const info = apiErrorInfo(error)
+    if (info.code === 'EMAIL_VERIFICATION_PENDING') {
+      let codeSent = true
+      try { codeSent = (JSON.parse((error as ApiError).body)?.detail?.code_sent) !== false } catch { /* keep default */ }
+      try { storeSignupEmail(email.trim(), action.portal) } catch { /* the code page asks for the address */ }
+      router.push(`/auth/verify-email?from=sign-in${codeSent ? '' : '&sent=0'}`)
+      return null
+    }
+    return info.code ? describeError(error, 'signIn') : getFriendlySignInError(error, t)
+  }
   const supportsPasskeys = useSyncExternalStore(subscribeToPasskeySupport, passkeySupported, serverPasskeySupport)
 
   const emailErr = touched.email && !EMAIL_RE.test(email.trim()) ? t('emailInvalid') : ''
@@ -241,7 +258,7 @@ export default function SignInPage() {
       cooldown.record(error)
       const wrongPortal = authenticatedPortalHandoff(error)
       setHandoff(wrongPortal)
-      setAuthError(wrongPortal ? '' : getFriendlySignInError(error, t))
+      setAuthError(wrongPortal ? '' : explain(error, action) ?? '')
     } finally {
       if (current()) setLoading(false)
     }

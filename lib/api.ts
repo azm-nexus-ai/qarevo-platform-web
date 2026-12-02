@@ -368,6 +368,14 @@ export type PatientRegisterResponse = {
     user_id: string;
     message: string;
     email_verified?: boolean;
+    // VERIFY_EMAIL: confirm the address; CONTINUE: signed in, resume onboarding.
+    next_action?: 'VERIFY_EMAIL' | 'CONTINUE';
+    // An unfinished registration was resumed / the patient role was added to an existing identity.
+    resumed?: boolean;
+    role_added?: boolean;
+    // Whether a code went out now (false with code_recent: one was sent moments ago).
+    code_sent?: boolean;
+    code_recent?: boolean;
     // Set by the web BFF when the provider-verified sign-up started a session.
     browser_session?: import('./portal-scope').PortalIdentity;
 };
@@ -401,10 +409,14 @@ export type DoctorRegisterRequest = {
 
 export type DoctorRegisterResponse = {
     user_id: string;
-    provider_id: string;
+    provider_id?: string;
     message: string;
     email_verified?: boolean;
-    next_action?: 'VERIFY_EMAIL' | 'AWAIT_APPROVAL';
+    next_action?: 'VERIFY_EMAIL' | 'AWAIT_APPROVAL' | 'SIGN_IN';
+    resumed?: boolean;
+    role_added?: boolean;
+    code_sent?: boolean;
+    code_recent?: boolean;
 };
 
 export type DoctorUsernameAvailabilityResponse = {
@@ -762,6 +774,8 @@ export type MedicalRecordsResponse = {
 export type VerifyEmailCodeRequest = {
     email: string;
     code: string;
+    // The portal the code is entered in (one identity can hold several roles).
+    portal?: 'PATIENT' | 'PROVIDER';
 };
 
 export type VerifyEmailCodeResponse = {
@@ -773,10 +787,12 @@ export type VerifyEmailCodeResponse = {
     phone_verified?: boolean;
     user_id?: string;
     role?: string;
+    next_action?: 'CONTINUE' | 'AWAIT_APPROVAL' | 'SIGN_IN';
 };
 
 export type ResendVerificationEmailRequest = {
     email: string;
+    portal?: 'PATIENT' | 'PROVIDER';
 };
 
 export type ResendVerificationEmailResponse = {

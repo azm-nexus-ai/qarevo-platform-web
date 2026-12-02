@@ -32,6 +32,9 @@ const CODES: Record<string, string> = {
   LINK_USED: 'linkUsed', LINK_EXPIRED: 'linkExpired', LINK_INVALID: 'linkInvalid', TOO_MANY_LOGIN_ATTEMPTS: 'tooManyLoginAttempts',
   ACCOUNT_NOT_ACTIVE: 'accountNotActive', EMAIL_VERIFICATION_PENDING: 'emailVerificationPending',
   CLINICIAN_APPROVAL_REQUIRED: 'clinicianApprovalRequired', MFA_EMAIL_RESEND_FAILED: 'resendFailed',
+  // Registration with an email that already has an account (no role is named).
+  ACCOUNT_EXISTS: 'accountExists', USERNAME_TAKEN: 'usernameTaken', ROLE_NOT_AVAILABLE: 'roleNotAvailable',
+  EMAIL_VERIFICATION_FAILED: 'verificationResendFailed', EMAIL_VERIFICATION_NOT_PENDING: 'verificationNotPending',
   SOCIAL_ACCOUNT_EXISTS: 'socialAccountExists', SOCIAL_EMAIL_MISMATCH: 'socialEmailMismatch',
   SOCIAL_IDENTITY_IN_USE: 'socialIdentityInUse', SOCIAL_TICKET_INVALID: 'socialTicketInvalid',
   // Practice sign-in, registration and invitations (API practice_auth / practices).

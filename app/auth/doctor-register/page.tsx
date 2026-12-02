@@ -12,6 +12,8 @@ import { ApiError, checkDoctorUsernameAvailability, getApiErrorDetail, registerD
 import { cancelSocialRegistration, clearSocialProfile, readSocialProfile, type SocialProfile } from '@/lib/social-auth'
 import PortalSwitch from '@/components/marketing/PortalSwitch'
 import RegistrationPanel from '@/components/marketing/RegistrationPanel'
+import AccountExistsActions from '@/components/auth/AccountExistsActions'
+import { apiErrorInfo, useAuthErrorMessage } from '@/lib/auth-errors'
 
 // Page background
 const PAGE_BG = [
@@ -249,6 +251,8 @@ export default function DoctorRegisterPage() {
   const [loading, setLoading] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [authError, setAuthError] = useState('')
+  const [accountExists, setAccountExists] = useState(false)
+  const describeError = useAuthErrorMessage()
 
   const normalizedUsername = username.trim().toLowerCase()
   const usernameErr = touched.username && normalizedUsername && !USERNAME_RE.test(normalizedUsername)
@@ -296,6 +300,7 @@ export default function DoctorRegisterPage() {
     e.preventDefault()
     setSubmitted(true)
     setAuthError('')
+    setAccountExists(false)
     setTouched({
       firstName: true,
       lastName: true,
@@ -361,15 +366,20 @@ export default function DoctorRegisterPage() {
 
       const created = await registerDoctor(registerData)
       clearSocialProfile()
-      if (created.email_verified) {
-        // The provider verified this address: next is Qarevo's review, not an email code.
-        router.push('/auth/doctor-verify-email?confirmed=1')
+      const resumed = created.resumed || created.role_added ? '&resumed=1' : ''
+      // Every outcome names the next step: an approved account signs in, a confirmed
+      // address waits for Qarevo's review, otherwise the email code (resent if needed).
+      if (created.next_action === 'SIGN_IN') { router.push('/auth/doctor/login?registered=1'); return }
+      if (created.email_verified || created.next_action === 'AWAIT_APPROVAL') {
+        router.push(`/auth/doctor-verify-email?confirmed=1${resumed}`)
         return
       }
-      // Redirect to doctor-specific email verification page with phone details
-      router.push(`/auth/doctor-verify-email?email=${encodeURIComponent(email)}&country_code=${countryCode}&phone=${phone || ''}`)
+      const unsent = created.code_sent === false && !created.code_recent ? '&sent=0' : ''
+      router.push(`/auth/doctor-verify-email?email=${encodeURIComponent(email)}&country_code=${countryCode}&phone=${phone || ''}${resumed}${unsent}`)
     } catch (error) {
-      setAuthError(getFriendlyDoctorRegisterError(error, t))
+      const code = apiErrorInfo(error).code
+      setAccountExists(code === 'ACCOUNT_EXISTS')
+      setAuthError(code && code !== 'PASSWORD_POLICY' ? describeError(error) : getFriendlyDoctorRegisterError(error, t))
     } finally {
       setLoading(false)
     }
@@ -430,7 +440,7 @@ export default function DoctorRegisterPage() {
             {authError && (
               <div style={{ padding: '12px 16px', borderRadius: '11px', background: "var(--danger-soft)", border: '1px solid rgba(220,38,38,0.25)', display: 'flex', gap: '10px', alignItems: 'flex-start', marginBottom: '20px' }}>
                 <Ico p={ICONS.info} size={16} sw={1.75} color={T.red} />
-                <span style={{ fontSize: '13px', color: '#991B1B', lineHeight: 1.4 }}>{authError}</span>
+                <span style={{ fontSize: '13px', color: '#991B1B', lineHeight: 1.4 }}>{authError}{accountExists && <AccountExistsActions signInHref='/auth/doctor/login' />}</span>
               </div>
             )}
 

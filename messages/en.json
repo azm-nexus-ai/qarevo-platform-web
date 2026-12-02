@@ -719,7 +719,10 @@
       "spamTipBody": "Verification emails are sometimes filtered. Search all folders for \"Qarevo Health\" or \"qarevohealth.com\".",
       "wrongAddressBody": "Your link was sent to {email}. If this is wrong, choose Change email above and enter your address again.",
       "supportBody": "Write to our support team at {email}.",
-      "subjectHint": " (subject: \"Confirm your email address\")."
+      "subjectHint": " (subject: \"Confirm your email address\").",
+      "arrivalResumed": "Welcome back: your registration is saved. Confirm your email address to continue where you left off.",
+      "arrivalUnsent": "Your account is created, but we could not send the code just now. Request a new code below.",
+      "arrivalFromSignIn": "Confirm your email address to sign in. Use the latest code we sent you, or request a new one below."
     },
     "resetPassword": {
       "securityFirst": "Security first.",
@@ -830,13 +833,16 @@
       "verifying": "Checking …",
       "noCode": "No email? Check your spam folder, send a new code or",
       "contactSupport": "contact support",
-      "confirmedTitle": "Email address confirmed",
+      "confirmedTitle": "Email address confirmed: your physician account exists",
       "confirmedBody": "Thank you. Qarevo is now reviewing your clinician account.",
       "confirmedNext1": "We review your details and evidence.",
       "confirmedNext2": "You will receive an email once your account is approved.",
       "confirmedNext3": "Then sign in with your password and a sign-in code.",
       "toSignIn": "Go to sign-in",
-      "qarevoHealthHome": "Qarevo Health home"
+      "qarevoHealthHome": "Qarevo Health home",
+      "accountCreated": "Your physician account has been created. You can close this page; we will email you when the review is done. Signing in before then shows your review status.",
+      "arrivalResumed": "Welcome back: your registration is saved. Confirm your email address to continue.",
+      "arrivalUnsent": "Your account is created, but we could not send the code just now. Request a new code below."
     },
     "otp": {
       "accountCreated": "Account Created",
@@ -3359,7 +3365,27 @@
     "openAccount": "Open account {name}",
     "rowDates": "Registered {registered} · last sign-in {signedIn}",
     "reasonShort": "Give a reason of at least 10 characters. It is stored in the audit trail.",
-    "reasonLong": "Keep the reason to 500 characters or fewer."
+    "reasonLong": "Keep the reason to 500 characters or fewer.",
+    "rolesTitle": "Roles and onboarding",
+    "roleName": {
+      "PATIENT": "Patient",
+      "PROVIDER": "Physician",
+      "PRACTICE": "Practice"
+    },
+    "roleReady": "Can sign in",
+    "roleAwaitingEmail": "Email not confirmed yet",
+    "onboardingComplete": "Onboarding complete",
+    "onboardingNext": "Onboarding next: {step}",
+    "onboardingStep": {
+      "personal": "personal details",
+      "contact": "contact",
+      "health": "health history",
+      "coverage": "insurance"
+    },
+    "noProfile": "No profile yet",
+    "approved": "Approved",
+    "emailConfirmed": "Email confirmed",
+    "practiceLine": "{name} ({membership}, {status})"
   },
   "adminUsers": {
     "adminUsers": "Admin Users",
@@ -3664,7 +3690,14 @@
     "practiceInvitationOtherIdentity": "Sign in with the physician account that received this invitation.",
     "practiceSuspended": "This practice is suspended. Please contact support.",
     "practiceInvitationInvalid": "This invitation is no longer valid or has expired. Ask for a new invitation.",
-    "practiceRecordChanged": "These details were changed in the meantime. Reload the page and try again."
+    "practiceRecordChanged": "These details were changed in the meantime. Reload the page and try again.",
+    "accountExists": "An account with this email address already exists. Sign in with its password to continue, or reset your password if you have forgotten it.",
+    "usernameTaken": "This username is already taken. Choose another one.",
+    "roleNotAvailable": "This sign-in is no longer valid for this portal. Please sign in again.",
+    "verificationResendFailed": "We could not send a code for this address. If you have already confirmed it, sign in instead.",
+    "verificationNotPending": "This account is not waiting for an email confirmation. Sign in instead.",
+    "accountExistsSignIn": "Sign in",
+    "accountExistsReset": "Reset password"
   },
   "socialAuth": {
     "checking": "Checking secure sign-in options…",

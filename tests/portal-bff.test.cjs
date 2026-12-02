@@ -664,3 +664,22 @@ test('the notification bell reaches the API for patients, clinicians and adminis
   const practice = await run(req('/api/v1/notifications/unread-count', { portal: 'practice' }), 'practice')
   assert.equal(practice.status, 403)
 })
+
+// 2 Dec 2026: the API sent `access_token: null` on registration and on a physician's
+// confirmed email; the proxy read that as a broken session and turned created
+// accounts into errors. Null or absent tokens mean "no session"; half sessions fail.
+test('registration and verification replies with null token fields pass through without a session', async () => {
+  const created = await run(req('/api/v1/patient/register', { method: 'POST', body: { email: 'synthetic@example.test' }, cookies: `qarevo_patient_csrf=${csrf}` }), 'patient',
+    async () => Response.json({ user_id: 'synthetic-user', email_verified: false, next_action: 'VERIFY_EMAIL', access_token: null, refresh_token: null, token_type: null }, { status: 201 }));
+  assert.equal(created.status, 201);
+  const body = await created.json();
+  assert.equal(body.next_action, 'VERIFY_EMAIL');
+  assert.ok(!created.headers.getSetCookie().some(value => value.includes('_access=') && !value.includes('_access=;')));
+  const confirmed = await run(req('/api/v1/auth/verify-email-code', { portal: 'doctor', method: 'POST', body: { email: 'synthetic@example.test', code: '123456' }, cookies: `qarevo_doctor_csrf=${csrf}` }), 'doctor',
+    async () => Response.json({ message: 'Email verified successfully.', next_action: 'AWAIT_APPROVAL', access_token: null, refresh_token: null }));
+  assert.equal(confirmed.status, 200);
+  assert.equal((await confirmed.json()).next_action, 'AWAIT_APPROVAL');
+  const half = await run(req('/api/v1/patient/register', { method: 'POST', body: {}, cookies: `qarevo_patient_csrf=${csrf}` }), 'patient',
+    async () => Response.json({ user_id: 'synthetic-user', access_token: 'private-access', refresh_token: null }, { status: 201 }));
+  assert.equal(half.status, 502);
+});
