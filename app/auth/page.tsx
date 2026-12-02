@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { T } from '@/lib/tokens'
 import { ICONS } from '@/constants/icons'
 import Ico from '@/components/ui/Ico'
+import PortalOrbit3D from '@/components/brand/PortalOrbit3D'
 
 // ─── Left panel mesh background ───────────────────────────────────────────────
 
@@ -19,60 +20,6 @@ const PANEL_BG = [
   'radial-gradient(ellipse 90% 80% at 5%  90%,  rgba(32,181,223,0.14)  0%, transparent 55%)',
   T.brandNavy,
 ].join(', ')
-
-// ─── Floating glass stat card ──────────────────────────────────────────────────
-
-function HealthVisual() {
-  return (
-    <div style={{ position: 'relative', width: '300px', height: '300px', margin: '0 auto', flexShrink: 0 }}>
-      <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.06)' }} />
-      <div style={{ position: 'absolute', inset: '36px', borderRadius: '50%', border: '1px solid rgba(255,255,255,0.09)' }} />
-      <div style={{ position: 'absolute', inset: '72px', borderRadius: '50%', border: '1px solid rgba(255,255,255,0.12)' }} />
-
-      <div style={{
-        position: 'absolute', inset: '108px', borderRadius: '50%',
-        background: 'radial-gradient(circle at 35% 30%, rgba(52,140,234,0.35) 0%, rgba(32,181,223,0.18) 50%, transparent 75%)',
-        backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
-        border: '1px solid rgba(52,140,234,0.28)',
-        boxShadow: '0 0 60px rgba(32,181,223,0.35), inset 0 1px 0 rgba(255,255,255,0.25)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-      }}>
-        <Ico p={ICONS.heart} size={38} sw={1.25} color="rgba(255,255,255,0.88)" />
-      </div>
-
-      {[
-        { angle: 0,   icon: ICONS.brain,    bg: 'rgba(52,140,234,0.25)',  border: 'rgba(52,140,234,0.3)' },
-        { angle: 72,  icon: ICONS.shield,   bg: 'rgba(9,173,112,0.25)',   border: 'rgba(165,224,218,0.3)'  },
-        { angle: 144, icon: ICONS.activity, bg: 'rgba(32,181,223,0.25)',   border: 'rgba(52,140,234,0.3)'  },
-        { angle: 216, icon: ICONS.steth,    bg: 'rgba(32,181,223,0.25)',   border: 'rgba(165,224,218,0.3)'  },
-        { angle: 288, icon: ICONS.cpu,      bg: 'rgba(217,119,6,0.2)',    border: 'rgba(251,191,36,0.25)' },
-      ].map(({ angle, icon, bg, border }) => {
-        const r = 120
-        const rad = (angle - 90) * Math.PI / 180
-        const x = 150 + r * Math.cos(rad)
-        const y = 150 + r * Math.sin(rad)
-        return (
-          <div key={angle} style={{
-            position: 'absolute',
-            left: `${x - 22}px`, top: `${y - 22}px`,
-            width: '44px', height: '44px', borderRadius: '14px',
-            background: bg, backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
-            border: `1px solid ${border}`,
-            boxShadow: '0 4px 16px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.18)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <Ico p={icon} size={18} sw={1.5} color="rgba(255,255,255,0.85)" />
-          </div>
-        )
-      })}
-
-      <svg viewBox="0 0 300 28" style={{ position: 'absolute', bottom: '10px', left: 0, width: '100%', opacity: 0.5 }}>
-        <polyline points="0,14 55,14 72,3 82,25 92,3 102,25 116,14 300,14" fill="none" stroke="rgba(52,140,234,0.8)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="102" cy="25" r="2.5" fill="rgba(52,140,234,0.9)" />
-      </svg>
-    </div>
-  )
-}
 
 // ─── Left panel ────────────────────────────────────────────────────────────────
 
@@ -100,7 +47,7 @@ function LeftPanel() {
       </div>
 
       <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '32px' }}>
-        <HealthVisual />
+        <PortalOrbit3D size={360} />
         <div style={{ textAlign: 'center', maxWidth: '360px' }}>
           <h2 style={{ fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", fontSize: 'clamp(22px, 2.4vw, 30px)', fontWeight: 800, color: '#fff', letterSpacing: '-0.035em', lineHeight: 1.15, margin: '0 0 12px' }}>
             {t('heroLine1')}<br />

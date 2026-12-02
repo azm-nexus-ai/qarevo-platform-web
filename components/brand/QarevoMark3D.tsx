@@ -12,7 +12,11 @@ const LAYERS = 9
  * layout shift) and gains its layers once it scrolls into view. Paused off-screen; still and
  * without controls under reduced motion; otherwise a pause button (WCAG 2.2.2).
  */
-export default function QarevoMark3D({ size = 96, className }: { size?: number; className?: string }) {
+export default function QarevoMark3D({ size = 96, className, controls = true, paused: pausedOutside = false }: {
+  size?: number; className?: string
+  /** false when a surrounding component offers one pause button for all of its motion. */
+  controls?: boolean; paused?: boolean
+}) {
   const t = useTranslations('brand3d')
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
@@ -31,7 +35,7 @@ export default function QarevoMark3D({ size = 96, className }: { size?: number; 
   }, [])
 
   return <div ref={ref} className={`${styles.root} ${className ?? ''}`} style={{ '--size': `${size}px` } as React.CSSProperties}
-    data-paused={paused || !visible ? 'true' : 'false'}>
+    data-paused={paused || pausedOutside || !visible ? 'true' : 'false'}>
     <div className={styles.scene} aria-hidden='true'>
       <div className={styles.float}>
         <div className={styles.turn}>
@@ -42,9 +46,9 @@ export default function QarevoMark3D({ size = 96, className }: { size?: number; 
       </div>
       <span className={styles.shadow} />
     </div>
-    <button type='button' className={styles.toggle} aria-pressed={paused} onClick={() => setPaused(value => !value)}
+    {controls && <button type='button' className={styles.toggle} aria-pressed={paused} onClick={() => setPaused(value => !value)}
       aria-label={paused ? t('play') : t('pause')} title={paused ? t('play') : t('pause')}>
       <span aria-hidden='true'>{paused ? '▶' : '❚❚'}</span>
-    </button>
+    </button>}
   </div>
 }

@@ -34,7 +34,7 @@ export default async function AudiencePage({ audience }: { audience: AudienceKey
         </div>
         <div className={styles.heroVisual}>
           {/* The same steps follow as text below, so the stack itself is decorative. */}
-          <JourneyStack3D steps={steps.map(step => step.title)} headline={t(`${audience}.journeyHeadline`)} caption={t(`${audience}.journeyCaption`)} decorative />
+          <JourneyStack3D steps={steps.map(step => step.title)} headline={t(`${audience}.journeyHeadline`)} caption={t(`${audience}.journeyCaption`)} motif={audience} decorative />
         </div>
       </section>
 

@@ -165,6 +165,22 @@ test('the journey card shows all four steps inside the card, with a page-specifi
   await expect(page.getByRole('button', { name: 'Play animation', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('the welcome page shows the care-network orbit, lights the hovered portal and can pause', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/auth')
+  const scene = page.locator('.auth-left [aria-hidden="true"]').filter({ hasText: 'Practices' }).first()
+  await expect(scene).toContainText('Patients')
+  await expect(scene).toContainText('Physicians')
+  const chip = scene.locator('[class*="practices"] [class*="chip"]')
+  const before = await chip.evaluate(node => getComputedStyle(node).backgroundImage)
+  await page.getByRole('link', { name: 'Register a practice', exact: true }).hover()
+  await expect.poll(() => chip.evaluate(node => getComputedStyle(node).backgroundImage)).not.toBe(before)
+  await page.getByRole('button', { name: 'Pause animation', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Play animation', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.setViewportSize({ width: 375, height: 800 })
+  expect(await noOverflow(page)).toBe(true)
+})
+
 test('physician registration and the practice gate read fully in German', async ({ page, context }) => {
   await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: 'http://127.0.0.1:3100' }])
   await page.goto('/auth/doctor-register')

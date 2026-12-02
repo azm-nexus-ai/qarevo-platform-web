@@ -1,51 +1,87 @@
-/* Journey card: brand glass panel, the 3D mark, a count line and a tilted step stack.
-   Each step has its own perspective transform (no shared preserve-3d context), so nothing can flatten. */
-.card { margin: 0 auto; width: 100%; max-width: 440px; padding: clamp(18px, 3vw, 26px); border-radius: 26px;
+/* Journey card in layers. The card is the one 3D context: it leans (rest pose plus pointer), and
+   its layers sit at different depths. 3D containers carry no opacity, filter, mask, blend mode or
+   overflow, any of which would flatten them (the cause of the earlier single-card bug). */
+.frame { width: 100%; max-width: 440px; margin: 0 auto; perspective: 1300px; }
+.card { position: relative; margin: 0; padding: clamp(18px, 3vw, 24px); border-radius: 26px; color: var(--text); transform-style: preserve-3d;
   border: 1px solid var(--border); background: linear-gradient(155deg, var(--surface) 0%, var(--primary-soft) 100%);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 24px 48px rgba(4, 53, 77, 0.12); color: var(--text); }
-.card[data-tone='onDark'] { background: linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04)); border-color: rgba(255, 255, 255, 0.14); box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25); color: #fff; }
-.head { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
-.summary { min-width: 0; }
-.count { margin: 0; display: flex; align-items: baseline; gap: 10px; }
-.number { font-size: 44px; line-height: 1; font-weight: 800; letter-spacing: -0.04em; background: linear-gradient(140deg, #20b5df, #1b6fa8); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.card[data-tone='onDark'] .number { background: linear-gradient(140deg, #a5e0da, #20b5df); -webkit-background-clip: text; background-clip: text; }
-.headline { font-size: 15px; line-height: 1.35; font-weight: 700; }
-.caption { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
-.card[data-tone='onDark'] .caption { color: rgba(255, 255, 255, 0.72); }
-/* Dark theme: no white highlight, deeper shadow, a lighter number. */
-:global([data-theme='dark']) .card[data-tone='surface'] { box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35); }
-:global([data-theme='dark']) .card[data-tone='surface'] .number { background-image: linear-gradient(140deg, #a5e0da, #20b5df); }
-:global([data-theme='dark']) .card[data-tone='surface'] .step { box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25); }
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 28px 56px rgba(4, 53, 77, 0.14);
+  transform: rotateX(calc(3deg + var(--tilt-x, 0deg))) rotateY(calc(-6deg + var(--tilt-y, 0deg))); }
+.card[data-tone='onDark'] { background: linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03)); border-color: rgba(255, 255, 255, 0.14); box-shadow: 0 28px 56px rgba(0, 0, 0, 0.3); color: #fff; }
+:global([data-theme='dark']) .card[data-tone='surface'] { box-shadow: 0 28px 56px rgba(0, 0, 0, 0.4); }
 
-.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.step { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px; border-radius: 14px;
-  border: 1px solid var(--border); background: var(--surface); color: var(--text);
-  box-shadow: 0 8px 18px rgba(4, 53, 77, 0.08);
-  margin-inline: calc(var(--i) * 12px) calc((var(--n) - 1 - var(--i)) * 12px);
-  transform: perspective(900px) rotateY(-9deg) rotateX(3deg);
-  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s ease; }
-.card[data-tone='onDark'] .step { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.14); color: #fff; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18); }
-/* [data-tone] lifts the current step above both tones' step styles. */
-.card[data-tone] .step[data-current] { border-color: transparent; background: linear-gradient(135deg, #20b5df, #1b6fa8); color: #fff; box-shadow: 0 12px 26px rgba(27, 111, 168, 0.32); }
-.card:hover .step { transform: perspective(900px) rotateY(-3deg) rotateX(1deg); }
-.stepNumber { flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--primary-soft); color: var(--link); font-weight: 800; font-size: 14px; }
-.card[data-tone='onDark'] .stepNumber { background: rgba(143, 224, 242, 0.16); color: #8fe0f2; }
-.card[data-tone] .step[data-current] .stepNumber { background: rgba(255, 255, 255, 0.22); color: #fff; }
-.stepTitle { min-width: 0; font-size: 14.5px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+/* A soft highlight that follows the pointer across the surface. */
+.glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.35s ease; transform: translateZ(1px);
+  background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 0%), rgba(255, 255, 255, 0.42), transparent 46%); }
+.card[data-tone='onDark'] .glare, :global([data-theme='dark']) .card .glare { background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 0%), rgba(143, 224, 242, 0.16), transparent 46%); }
+.card[data-active] .glare { opacity: 1; }
+
+/* Head: a stage (mark and motif) above the count, or mark beside the count when compact. */
+.headStacked { display: grid; gap: 14px; margin-bottom: 18px; transform-style: preserve-3d; transform: translateZ(26px); }
+.head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; transform-style: preserve-3d; transform: translateZ(22px); }
+.stage { position: relative; display: grid; place-items: center; height: 118px; border-radius: 18px; transform-style: preserve-3d; transform: translateZ(-12px);
+  color: #20b5df; border: 1px solid rgba(32, 181, 223, 0.18); background: linear-gradient(160deg, rgba(32, 181, 223, 0.13), rgba(27, 111, 168, 0.04)); }
+:global([data-theme='dark']) .stage { color: #8fe0f2; border-color: rgba(143, 224, 242, 0.16); background: linear-gradient(160deg, rgba(143, 224, 242, 0.1), rgba(143, 224, 242, 0.02)); }
+.markLayer { position: relative; display: inline-grid; flex: 0 0 auto; transform: translateZ(30px); }
+.summary { display: block; min-width: 0; }
+.count { display: flex; align-items: baseline; gap: 10px; }
+.number { font-size: 44px; line-height: 1; font-weight: 800; letter-spacing: -0.04em; background: linear-gradient(140deg, #20b5df, #1b6fa8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.card[data-tone='onDark'] .number, :global([data-theme='dark']) .card .number { background-image: linear-gradient(140deg, #a5e0da, #20b5df); }
+.headline { font-size: 15px; line-height: 1.35; font-weight: 700; }
+.caption { display: block; margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.card[data-tone='onDark'] .caption { color: rgba(255, 255, 255, 0.72); }
+
+/* Steps: nodes on a glowing rail, title cards beside them, each a little nearer than the last. */
+.steps { position: relative; margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; transform-style: preserve-3d; transform: translateZ(16px); }
+.steps::before { content: ''; position: absolute; left: 16px; top: 20px; bottom: 20px; width: 2px; border-radius: 2px; transform: translateZ(-2px);
+  background: linear-gradient(to bottom, rgba(32, 181, 223, 0.6), rgba(27, 111, 168, 0.22)); }
+.steps::after { content: ''; position: absolute; left: 13px; top: 20px; bottom: 20px; width: 8px; border-radius: 8px; pointer-events: none; transform: translateZ(-1px);
+  background: linear-gradient(to bottom, transparent, rgba(143, 224, 242, 0.95), transparent) 0 -20% / 100% 48px no-repeat; }
+.step { --z: calc(var(--i) * 5px); display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: center; transform: translateZ(var(--z)); }
+.step[data-current] { --z: calc(var(--i) * 5px + 12px); }
+.node { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-weight: 800; font-size: 14px;
+  color: var(--link); background: var(--surface); border: 2px solid rgba(32, 181, 223, 0.55); box-shadow: 0 0 0 4px var(--surface); }
+.pill { display: flex; align-items: center; min-width: 0; min-height: 46px; padding: 10px 14px; border-radius: 14px; font-size: 14.5px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere;
+  color: var(--text); background: var(--surface); border: 1px solid var(--border); box-shadow: 0 10px 22px rgba(4, 53, 77, 0.09); }
+:global([data-theme='dark']) .card[data-tone='surface'] .pill { box-shadow: 0 10px 22px rgba(0, 0, 0, 0.3); }
+.card[data-tone='onDark'] .node { color: #8fe0f2; background: #0a3047; border-color: rgba(143, 224, 242, 0.5); box-shadow: 0 0 0 4px rgba(10, 48, 71, 0.9); }
+.card[data-tone='onDark'] .pill { color: #fff; background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.14); box-shadow: 0 10px 22px rgba(0, 0, 0, 0.2); }
+.card[data-tone='onDark'] .steps::before { background: linear-gradient(to bottom, rgba(143, 224, 242, 0.55), rgba(143, 224, 242, 0.15)); }
+/* The current step: deep brand blue (white text stays above 4.5:1) with a cyan glow. */
+.card[data-tone] .step[data-current] .pill { color: #fff; border-color: transparent; background: linear-gradient(135deg, #1672a6, #0e5a87);
+  box-shadow: 0 0 0 1px rgba(143, 224, 242, 0.35), 0 14px 30px rgba(14, 90, 135, 0.4); }
+.card[data-tone] .step[data-current] .node { color: #fff; border-color: transparent; background: linear-gradient(135deg, #20b5df, #1b6fa8); box-shadow: 0 0 0 4px rgba(32, 181, 223, 0.22), 0 0 18px rgba(32, 181, 223, 0.7); }
+
+.toggle { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; cursor: pointer; transform: translateZ(40px);
+  border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--text-secondary); font-size: 9px; letter-spacing: -1px; opacity: 0.75; transition: opacity 0.2s ease; }
+.card[data-tone='onDark'] .toggle { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.22); color: #fff; }
+.toggle:hover, .toggle:focus-visible { opacity: 1; }
+.toggle:focus-visible { outline: 3px solid var(--focus-ring, #20b5df); outline-offset: 2px; }
 
 /* Compact: narrow columns such as the registration side panel. */
 .card[data-compact] { padding: 16px; border-radius: 20px; }
-.card[data-compact] .head { gap: 12px; margin-bottom: 14px; }
 .card[data-compact] .number { font-size: 34px; }
-.card[data-compact] .headline { font-size: 14px; }
-.card[data-compact] .steps { gap: 6px; }
-.card[data-compact] .step { min-height: 42px; padding: 8px 12px; margin-inline: calc(var(--i) * 8px) calc((var(--n) - 1 - var(--i)) * 8px); }
-.card[data-compact] .stepNumber { width: 26px; height: 26px; font-size: 13px; }
-.card[data-compact] .stepTitle { font-size: 14px; }
+.card[data-compact] .headline { font-size: 14px; padding-right: 26px; }
+.card[data-compact] .steps { gap: 7px; }
+.card[data-compact] .steps::before, .card[data-compact] .steps::after { top: 16px; bottom: 16px; }
+.card[data-compact] .steps::before { left: 13px; }
+.card[data-compact] .steps::after { left: 10px; }
+.card[data-compact] .step { grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
+.card[data-compact] .node { width: 28px; height: 28px; font-size: 13px; }
+.card[data-compact] .pill { min-height: 40px; padding: 8px 12px; font-size: 14px; }
 
-@media (prefers-reduced-motion: reduce) { .step { transition: none; } .card:hover .step { transform: perspective(900px) rotateY(-9deg) rotateX(3deg); } }
-/* Small screens: flat and still, the stack reads top to bottom. */
+@media (prefers-reduced-motion: no-preference) {
+  .steps::after { animation: js-rail 3.8s ease-in-out infinite; }
+  .step { animation: js-step-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i) * 110ms + 120ms); }
+}
+.card[data-paused='true'] .steps::after, .card[data-paused='true'] .step { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .toggle, .glare, .steps::after { display: none; } }
+/* Small screens: flat and still; the stack reads top to bottom. */
 @media (max-width: 640px) {
-  .step, .card:hover .step { margin-inline: 0; transform: none; box-shadow: none; }
+  .frame { perspective: none; }
+  .card, .card .step, .headStacked, .head, .steps, .stage, .markLayer { transform: none; }
+  .glare { display: none; }
   .number { font-size: 36px; }
 }
+
+@keyframes js-rail { 0% { background-position: 0 -30%; } 100% { background-position: 0 130%; } }
+@keyframes js-step-in { from { opacity: 0; transform: translateZ(var(--z)) translateY(10px); } to { opacity: 1; transform: translateZ(var(--z)); } }

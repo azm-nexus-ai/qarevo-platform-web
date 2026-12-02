@@ -6541,6 +6541,11 @@
   },
   "brand3d": {
     "pause": "Pause animation",
-    "play": "Play animation"
+    "play": "Play animation",
+    "orbit": {
+      "patients": "Patients",
+      "physicians": "Physicians",
+      "practices": "Practices"
+    }
   }
 }

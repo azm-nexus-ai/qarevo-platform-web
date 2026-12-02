@@ -1,0 +1,78 @@
+/* The care network in orbit. Brand cyan #20B5DF, deep blue #1B6FA8, aqua #A5E0DA on brand navy.
+   Only transforms, opacity and a registered angle animate; 3D containers carry no opacity, filter,
+   mask or overflow (any of those would flatten the scene). */
+@property --a { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+
+.root { position: relative; width: min(var(--size), 100%); aspect-ratio: 1; flex: 0 0 auto; }
+.scene { position: absolute; inset: 0; perspective: 1100px; }
+.world { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(calc(var(--lean-x, 0deg) + 4deg)) rotateY(var(--lean-y, 0deg)); }
+
+/* Depth field */
+.field { position: absolute; inset: -12%; transform-style: preserve-3d; }
+.particle { position: absolute; width: var(--dot); height: var(--dot); border-radius: 50%; background: #a5e0da;
+  box-shadow: 0 0 8px rgba(143, 224, 242, 0.9); opacity: 0.55; transform: translateZ(calc(var(--z) * 26px)); }
+
+/* Core: a glowing orb with the Q, turned to face the viewer whatever the lean */
+.core { position: absolute; left: 50%; top: 50%; width: 26%; height: 26%; margin: -13% 0 0 -13%; transform-style: preserve-3d;
+  transform: rotateY(calc(var(--lean-y, 0deg) * -1)) rotateX(calc((var(--lean-x, 0deg) + 4deg) * -1)); }
+.orb { position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #d9f7ff 0%, #7fdcf3 14%, #20b5df 40%, #1b6fa8 72%, #0a3550 100%);
+  box-shadow: inset -10px -14px 26px rgba(4, 30, 48, 0.55), inset 6px 8px 18px rgba(255, 255, 255, 0.35); }
+/* The glow is its own large plane that fades to nothing at its edges: an outer shadow on a 3D plane gets cut to its box. */
+.glow { position: absolute; inset: -90%; border-radius: 50%; background: radial-gradient(closest-side, rgba(32, 181, 223, 0.5) 0%, rgba(32, 181, 223, 0.18) 38%, transparent 70%); transform: translateZ(-1px); }
+.mark { position: absolute; inset: 27%; background: #fff; transform: translateZ(1px);
+  -webkit-mask: url('/brand/logo/qarevo-mark-shape.svg') center / contain no-repeat; mask: url('/brand/logo/qarevo-mark-shape.svg') center / contain no-repeat; }
+.halo { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(143, 224, 242, 0.55); opacity: 0; }
+
+/* Orbits: tilted rings that turn; a light sweeps behind each satellite */
+.orbit { position: absolute; inset: 2%; transform-style: preserve-3d;
+  transform: rotateY(var(--yaw)) rotateX(var(--tilt)) rotateZ(calc(var(--a) + var(--start))); }
+.ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(143, 224, 242, 0.2); transition: border-color 0.3s ease; }
+.sweep { position: absolute; inset: -1px; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(143, 224, 242, 0) 250deg, rgba(143, 224, 242, 0.9) 352deg, transparent 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); }
+/* The satellite undoes every rotation above it, so the chip always faces the viewer. */
+.satellite { position: absolute; left: 50%; top: 0; display: grid; justify-items: center; gap: 6px;
+  transform: translate(-50%, -50%) rotateZ(calc((var(--a) + var(--start)) * -1)) rotateX(calc(var(--tilt) * -1)) rotateY(calc(var(--yaw) * -1))
+    rotateY(calc(var(--lean-y, 0deg) * -1)) rotateX(calc((var(--lean-x, 0deg) + 4deg) * -1));
+  opacity: calc(0.72 - 0.28 * cos(var(--a) + var(--start))); }
+.chip { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; color: #e8fbff;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05)); border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.35s ease, box-shadow 0.35s ease; }
+.label { font-size: 11px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: rgba(255, 255, 255, 0.82); white-space: nowrap; }
+
+/* The option the visitor hovers or focuses lights up its orbit. */
+:global(main:has(a[href='/auth/sign-up']:is(:hover, :focus-visible), a[href='/auth/sign-in']:is(:hover, :focus-visible))) .patients .chip,
+:global(main:has(a[href='/auth/doctor-register']:is(:hover, :focus-visible), a[href='/auth/doctor/login']:is(:hover, :focus-visible))) .physicians .chip,
+:global(main:has(a[href='/auth/practice/register']:is(:hover, :focus-visible), a[href='/auth/practice/login']:is(:hover, :focus-visible))) .practices .chip {
+  transform: scale(1.2); background: linear-gradient(140deg, #20b5df, #1b6fa8); border-color: transparent;
+  box-shadow: 0 0 0 6px rgba(32, 181, 223, 0.18), 0 0 36px rgba(32, 181, 223, 0.7); }
+:global(main:has(a[href='/auth/sign-up']:is(:hover, :focus-visible), a[href='/auth/sign-in']:is(:hover, :focus-visible))) .patients .ring,
+:global(main:has(a[href='/auth/doctor-register']:is(:hover, :focus-visible), a[href='/auth/doctor/login']:is(:hover, :focus-visible))) .physicians .ring,
+:global(main:has(a[href='/auth/practice/register']:is(:hover, :focus-visible), a[href='/auth/practice/login']:is(:hover, :focus-visible))) .practices .ring {
+  border-color: rgba(143, 224, 242, 0.75); }
+:global(main:has(a[href='/auth/sign-up']:is(:hover, :focus-visible), a[href='/auth/sign-in']:is(:hover, :focus-visible))) .patients .satellite,
+:global(main:has(a[href='/auth/doctor-register']:is(:hover, :focus-visible), a[href='/auth/doctor/login']:is(:hover, :focus-visible))) .physicians .satellite,
+:global(main:has(a[href='/auth/practice/register']:is(:hover, :focus-visible), a[href='/auth/practice/login']:is(:hover, :focus-visible))) .practices .satellite {
+  opacity: 1; }
+
+.toggle { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 9px; letter-spacing: -1px;
+  opacity: 0.75; transition: opacity 0.2s ease; }
+.toggle:hover, .toggle:focus-visible { opacity: 1; }
+.toggle:focus-visible { outline: 3px solid #8fe0f2; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .orbit { animation: po-orbit var(--speed) linear infinite; }
+  .halo { animation: po-halo 4.8s ease-out infinite; }
+  .halo[data-late='true'] { animation-delay: 2.4s; }
+  .particle { animation: po-twinkle 5.5s ease-in-out infinite; }
+}
+.root[data-paused='true'] .orbit, .root[data-paused='true'] .halo, .root[data-paused='true'] .particle { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .toggle { display: none; } .chip { transition: none; } }
+
+@keyframes po-orbit { to { --a: 360deg; } }
+@keyframes po-halo { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(2.1); opacity: 0; } }
+@keyframes po-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.85; } }

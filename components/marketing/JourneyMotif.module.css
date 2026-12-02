@@ -1,0 +1,38 @@
+/* Motif layer of the journey card stage. Colour comes from the stage (`currentColor`). Pauses with
+   the card ([data-paused]) and is still under reduced motion. */
+.motif { position: absolute; inset: 0; display: block; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.motif svg { width: 100%; height: 100%; display: block; }
+
+/* Patients: heartbeat */
+.ecgBase { fill: none; stroke: currentColor; stroke-opacity: 0.28; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ecgTrace { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 150 850; stroke-dashoffset: 1000;
+  filter: drop-shadow(0 0 4px currentColor); }
+
+/* Physicians: sonar over the day's slots */
+.sonar { fill: none; stroke: currentColor; stroke-width: 1.4; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.dial { fill: none; stroke: currentColor; stroke-opacity: 0.4; stroke-width: 1.2; stroke-dasharray: 2 7; transform-box: fill-box; transform-origin: center; }
+.slot { fill: currentColor; fill-opacity: 0.18; }
+.slotOpen { fill: currentColor; fill-opacity: 0.55; }
+
+/* Practices: network into the hub */
+.link { stroke: currentColor; stroke-opacity: 0.22; stroke-width: 1.2; }
+.flow { stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 3 14; stroke-opacity: 0.85; }
+.node { fill: var(--surface, #fff); stroke: currentColor; stroke-width: 1.6; transform-box: fill-box; transform-origin: center; }
+.core { fill: currentColor; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ecgTrace { animation: jm-trace 3.4s linear infinite; }
+  .sonar { animation: jm-sonar 3.9s ease-out infinite; }
+  .dial { animation: jm-turn 24s linear infinite; }
+  .slotOpen { animation: jm-blink 2.6s ease-in-out infinite; }
+  .flow { animation: jm-flow 1.6s linear infinite; }
+  .node { animation: jm-breathe 3.2s ease-in-out infinite; }
+}
+:global([data-paused='true']) .motif * { animation-play-state: paused; }
+
+@keyframes jm-trace { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+@keyframes jm-sonar { 0% { transform: scale(1); opacity: 0.75; } 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes jm-turn { to { transform: rotate(360deg); } }
+@keyframes jm-blink { 0%, 100% { fill-opacity: 0.35; } 50% { fill-opacity: 0.9; } }
+@keyframes jm-flow { to { stroke-dashoffset: -17; } }
+@keyframes jm-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
