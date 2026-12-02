@@ -3,12 +3,13 @@
 import { getApiErrorDetail } from '@/lib/api'
 import '@/components/doctor/doctor-clinical.css'
 
-import { useEffect, useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useCallback, useEffect, useState } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
 import { useRouter, useParams } from 'next/navigation'
 import ClinicalRecordEditor from '@/components/doctor/ClinicalRecordEditor'
 import WorkCertificates from '@/components/doctor/WorkCertificates'
 import CaseStatusLine, { type RecordStage } from '@/components/doctor/CaseStatusLine'
+import ConsultationNavigator from '@/components/doctor/ConsultationNavigator'
 import ClinicalStatusBadge from '@/components/ui/ClinicalStatusBadge'
 import {
   clearPortalSession,
@@ -19,7 +20,7 @@ import {
 } from '@/lib/api'
 
 export default function ConsultationDetailPage() {
-  const t = useTranslations('doctorConsultation')
+  const t = useTranslations('doctorConsultation'), dateLocale = useLocale().startsWith('de') ? 'de-DE' : 'en-GB'
   const router = useRouter()
   const params = useParams()
   const consultationId = params.consultationId as string
@@ -63,18 +64,12 @@ export default function ConsultationDetailPage() {
 
   const formatDate = (dateString: string | null) => {
     if (!dateString) return t('notSet')
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    })
+    return new Date(dateString).toLocaleString(dateLocale, { dateStyle: 'medium', timeStyle: 'short' })
   }
 
-  const handleJoinVideo = () => {
+  const handleJoinVideo = useCallback(() => {
     router.push(`/doctor/video-consultation?consultationId=${encodeURIComponent(consultationId)}`)
-  }
+  }, [router, consultationId])
 
   const handleBack = () => {
     router.push('/doctor/workspace')
@@ -90,12 +85,9 @@ export default function ConsultationDetailPage() {
 
   if (error) {
     return (
-      <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-        <div className="text-red-800">Error: {error}</div>
-        <button
-          onClick={handleBack}
-          className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
-        >
+      <div role="alert" className="rounded-2xl border border-theme bg-surface-subtle p-5 text-ink">
+        <p>{error}</p>
+        <button type="button" onClick={handleBack} className="clinical-action mt-4">
           {t('backToWorkspace')}
         </button>
       </div>
@@ -111,10 +103,7 @@ export default function ConsultationDetailPage() {
       {/* Header */}
       <div className="flex items-start justify-between flex-wrap gap-4">
         <div className="flex items-center space-x-4">
-          <button
-            onClick={handleBack}
-            className="p-2 hover:bg-surface-subtle rounded-lg transition-colors"
-          >
+          <button type="button" onClick={handleBack} className="clinical-action">
             {t('back')}
           </button>
           <div>
@@ -134,6 +123,8 @@ export default function ConsultationDetailPage() {
           {consultation.episode_id && <button type="button" className="clinical-action clinical-action--ai" onClick={()=>router.push(`/doctor/episodes/${consultation.episode_id}`)}>{t('viewIntake')}</button>}
         </div>
       </div>
+
+      <ConsultationNavigator consultationId={consultationId} onJoinVideo={can_join_video ? handleJoinVideo : null} documentationId="clinical-record" />
 
       <CaseStatusLine consultationStatus={consultation.status} record={recordStage} />
 

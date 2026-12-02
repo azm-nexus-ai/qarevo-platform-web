@@ -3764,7 +3764,15 @@
       "loadingConsultations": "Loading consultations…",
       "retryConsultations": "Retry consultations",
       "loadingEpisodes": "Loading clinical workflow episodes…",
-      "retryEpisodes": "Retry clinical workflow episodes"
+      "retryEpisodes": "Retry clinical workflow episodes",
+      "previousPage": {
+        "consultations": "Previous consultations",
+        "episodes": "Previous episodes"
+      },
+      "nextPage": {
+        "consultations": "Next consultations",
+        "episodes": "Next episodes"
+      }
     },
     "inWaitingRoom": "In the waiting room · {minutes} min",
     "dueFor": "Due {minutes} min ago",
@@ -4881,7 +4889,7 @@
     "removeAttachment": "Remove attachment"
   },
   "doctorConsultation": {
-    "loadFailed": "Failed to fetch consultation details",
+    "loadFailed": "The consultation could not be loaded. Go back to the workspace and open it again.",
     "notSet": "Not set",
     "loading": "Loading consultation details...",
     "title": "Consultation Details",
@@ -4917,6 +4925,38 @@
       "draftSaved": "Draft saved, not yet approved",
       "published": "Approved and shared with the patient",
       "billingUnavailable": "Not available yet"
+    },
+    "navigator": {
+      "title": "Today's patients",
+      "position": "Patient {position} of {total} today",
+      "loading": "Loading today's queue…",
+      "unavailable": "The day's queue could not be loaded.",
+      "retry": "Try again",
+      "waiting": "{count, plural, one {# patient in the waiting room} other {# patients in the waiting room}}",
+      "inWaitingRoom": "in the waiting room",
+      "previous": "Previous patient",
+      "previousLabel": "Previous patient: {patient}",
+      "next": "Next patient",
+      "nextLabel": "Next patient: {patient}",
+      "waitingLongest": "Waiting longest",
+      "waitingLongestLabel": "Waiting longest: {patient}, {minutes, plural, one {# minute} other {# minutes}} in the waiting room",
+      "minutes": "{minutes} min",
+      "shortcuts": "Keyboard shortcuts",
+      "help": {
+        "title": "Keyboard shortcuts",
+        "intro": "Single keys work when you are not typing in a field. Unsaved documentation always asks before you leave.",
+        "next": "Next patient today",
+        "previous": "Previous patient today",
+        "waiting": "Patient waiting longest",
+        "video": "Join the video consultation",
+        "documentation": "Go to the documentation",
+        "help": "Show this list",
+        "save": "Save the documentation draft",
+        "saveKeys": "Ctrl/⌘ + S",
+        "toggle": "Use single-key shortcuts on this device",
+        "toggleHint": "Switch them off if you use speech input or they get in your way. Ctrl/⌘ + S keeps working.",
+        "close": "Close"
+      }
     }
   },
   "doctorPatients": {

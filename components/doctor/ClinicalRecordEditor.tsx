@@ -11,6 +11,7 @@ import UnsavedChangesDialog from '@/components/ui/UnsavedChangesDialog'
 import { apiGet, apiPost, apiPut, completeDoctorConsultation } from '@/lib/api'
 import { clinicalFields, contentOf, emptyRecord, recordErrors, type ClinicalRecordState, type PublishedClinicalRecord, type RecordContent } from '@/lib/clinical-record'
 import { publicationHref } from '@/lib/clinical-publications'
+import { isSaveChord } from '@/lib/doctor-queue'
 
 type Props = { consultationId: string; consultationStatus: string; onPublished: () => Promise<void>; onStage?: (stage: 'none' | 'draft' | 'published') => void }
 const control = 'mt-2 w-full rounded-xl border border-theme bg-canvas px-4 py-3 text-ink focus:outline-none focus:ring-2 focus:ring-blue-500'
@@ -81,6 +82,21 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
     finally { setBusy(null) }
   }
 
+  // Ctrl+S / Cmd+S saves the draft while documenting, anywhere on the page, instead of the
+  // browser's "save page" dialog. Outside editing the browser keeps its own behaviour.
+  const saveRef = useRef(save)
+  useEffect(() => { saveRef.current = save })
+  useEffect(() => {
+    if (!editing) return
+    const handle = (event: KeyboardEvent) => {
+      if (!isSaveChord(event) || document.querySelector('dialog[open]')) return
+      event.preventDefault()
+      if (busy === null && dirty && autosave.state !== 'saving') void saveRef.current()
+    }
+    document.addEventListener('keydown', handle)
+    return () => document.removeEventListener('keydown', handle)
+  }, [editing, busy, dirty, autosave.state])
+
   const autoSave = useCallback(async () => {
     const base = state.draft ?? state.published
     const snapshot = latest.current
@@ -132,7 +148,7 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
 
   if (loading) return <section className='rounded-2xl border border-theme bg-surface p-6' role='status'>{t('loading')}</section>
   return <><UnsavedChangesDialog open={navigation.active} busy={busy !== null}
-    onKeepEditing={navigation.reject} onDiscard={navigation.accept} /><section aria-labelledby='clinical-record-title' className='rounded-2xl border border-theme bg-surface p-5 sm:p-8'>
+    onKeepEditing={navigation.reject} onDiscard={navigation.accept} /><section id='clinical-record' tabIndex={-1} aria-labelledby='clinical-record-title' className='scroll-mt-24 rounded-2xl border border-theme bg-surface p-5 sm:p-8 focus:outline-none'>
     <div className='mb-6 flex flex-wrap items-start justify-between gap-4'>
       <div><p className='text-xs font-semibold uppercase tracking-widest text-muted'>{t('eyebrow')}</p>
         <h2 id='clinical-record-title' className='mt-2 text-2xl font-semibold text-ink'>{editing ? t('title') : t('publishedTitle')}</h2>

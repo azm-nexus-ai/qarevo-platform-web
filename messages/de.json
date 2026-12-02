@@ -3764,7 +3764,15 @@
       "loadingConsultations": "Sprechstunden werden geladen …",
       "retryConsultations": "Sprechstunden erneut laden",
       "loadingEpisodes": "Klinische Episoden werden geladen …",
-      "retryEpisodes": "Klinische Episoden erneut laden"
+      "retryEpisodes": "Klinische Episoden erneut laden",
+      "previousPage": {
+        "consultations": "Vorherige Sprechstunden",
+        "episodes": "Vorherige Episoden"
+      },
+      "nextPage": {
+        "consultations": "Weitere Sprechstunden",
+        "episodes": "Weitere Episoden"
+      }
     },
     "inWaitingRoom": "Im Wartezimmer · seit {minutes} Min.",
     "dueFor": "Seit {minutes} Min. fällig",
@@ -4881,7 +4889,7 @@
     "removeAttachment": "Anhang entfernen"
   },
   "doctorConsultation": {
-    "loadFailed": "Details der Sprechstunde konnten nicht geladen werden",
+    "loadFailed": "Die Sprechstunde konnte nicht geladen werden. Gehen Sie zurück zum Arbeitsbereich und öffnen Sie sie erneut.",
     "notSet": "Nicht festgelegt",
     "loading": "Details der Sprechstunde werden geladen…",
     "title": "Details der Sprechstunde",
@@ -4917,6 +4925,38 @@
       "draftSaved": "Entwurf gespeichert, noch nicht freigegeben",
       "published": "Freigegeben und für die Patientin bzw. den Patienten sichtbar",
       "billingUnavailable": "Noch nicht verfügbar"
+    },
+    "navigator": {
+      "title": "Patientinnen und Patienten heute",
+      "position": "Patient {position} von {total} heute",
+      "loading": "Die Tagesliste wird geladen…",
+      "unavailable": "Die Tagesliste konnte nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "waiting": "{count, plural, one {# Person im Wartezimmer} other {# Personen im Wartezimmer}}",
+      "inWaitingRoom": "im Wartezimmer",
+      "previous": "Vorheriger Patient",
+      "previousLabel": "Vorheriger Patient: {patient}",
+      "next": "Nächster Patient",
+      "nextLabel": "Nächster Patient: {patient}",
+      "waitingLongest": "Wartet am längsten",
+      "waitingLongestLabel": "Wartet am längsten: {patient}, seit {minutes, plural, one {# Minute} other {# Minuten}} im Wartezimmer",
+      "minutes": "{minutes} Min.",
+      "shortcuts": "Tastenkürzel",
+      "help": {
+        "title": "Tastenkürzel",
+        "intro": "Einzelne Tasten wirken, solange Sie nicht in einem Feld schreiben. Bei ungespeicherter Dokumentation wird vor dem Verlassen immer nachgefragt.",
+        "next": "Nächster Patient heute",
+        "previous": "Vorheriger Patient heute",
+        "waiting": "Am längsten wartende Person",
+        "video": "Videosprechstunde beitreten",
+        "documentation": "Zur Dokumentation springen",
+        "help": "Diese Liste anzeigen",
+        "save": "Dokumentationsentwurf speichern",
+        "saveKeys": "Strg/⌘ + S",
+        "toggle": "Einzeltasten-Kürzel auf diesem Gerät verwenden",
+        "toggleHint": "Schalten Sie sie aus, wenn Sie Spracheingabe nutzen oder die Kürzel stören. Strg/⌘ + S funktioniert weiterhin.",
+        "close": "Schließen"
+      }
     }
   },
   "doctorPatients": {

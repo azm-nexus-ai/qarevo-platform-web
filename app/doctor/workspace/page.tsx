@@ -38,10 +38,11 @@ function QueueSection({ id, title, description, loading, error, retry, loadingLa
       : children}
   </section>
 }
-function Pagination({ data, count, name, onPage }: { data: PageMetadata; count: number; name: string; onPage: (page: number) => void }) {
+function Pagination({ data, count, name, onPage }: { data: PageMetadata; count: number; name: 'consultations' | 'episodes'; onPage: (page: number) => void }) {
+  const t = useTranslations('doctorWorkspace.extra')
   return <div className='mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-theme pt-4'>
     <p className='text-sm text-muted'><PagerText kind='showing' page={data.page} shown={count} total={data.filtered_count} /></p>
-    <div className='flex gap-2'><PortalButton disabled={!data.has_previous} onClick={() => onPage(Math.max(1, data.page - 1))}>Previous {name}</PortalButton><PortalButton disabled={!data.has_next} onClick={() => onPage(data.page + 1)}>Next {name}</PortalButton></div>
+    <div className='flex gap-2'><PortalButton disabled={!data.has_previous} onClick={() => onPage(Math.max(1, data.page - 1))}>{t(`previousPage.${name}`)}</PortalButton><PortalButton disabled={!data.has_next} onClick={() => onPage(data.page + 1)}>{t(`nextPage.${name}`)}</PortalButton></div>
   </div>
 }
 
