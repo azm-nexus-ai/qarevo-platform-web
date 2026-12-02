@@ -669,8 +669,9 @@ test('doctor registration exposes required fields and consent without a disabled
   await page.goto('/auth/doctor-register')
   await page.locator('button[type="submit"]').click()
   await expect(page.getByText('First name is required.', { exact: true })).toBeVisible()
-  await expect(page.getByText('Acknowledge the development test conditions before continuing.', { exact: true })).toBeVisible()
   await expect(page.locator('input[aria-invalid=true]').first()).toBeFocused()
+  // The consent is asked on the last step; doctor-register-steps.spec.ts walks there.
+  await expect(page.locator('button[type="submit"]')).toBeEnabled()
 })
 
 test('patient theme survives refresh, route changes and a fresh browser session', async ({ page, context, browser }) => {
