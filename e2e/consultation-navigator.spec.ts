@@ -1,4 +1,4 @@
-import { seedPortalSession } from './helpers/portal-session'
+import { seedPortalSession, testSessionTiming } from './helpers/portal-session'
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
 /** Moving between the day's patients and the workspace shortcuts. Synthetic data only. */
@@ -18,7 +18,7 @@ async function prepare(context: BrowserContext, options: { failQueue?: boolean }
     const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }
     if (path.endsWith('/browser-csrf')) return route.fulfill({ json: { csrf_token: 'synthetic-csrf' } })
     if (method === 'OPTIONS') return route.fulfill({ status: 204, headers })
-    if (path.startsWith('/api/v1/session')) return route.fulfill({ headers, json: { browser_session: identity, server_time: new Date().toISOString(), idle_expires_at: new Date(Date.now() + 900000).toISOString(), absolute_expires_at: new Date(Date.now() + 3600000).toISOString() } })
+    if (path.startsWith('/api/v1/session')) return route.fulfill({ headers, json: testSessionTiming(identity) })
     if (path.endsWith('/doctor/profile')) return route.fulfill({ headers, json: { full_name: 'Synthetic Clinician', specialty: 'General Medicine' } })
     const key = order.find(name => path.includes(ids[name]))
     if (key && path.endsWith('/queue')) {
