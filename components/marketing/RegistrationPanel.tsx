@@ -20,7 +20,8 @@ export default function RegistrationPanel({ audience }: { audience: AudienceKey 
     <div className={styles.inner}>
       <Link href='/' className={styles.brand} aria-label='Qarevo Health'><AuthenticatedLogo width={150} /></Link>
       <p className={styles.kicker}>{t(`${audience}.kicker`)}</p>
-      <h2 id={`registration-panel-${audience}`} className={styles.title}>{t(`${audience}.signUp`)}</h2>
+      {/* Not a heading: the form beside it carries the page's headings. */}
+      <p id={`registration-panel-${audience}`} className={styles.title}>{t(`${audience}.signUp`)}</p>
       <p className={styles.lead}>{t(`${audience}.card`)}</p>
       <ul className={styles.benefits}>
         {ORDER.slice(0, 3).map(key => <li key={key}><span aria-hidden='true' className={styles.check}><Check size={14} strokeWidth={2.4} /></span>{t(`${audience}.value.${key}.title`)}</li>)}

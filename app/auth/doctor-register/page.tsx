@@ -179,33 +179,12 @@ function Field({ label, placeholder, type = 'text', value, onChange, error, hint
   )
 }
 
-// Checkbox component
+// Checkbox: a native control inside its label, so the text toggles it and assistive technology reads its name.
 function Checkbox({ checked, onChange, children }: { checked: boolean; onChange: () => void; children: React.ReactNode }) {
   return (
-    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '9px', cursor: 'pointer', userSelect: 'none' }}>
-      <div
-        role="checkbox"
-        aria-checked={checked}
-        tabIndex={0}
-        onClick={onChange}
-        onKeyDown={e => e.key === ' ' && onChange()}
-        style={{
-          width: '17px',
-          height: '17px',
-          borderRadius: '5px',
-          flexShrink: 0,
-          border: `1.5px solid ${checked ? T.blue : "var(--border)"}`,
-          background: checked ? T.blue : "var(--surface)",
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          transition: 'all 0.14s',
-          boxShadow: checked ? '0 1px 4px rgba(32,181,223,0.25)' : 'none',
-          outline: 'none',
-        }}
-      >
-        {checked && <Ico p={ICONS.check} size={9} sw={3} color="#fff" />}
-      </div>
+    <label style={{ display: 'inline-flex', alignItems: 'flex-start', gap: '10px', minHeight: '44px', paddingTop: '4px', cursor: 'pointer', userSelect: 'none' }}>
+      <input type='checkbox' checked={checked} onChange={onChange}
+        style={{ width: '18px', height: '18px', margin: '1px 0 0', flexShrink: 0, accentColor: T.blue, cursor: 'pointer' }} />
       <span style={{ fontSize: '13px', color: T.slate, letterSpacing: '-0.005em' }}>{children}</span>
     </label>
   )
@@ -583,10 +562,13 @@ export default function DoctorRegisterPage() {
                   onBlur={() => setTouched({ ...touched, dateOfBirth: true })}
                 />
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: 600, color: T.navy, letterSpacing: '-0.01em' }}>
+                  <label htmlFor='doctor-gender' style={{ fontSize: '13px', fontWeight: 600, color: T.navy, letterSpacing: '-0.01em' }}>
                     {t('gender')}
                   </label>
                   <select
+                    id='doctor-gender'
+                    aria-invalid={Boolean(genderErr)}
+                    aria-describedby={genderErr ? 'doctor-gender-error' : undefined}
                     value={gender}
                     onChange={e => setGender(e.target.value)}
                     onBlur={() => setTouched({ ...touched, gender: true })}
@@ -607,16 +589,17 @@ export default function DoctorRegisterPage() {
                     <option value="Female">{t('female')}</option>
                     <option value="Other">{t('other')}</option>
                   </select>
-                  {genderErr && <p style={{ margin: 0, fontSize: "13px", color: T.red, lineHeight: 1.4 }}>{genderErr}</p>}
+                  {genderErr && <p id='doctor-gender-error' style={{ margin: 0, fontSize: "13px", color: T.red, lineHeight: 1.4 }}>{genderErr}</p>}
                 </div>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '13px', fontWeight: 600, color: T.navy, letterSpacing: '-0.01em' }}>
+                <label htmlFor='doctor-specialty' style={{ fontSize: '13px', fontWeight: 600, color: T.navy, letterSpacing: '-0.01em' }}>
                   {t('medicalSpecialty')}
                   <span style={{ fontSize: "13px", color: T.slate2, fontWeight: 400, marginLeft: '4px' }}>{t('optional')}</span>
                 </label>
                 <select
+                  id='doctor-specialty'
                   value={specialty}
                   onChange={e => {
                     const value = e.target.value
