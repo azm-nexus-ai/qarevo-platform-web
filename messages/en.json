@@ -6579,6 +6579,15 @@
       "patients": "Patients",
       "physicians": "Physicians",
       "practices": "Practices"
+    },
+    "deck": {
+      "personal": "Personal details",
+      "contact": "Contact",
+      "health": "Health history",
+      "coverage": "Insurance and consent",
+      "done": "Done",
+      "current": "Now",
+      "next": "Next"
     }
   }
 }
