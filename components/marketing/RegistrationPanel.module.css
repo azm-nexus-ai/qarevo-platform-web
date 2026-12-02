@@ -1,0 +1,17 @@
+/* Registration side panel: brand gradient, sticky on desktop, replaced by the form below 900px. */
+.panel { position: sticky; top: 0; align-self: flex-start; flex: 0 0 380px; height: 100dvh; overflow: hidden; color: #fff;
+  background: radial-gradient(120% 80% at 10% 0%, rgba(32, 181, 223, 0.35), transparent 60%), linear-gradient(160deg, #0b3a52 0%, #072536 70%); }
+.inner { height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 36px 32px; }
+.brand { display: inline-flex; width: fit-content; margin-bottom: 18px; filter: brightness(0) invert(1); }
+.kicker { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #8fe0f2; }
+.title { margin: 0; font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 800; color: #fff; }
+.lead { margin: 0; font-size: 15px; line-height: 1.6; color: rgba(255, 255, 255, 0.82); }
+.benefits { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.benefits li { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.92); }
+.check { flex: 0 0 auto; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(143, 224, 242, 0.18); color: #8fe0f2; }
+.journey { margin-top: auto; padding-top: 8px; }
+.journey :global(li) { color: var(--text); }
+.note { margin: 0; font-size: 12.5px; line-height: 1.6; color: rgba(255, 255, 255, 0.7); }
+.note a { color: #8fe0f2; font-weight: 700; text-underline-offset: 3px; }
+@media (max-height: 760px) { .journey { display: none; } }
+@media (max-width: 900px) { .panel { display: none; } }

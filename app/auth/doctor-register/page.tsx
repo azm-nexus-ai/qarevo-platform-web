@@ -1,6 +1,5 @@
 'use client'
 
-import BrandLogo from '@/components/branding/BrandLogo'
 import { useTranslations } from 'next-intl'
 import { useEffect, useState, useId } from 'react'
 import Link from 'next/link'
@@ -12,6 +11,7 @@ import Ico from '@/components/ui/Ico'
 import { ApiError, checkDoctorUsernameAvailability, getApiErrorDetail, registerDoctor, type DoctorRegisterRequest } from '@/lib/api'
 import { cancelSocialRegistration, clearSocialProfile, readSocialProfile, type SocialProfile } from '@/lib/social-auth'
 import PortalSwitch from '@/components/marketing/PortalSwitch'
+import RegistrationPanel from '@/components/marketing/RegistrationPanel'
 
 // Page background
 const PAGE_BG = [
@@ -409,48 +409,10 @@ export default function DoctorRegisterPage() {
 
   return (
     <div style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex' }}>
-      <style>{`* { box-sizing: border-box; } input::placeholder { color: var(--text-muted); } body { margin: 0; } @media (max-width: 860px) { .doctor-register-left { display: none !important; } } .doctor-register-card { padding: clamp(20px, 6vw, 40px); }`}</style>
+      <style>{`* { box-sizing: border-box; } input::placeholder { color: var(--text-muted); } body { margin: 0; } .doctor-register-card { padding: clamp(20px, 6vw, 40px); }`}</style>
 
-      {/* Left panel - branding (hidden on small screens, like the other clinician auth pages) */}
-      <div className="doctor-register-left" style={{
-        width: '380px',
-        flexShrink: 0,
-        background: 'linear-gradient(135deg, #04354D 0%, #0E151A 100%)',
-        position: 'sticky',
-        top: 0,
-        height: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        padding: '44px 44px',
-        overflow: 'hidden',
-      }}>
-        <div aria-hidden style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1.2px)', backgroundSize: '22px 22px', pointerEvents: 'none' }} />
-
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }} aria-label={t('qarevoHealthHome')}>
-            <BrandLogo tone='white' width={160} />
-          </Link>
-        </div>
-
-        <div style={{ position: 'relative', zIndex: 1, textAlign: 'center' }}>
-          <h2 style={{ fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", fontSize: '24px', fontWeight: 800, color: '#fff', letterSpacing: '-0.035em', lineHeight: 1.18, margin: '0 0 12px' }}>
-            {t('joinQarevoAs')}<br />
-            <span style={{ color: 'rgba(147,197,253,0.9)' }}>{t('aPhysician')}</span>
-          </h2>
-          <p style={{ fontSize: '14px', color: "rgba(255,255,255,0.78)", lineHeight: 1.72, margin: 0, letterSpacing: '-0.01em' }}>
-            {t('createYourPhysicianAccountAnd')}
-          </p>
-        </div>
-
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            {[t('badgeDevelopment'), t('badgeSynthetic'), t('badgeTestAccounts')].map(b => (
-              <span key={b} style={{ padding: '4px 12px', borderRadius: '100px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', fontSize: "13px", fontWeight: 600, color: "rgba(255,255,255,0.78)", letterSpacing: '0.04em' }}>{b}</span>
-            ))}
-          </div>
-        </div>
-      </div>
+      {/* Left panel: shared registration panel (hidden below 900px) */}
+      <RegistrationPanel audience='physicians' />
 
       {/* Right panel - registration form */}
       <main style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'clamp(24px, 6vw, 48px) 16px', minHeight: '100vh' }}>
@@ -720,7 +682,7 @@ export default function DoctorRegisterPage() {
                   label={t('yearsOfExperience')}
                   error={experienceErr || undefined}
                   hint={t('experienceHint')}
-                  placeholder="e.g., 5"
+                  placeholder={t('experiencePlaceholder')}
                   value={experienceYears}
                   onChange={setExperienceYears}
                   optional

@@ -663,7 +663,8 @@
       "errSocial": "Die Registrierung über den Anbieter ist nicht möglich: Die E-Mail-Adresse muss die vom Anbieter bestätigte sein, das Anbieterkonto darf noch nicht verbunden sein, und die Sitzung gilt 30 Minuten. Registrieren Sie sich andernfalls ohne Anbieter.",
       "pleaseCorrectTheHighlightedFields": "Bitte korrigieren Sie die markierten Felder, bevor Sie fortfahren.",
       "pleaseAcknowledgeTheDevelopmentTest": "Bitte bestätigen Sie die Testbedingungen der Entwicklungsphase",
-      "requiredSuffix": "(Pflichtfeld)"
+      "requiredSuffix": "(Pflichtfeld)",
+      "experiencePlaceholder": "z. B. 5"
     },
     "verifyEmail": {
       "codeVerifiedActivatingYourAccount": "Code bestätigt – Ihr Konto wird aktiviert…",

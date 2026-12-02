@@ -1,6 +1,5 @@
 'use client'
 
-import BrandLogo from '@/components/branding/BrandLogo'
 import { useTranslations } from 'next-intl'
 
 type Translate = ReturnType<typeof useTranslations>
@@ -17,6 +16,7 @@ import { apiErrorInfo, useAuthErrorMessage } from '@/lib/auth-errors'
 import { storeSignupEmail } from '@/lib/signup-context'
 import { usePortalAction } from '@/lib/portal-action'
 import PortalSwitch from '@/components/marketing/PortalSwitch'
+import RegistrationPanel from '@/components/marketing/RegistrationPanel'
 
 // ─── Page background ──────────────────────────────────────────────────────────
 
@@ -260,97 +260,6 @@ function Checkbox({ checked, onChange, children, error }: { checked: boolean; on
 
 // ─── Decorative left column ────────────────────────────────────────────────────
 
-function LeftDecor() {
-  const t = useTranslations('auth.signUp')
-  return (
-    <div style={{
-      width: '360px', flexShrink: 0,
-      background: [
-        'radial-gradient(ellipse 80% 60% at 20% 15%,  rgba(32,181,223,0.28) 0%, transparent 55%)',
-        'radial-gradient(ellipse 60% 55% at 85% 20%,  rgba(32,181,223,0.2)  0%, transparent 50%)',
-        'radial-gradient(ellipse 70% 65% at 50% 95%,  rgba(52,140,234,0.22) 0%, transparent 55%)',
-        T.brandNavy,
-      ].join(', '),
-      borderRadius: '0 32px 32px 0',
-      position: 'sticky', top: 0, height: '100vh',
-      display: 'flex', flexDirection: 'column',
-      justifyContent: 'center', alignItems: 'center',
-      padding: '48px 40px',
-      overflow: 'hidden',
-    }}>
-      {/* Dot grid */}
-      <div aria-hidden style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.055) 1px, transparent 1.2px)', backgroundSize: '22px 22px' }} />
-      {/* Glow blobs */}
-      <div aria-hidden style={{ position: 'absolute', top: '-80px', left: '-60px', width: '380px', height: '380px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(32,181,223,0.2) 0%, transparent 65%)', pointerEvents: 'none' }} />
-      <div aria-hidden style={{ position: 'absolute', bottom: '-80px', right: '-60px', width: '320px', height: '320px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(52,140,234,0.18) 0%, transparent 65%)', pointerEvents: 'none' }} />
-
-      <div style={{ position: 'relative', zIndex: 1, width: '100%' }}>
-        {/* Logo */}
-        <div style={{ display: 'flex', alignItems: 'center', marginBottom: '48px' }}>
-          <Link href='/' aria-label={t('qarevoHealthHome')} style={{ display: 'inline-flex', alignItems: 'center' }}>
-            <BrandLogo tone='white' width={160} />
-          </Link>
-        </div>
-
-        {/* Central illustration — concentric rings with icon nodes */}
-        <div style={{ position: 'relative', width: '220px', height: '220px', margin: '0 auto 40px' }}>
-          {[0, 30, 60].map((inset, i) => (
-            <div key={i} style={{ position: 'absolute', inset, borderRadius: '50%', border: `1px solid rgba(255,255,255,${0.06 + i * 0.04})` }} />
-          ))}
-          {/* Core */}
-          <div style={{
-            position: 'absolute', inset: '60px', borderRadius: '50%',
-            background: 'radial-gradient(circle at 35% 30%, rgba(52,140,234,0.3) 0%, rgba(32,181,223,0.15) 50%, transparent 75%)',
-            border: '1px solid rgba(52,140,234,0.25)',
-            boxShadow: '0 0 50px rgba(32,181,223,0.3), inset 0 1px 0 rgba(255,255,255,0.22)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <Ico p={ICONS.user} size={28} sw={1.25} color="rgba(255,255,255,0.88)" />
-          </div>
-          {/* Orbit nodes */}
-          {[
-            { angle: 0, icon: ICONS.shield, bg: 'rgba(9,173,112,0.28)', border: 'rgba(165,224,218,0.3)' },
-            { angle: 90, icon: ICONS.brain, bg: 'rgba(52,140,234,0.28)', border: 'rgba(52,140,234,0.3)' },
-            { angle: 180, icon: ICONS.heart, bg: 'rgba(32,181,223,0.28)', border: 'rgba(52,140,234,0.3)' },
-            { angle: 270, icon: ICONS.lock, bg: 'rgba(217,119,6,0.22)', border: 'rgba(251,191,36,0.25)' },
-          ].map(({ angle, icon, bg, border }) => {
-            const r = 82; const rad = (angle - 90) * Math.PI / 180
-            const x = 110 + r * Math.cos(rad), y = 110 + r * Math.sin(rad)
-            return (
-              <div key={angle} style={{ position: 'absolute', left: `${x - 18}px`, top: `${y - 18}px`, width: '36px', height: '36px', borderRadius: '11px', background: bg, border: `1px solid ${border}`, backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', boxShadow: '0 4px 12px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Ico p={icon} size={16} sw={1.5} color="rgba(255,255,255,0.85)" />
-              </div>
-            )
-          })}
-        </div>
-
-        {/* Text */}
-        <h2 style={{ fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", fontSize: '22px', fontWeight: 800, color: '#fff', letterSpacing: '-0.03em', lineHeight: 1.2, margin: '0 0 12px', textAlign: 'center' }}>
-          {t('createYourPatientAccount')}<br />
-          <span style={{ color: 'rgba(147,197,253,0.9)' }}>{t('withQarevoHealth')}</span>
-        </h2>
-        <p style={{ fontSize: '13.5px', color: "rgba(255,255,255,0.78)", lineHeight: 1.7, margin: '0 0 32px', textAlign: 'center', letterSpacing: '-0.01em' }}>
-          {t('exploreThePatientExperienceUsing')}
-        </p>
-
-        {/* Social proof strip */}
-        {[
-          { icon: ICONS.shield, label: t('syntheticDataOnly'), color: 'rgba(165,224,218,0.85)' },
-          { icon: ICONS.lock, label: t('developmentPreview'), color: 'rgba(147,197,253,0.85)' },
-          { icon: ICONS.check, label: t('testAccounts'), color: 'rgba(251,191,36,0.85)' },
-        ].map(({ icon, label, color }) => (
-          <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 0', borderTop: '1px solid rgba(255,255,255,0.07)' }}>
-            <Ico p={icon} size={14} sw={1.75} color={color} />
-            <span style={{ fontSize: '13px', fontWeight: 600, color: "rgba(255,255,255,0.78)" }}>{label}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-// ─── Sign-up form ──────────────────────────────────────────────────────────────
-
 const PHONE_RE = /^\+?[0-9\s\-().]{6,20}$/
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -505,13 +414,9 @@ export default function SignUpPage() {
         input::placeholder, textarea::placeholder { color: var(--text-muted); }
         select option { background: var(--surface); color: var(--text); }
         @keyframes spin { to { transform: rotate(360deg); } }
-        @media (max-width: 900px) { .signup-left { display: none !important; } }
       `}</style>
 
-      {/* Left decorative panel */}
-      <div className="signup-left">
-        <LeftDecor />
-      </div>
+      <RegistrationPanel audience='patients' />
 
       {/* Right: form */}
       <div style={{ flex: 1, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '48px 24px 64px', overflowY: 'auto' }}>

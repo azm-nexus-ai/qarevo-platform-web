@@ -663,7 +663,8 @@
       "errSocial": "Provider sign-up is not possible: the email must be the one the provider confirmed, the provider account must not be connected yet, and the sign-up is valid for 30 minutes. Otherwise register without the provider.",
       "pleaseCorrectTheHighlightedFields": "Please correct the highlighted fields before continuing.",
       "pleaseAcknowledgeTheDevelopmentTest": "Please acknowledge the development test conditions",
-      "requiredSuffix": "(Required)"
+      "requiredSuffix": "(Required)",
+      "experiencePlaceholder": "e.g. 5"
     },
     "verifyEmail": {
       "codeVerifiedActivatingYourAccount": "Code verified — activating your account…",

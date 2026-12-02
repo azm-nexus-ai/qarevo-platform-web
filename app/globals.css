@@ -646,3 +646,8 @@ button:disabled { cursor: not-allowed; }
 .portal-switch a { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); font-weight: 650; text-underline-offset: 4px; }
 .auth-chooser-practice { width: 100%; min-height: 48px; padding: 13px 20px; border-radius: 13px; border: 1.5px dashed var(--border); background: transparent; color: var(--text); font-size: 15px; font-weight: 600; letter-spacing: -0.02em; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; transition: background 0.15s ease; }
 .auth-chooser-practice:hover { background: var(--surface-hover); }
+/* Registration frame for pages without their own split layout (practice registration). */
+.registration-frame { display: flex; min-height: 100vh; }
+.registration-frame-main { flex: 1; min-width: 0; }
+/* Inside the registration frame the side panel already shows the logo (above 900px). */
+@media (min-width: 901px) { .registration-frame-main .practice-entry-brand { display: none; } }
