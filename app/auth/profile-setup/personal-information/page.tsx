@@ -684,7 +684,7 @@ export default function PersonalInformationPage() {
 
               <Link
                 href='/auth/profile-setup'
-                style={{
+                style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center',
                   textAlign: 'center',
                   color: T.slate2,
                   fontSize: '13px',

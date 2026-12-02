@@ -281,7 +281,7 @@ export default function AdminLoginPage() {
         <div style={{ marginTop: '24px', textAlign: 'center' }}>
           <Link
             href="/"
-            style={{
+            style={{ minHeight: '44px',
               fontSize: '13px',
               color: T.slate2,
               textDecoration: 'none',

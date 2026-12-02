@@ -652,7 +652,7 @@ export default function ContactInformationPage() {
                 <Ico p={ICONS.arrowFwd} size={15} sw={2.2} />
               </button>
 
-              <Link href='/auth/profile-setup/personal-information' style={{ textAlign: 'center', color: T.slate2, fontSize: '13px', fontWeight: 600, textDecoration: 'none', letterSpacing: '-0.01em' }}>
+              <Link href='/auth/profile-setup/personal-information' style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', textAlign: 'center', color: T.slate2, fontSize: '13px', fontWeight: 600, textDecoration: 'none', letterSpacing: '-0.01em' }}>
                 {t('back')}
               </Link>
             </div>

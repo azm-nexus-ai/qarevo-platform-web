@@ -384,7 +384,7 @@ export default function SignInPage() {
         <div className="signin-form-wrap" style={{ width: '100%', maxWidth: '460px', minWidth: 0 }}>
 
           {/* Back */}
-          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: T.slate2, textDecoration: 'none', marginBottom: '28px', letterSpacing: '-0.01em' }}>
+          <Link href="/" style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: T.slate2, textDecoration: 'none', marginBottom: '28px', letterSpacing: '-0.01em' }}>
             <Ico p={ICONS.arrowSm} size={14} sw={2} style={{ transform: 'rotate(180deg)' }} />
             {t('back')}
           </Link>
@@ -446,7 +446,7 @@ export default function SignInPage() {
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '6px' }}>
                     <label htmlFor="patient-password" style={{ fontSize: '13px', fontWeight: 600, color: T.navy, letterSpacing: '-0.01em' }}>{t('passwordLabel')}</label>
-                    <Link href="/auth/forgot-password" style={{ fontSize: "13px", fontWeight: 600, color: T.link, textDecoration: 'none', letterSpacing: '-0.01em' }}>
+                    <Link href="/auth/forgot-password" style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', fontSize: "13px", fontWeight: 600, color: T.link, textDecoration: 'none', letterSpacing: '-0.01em' }}>
                       {t('forgot')}
                     </Link>
                   </div>

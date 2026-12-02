@@ -557,7 +557,7 @@ export default function MedicalHistoryAllergiesPage() {
 
       <div className='hp-wrap' style={{ flex: 1, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '44px 24px 64px', overflowY: 'auto' }}>
         <div style={{ width: '100%', maxWidth: '860px', minWidth: 0 }}>
-          <Link href='/auth/profile-setup/contact-information' style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: T.slate2, textDecoration: 'none', marginBottom: '28px', letterSpacing: '-0.01em' }}>
+          <Link href='/auth/profile-setup/contact-information' style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: T.slate2, textDecoration: 'none', marginBottom: '28px', letterSpacing: '-0.01em' }}>
             <Ico p={ICONS.arrowSm} size={14} sw={2} style={{ transform: 'rotate(180deg)' }} />
             {t('back')}
           </Link>
@@ -683,7 +683,7 @@ export default function MedicalHistoryAllergiesPage() {
                 <Ico p={ICONS.arrowFwd} size={15} sw={2.2} />
               </button>
 
-              <Link href='/auth/profile-setup/contact-information' style={{ textAlign: 'center', color: T.slate2, fontSize: '13px', fontWeight: 600, textDecoration: 'none', letterSpacing: '-0.01em' }}>
+              <Link href='/auth/profile-setup/contact-information' style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', textAlign: 'center', color: T.slate2, fontSize: '13px', fontWeight: 600, textDecoration: 'none', letterSpacing: '-0.01em' }}>
                 {t('back')}
               </Link>
             </div>

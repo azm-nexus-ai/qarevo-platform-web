@@ -651,3 +651,5 @@ button:disabled { cursor: not-allowed; }
 .registration-frame-main { flex: 1; min-width: 0; }
 /* Inside the registration frame the side panel already shows the logo (above 900px). */
 @media (min-width: 901px) { .registration-frame-main .practice-entry-brand { display: none; } }
+/* Logo links are standalone targets: give them a 44px touch area. */
+.touch-brand { display: inline-flex; align-items: center; min-height: 44px; }

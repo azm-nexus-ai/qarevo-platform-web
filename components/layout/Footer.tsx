@@ -51,7 +51,7 @@ export default function Footer() {
   return <footer className='corporate-footer' data-portal-footer={portal}>
     <div className='corporate-footer-content'>
       <div className='corporate-footer-brand'>
-        <RoleHomeLink aria-label={t('qarevoHealthHome')}><AuthenticatedLogo width={142} /></RoleHomeLink>
+        <RoleHomeLink aria-label={t('qarevoHealthHome')} className='touch-brand'><AuthenticatedLogo width={142} /></RoleHomeLink>
         <p>{t('connectingPatientsAndIndependentPractices')}</p>
         <span className='corporate-footer-preview'>{t('developmentPreviewSyntheticTestData')}</span>
         <nav aria-label={t('qarevoHealthSocialProfiles')}>

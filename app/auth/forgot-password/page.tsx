@@ -515,7 +515,7 @@ export default function ForgotPasswordPage() {
         <div style={{ width: '100%', maxWidth: '460px', minWidth: 0 }}>
           <Link
             href={portal.signIn}
-            style={{
+            style={{ minHeight: '44px',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
@@ -652,7 +652,7 @@ export default function ForgotPasswordPage() {
                     </button>
 
                     <div style={{ textAlign: 'center', marginTop: '4px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      <Link href={portal.signIn} style={{ color: T.slate2, fontSize: '13px', fontWeight: 600, textDecoration: 'none', letterSpacing: '-0.01em' }}>
+                      <Link href={portal.signIn} style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', color: T.slate2, fontSize: '13px', fontWeight: 600, textDecoration: 'none', letterSpacing: '-0.01em' }}>
                         {t('backToSignIn')}
                       </Link>
                       {portal.kind === 'patient' && <p style={{ margin: 0, fontSize: '13.5px', color: T.slate2, letterSpacing: '-0.01em' }}>
@@ -806,7 +806,7 @@ export default function ForgotPasswordPage() {
 
                   <Link
                     href={portal.signIn}
-                    style={{
+                    style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center',
                       textAlign: 'center',
                       color: T.link,
                       fontSize: '13.5px',

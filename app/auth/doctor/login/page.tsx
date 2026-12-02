@@ -283,7 +283,7 @@ export default function DoctorLoginPage() {
       <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'clamp(24px, 6vw, 48px) clamp(12px, 4vw, 24px)', minHeight: '100vh' }}>
         <div style={{ width: '100%', maxWidth: '460px', minWidth: 0 }}>
           {/* Back link */}
-          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: T.slate2, textDecoration: 'none', marginBottom: '28px', letterSpacing: '-0.01em' }}>
+          <Link href="/" style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: T.slate2, textDecoration: 'none', marginBottom: '28px', letterSpacing: '-0.01em' }}>
             <Ico p={ICONS.arrowSm} size={14} sw={2} style={{ transform: 'rotate(180deg)' }} />
             {t('back')}
           </Link>
@@ -361,7 +361,7 @@ export default function DoctorLoginPage() {
 
               <SessionPolicyHint portal='provider' />
               <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <Link href="/auth/doctor/forgot-password" style={{ fontSize: '13px', color: T.link, textDecoration: 'none', fontWeight: 500 }}>
+                <Link href="/auth/doctor/forgot-password" style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', fontSize: '13px', color: T.link, textDecoration: 'none', fontWeight: 500 }}>
                   {t('forgot')}
                 </Link>
               </div>
