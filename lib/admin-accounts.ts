@@ -64,6 +64,7 @@ export const STATUS_LABELS: Record<AccountStatus, string> = {
 export const ACTION_LABELS: Record<string, string> = {
   SUSPEND_ACCOUNT: 'Suspended', REACTIVATE_ACCOUNT: 'Reactivated', REQUEST_ACCOUNT_DELETION: 'Deletion requested',
   CANCEL_ACCOUNT_DELETION: 'Deletion cancelled', UPDATE_DOCTOR_STATUS: 'Doctor status changed', VERIFY_DOCTOR: 'Verification decision',
+  UPDATE_DOCTOR_PRACTICE_LOCATION: 'Practice location changed',
 }
 
 /** "LOGIN_SUCCESS" → "Login success". Event payloads are never shown, only their type. */

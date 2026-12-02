@@ -33,6 +33,7 @@
       "adminUsers",
       "authErrors",
       "clinicalHistory",
+      "doctorPracticeLocation",
       "doctorReview",
       "doctorTimeOff",
       "nav",

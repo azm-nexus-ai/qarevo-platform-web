@@ -13,6 +13,7 @@ import { FieldFeedback, ValidationSummary, focusValidation } from '@/components/
 import { PortalButton } from '@/components/patient/PatientPortalPrimitives'
 import SupportReference from '@/components/ui/SupportReference'
 import DoctorTimeOffPanel from '@/components/admin/DoctorTimeOffPanel'
+import DoctorPracticeLocationPanel from '@/components/admin/DoctorPracticeLocationPanel'
 
 type Decision = 'approve' | 'reject' | 'suspend' | 'activate'
 type Props = { providerId: string; onClose: () => void; onSaved: () => void }
@@ -88,6 +89,7 @@ function ScopedReview({ providerId, onClose, onSaved, scope, pathname }: Props &
         </dl>
         {details.clinical_access && <p className='mt-4 text-sm leading-7 text-secondary'>{details.clinical_access.message}</p>}
         <p className='my-5 text-sm leading-7 text-secondary'>{t('guidance')}</p>
+        <DoctorPracticeLocationPanel providerId={providerId} />
         <DoctorTimeOffPanel providerId={providerId} />
         {action?.error && <div role='alert' className='my-4 rounded-xl border border-theme bg-surface-subtle p-4 text-sm leading-6'><p>{action.error}</p><p className='mt-2'>{t('noAutoRetry')}</p><SupportReference requestId={action.reference} /></div>}
         {stalePending && <p role='alert' className='my-4 text-sm leading-6 text-secondary'>{t('stale')}</p>}
