@@ -1,4 +1,5 @@
-/* Isometric journey stack. Later steps sit behind and above the first; the stack eases apart on hover. */
+/* Isometric journey stack. Later steps sit behind and above the first; it settles once on load (under 2 s,
+   WCAG 2.2.2) and eases apart on hover. */
 .scene { width: 100%; max-width: 420px; aspect-ratio: 1 / 0.92; margin: 0 auto; perspective: 1200px; display: grid; place-items: center; }
 .stack { position: relative; width: 74%; aspect-ratio: 1.55; margin: 0; padding: 0; list-style: none; transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(-38deg); }
 .card { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 12px; padding: 16px 18px; border-radius: 18px;
@@ -12,9 +13,9 @@
 .title { font-weight: 750; font-size: 15px; line-height: 1.25; color: inherit; }
 .scene:hover .card { transform: translateZ(calc((var(--n) - 1 - var(--i)) * 46px)); }
 @media (prefers-reduced-motion: no-preference) {
-  .stack { animation: drift 9s ease-in-out infinite alternate; }
+  .stack { animation: settle 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 1 both; }
 }
-@keyframes drift { from { transform: rotateX(56deg) rotateZ(-38deg); } to { transform: rotateX(52deg) rotateZ(-32deg); } }
+@keyframes settle { from { transform: rotateX(64deg) rotateZ(-46deg) translateY(14px); opacity: 0.4; } to { transform: rotateX(56deg) rotateZ(-38deg); opacity: 1; } }
 
 /* Static fallback for small screens: a flat, still, readable stack. */
 @media (max-width: 640px) {

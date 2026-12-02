@@ -35,7 +35,7 @@ async function check(page: Page, theme: 'light' | 'dark') {
   expect(serious.map(item => `${item.id}: ${item.nodes.slice(0, 3).map(node => node.target.join(' ')).join(' | ')}`)).toEqual([])
 }
 
-const PUBLIC = ['/auth/sign-in', '/auth/sign-up', '/auth/doctor/login', '/auth/admin/login', '/auth/practice/login'] as const
+const PUBLIC = ['/', '/for-patients', '/for-physicians', '/for-practices', '/auth', '/auth/sign-in', '/auth/sign-up', '/auth/doctor/login', '/auth/doctor-register', '/auth/admin/login', '/auth/practice/login', '/auth/practice/register'] as const
 for (const theme of ['light', 'dark'] as const) {
   for (const path of PUBLIC) {
     test(`${path} has no serious accessibility issues (${theme})`, async ({ page, context }) => {
