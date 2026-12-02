@@ -1,26 +1,51 @@
-/* Isometric journey stack. Later steps sit behind and above the first; it settles once on load (under 2 s,
-   WCAG 2.2.2) and eases apart on hover. */
-.scene { width: 100%; max-width: 420px; aspect-ratio: 1 / 0.92; margin: 0 auto; perspective: 1200px; display: grid; place-items: center; }
-.stack { position: relative; width: 74%; aspect-ratio: 1.55; margin: 0; padding: 0; list-style: none; transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(-38deg); }
-.card { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 12px; padding: 16px 18px; border-radius: 18px;
-  border: 1px solid var(--border); background: linear-gradient(145deg, var(--surface), var(--surface-subtle));
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 18px 30px rgba(4, 53, 77, 0.16);
-  transform: translateZ(calc((var(--n) - 1 - var(--i)) * 34px));
-  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.card:first-child { background: linear-gradient(145deg, #20b5df, #1b6fa8); color: #fff; border-color: transparent; }
-.number { flex: 0 0 auto; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--primary-soft); color: var(--link); font-weight: 800; font-size: 15px; }
-.card:first-child .number { background: rgba(255, 255, 255, 0.22); color: #fff; }
-.title { font-weight: 750; font-size: 15px; line-height: 1.25; color: inherit; }
-.scene:hover .card { transform: translateZ(calc((var(--n) - 1 - var(--i)) * 46px)); }
-@media (prefers-reduced-motion: no-preference) {
-  .stack { animation: settle 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 1 both; }
-}
-@keyframes settle { from { transform: rotateX(64deg) rotateZ(-46deg) translateY(14px); opacity: 0.4; } to { transform: rotateX(56deg) rotateZ(-38deg); opacity: 1; } }
+/* Journey card: brand glass panel, the 3D mark, a count line and a tilted step stack.
+   Each step has its own perspective transform (no shared preserve-3d context), so nothing can flatten. */
+.card { margin: 0 auto; width: 100%; max-width: 440px; padding: clamp(18px, 3vw, 26px); border-radius: 26px;
+  border: 1px solid var(--border); background: linear-gradient(155deg, var(--surface) 0%, var(--primary-soft) 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 24px 48px rgba(4, 53, 77, 0.12); color: var(--text); }
+.card[data-tone='onDark'] { background: linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04)); border-color: rgba(255, 255, 255, 0.14); box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25); color: #fff; }
+.head { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.summary { min-width: 0; }
+.count { margin: 0; display: flex; align-items: baseline; gap: 10px; }
+.number { font-size: 44px; line-height: 1; font-weight: 800; letter-spacing: -0.04em; background: linear-gradient(140deg, #20b5df, #1b6fa8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.card[data-tone='onDark'] .number { background: linear-gradient(140deg, #a5e0da, #20b5df); -webkit-background-clip: text; background-clip: text; }
+.headline { font-size: 15px; line-height: 1.35; font-weight: 700; }
+.caption { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.card[data-tone='onDark'] .caption { color: rgba(255, 255, 255, 0.72); }
+/* Dark theme: no white highlight, deeper shadow, a lighter number. */
+:global([data-theme='dark']) .card[data-tone='surface'] { box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35); }
+:global([data-theme='dark']) .card[data-tone='surface'] .number { background-image: linear-gradient(140deg, #a5e0da, #20b5df); }
+:global([data-theme='dark']) .card[data-tone='surface'] .step { box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25); }
 
-/* Static fallback for small screens: a flat, still, readable stack. */
+.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.step { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px; border-radius: 14px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  box-shadow: 0 8px 18px rgba(4, 53, 77, 0.08);
+  margin-inline: calc(var(--i) * 12px) calc((var(--n) - 1 - var(--i)) * 12px);
+  transform: perspective(900px) rotateY(-9deg) rotateX(3deg);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s ease; }
+.card[data-tone='onDark'] .step { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.14); color: #fff; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18); }
+/* [data-tone] lifts the current step above both tones' step styles. */
+.card[data-tone] .step[data-current] { border-color: transparent; background: linear-gradient(135deg, #20b5df, #1b6fa8); color: #fff; box-shadow: 0 12px 26px rgba(27, 111, 168, 0.32); }
+.card:hover .step { transform: perspective(900px) rotateY(-3deg) rotateX(1deg); }
+.stepNumber { flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--primary-soft); color: var(--link); font-weight: 800; font-size: 14px; }
+.card[data-tone='onDark'] .stepNumber { background: rgba(143, 224, 242, 0.16); color: #8fe0f2; }
+.card[data-tone] .step[data-current] .stepNumber { background: rgba(255, 255, 255, 0.22); color: #fff; }
+.stepTitle { min-width: 0; font-size: 14.5px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+
+/* Compact: narrow columns such as the registration side panel. */
+.card[data-compact] { padding: 16px; border-radius: 20px; }
+.card[data-compact] .head { gap: 12px; margin-bottom: 14px; }
+.card[data-compact] .number { font-size: 34px; }
+.card[data-compact] .headline { font-size: 14px; }
+.card[data-compact] .steps { gap: 6px; }
+.card[data-compact] .step { min-height: 42px; padding: 8px 12px; margin-inline: calc(var(--i) * 8px) calc((var(--n) - 1 - var(--i)) * 8px); }
+.card[data-compact] .stepNumber { width: 26px; height: 26px; font-size: 13px; }
+.card[data-compact] .stepTitle { font-size: 14px; }
+
+@media (prefers-reduced-motion: reduce) { .step { transition: none; } .card:hover .step { transform: perspective(900px) rotateY(-9deg) rotateX(3deg); } }
+/* Small screens: flat and still, the stack reads top to bottom. */
 @media (max-width: 640px) {
-  .scene { perspective: none; aspect-ratio: auto; max-width: 100%; }
-  .stack { position: static; width: 100%; aspect-ratio: auto; transform: none; animation: none; display: grid; gap: 8px; }
-  .card { position: static; transform: none !important; padding: 12px 14px; align-items: center; box-shadow: none; }
+  .step, .card:hover .step { margin-inline: 0; transform: none; box-shadow: none; }
+  .number { font-size: 36px; }
 }
-@media (prefers-reduced-motion: reduce) { .card { transition: none; } }

@@ -26,7 +26,9 @@ export default function RegistrationPanel({ audience }: { audience: AudienceKey 
       <ul className={styles.benefits}>
         {ORDER.slice(0, 3).map(key => <li key={key}><span aria-hidden='true' className={styles.check}><Check size={14} strokeWidth={2.4} /></span>{t(`${audience}.value.${key}.title`)}</li>)}
       </ul>
-      <div className={styles.journey}><JourneyStack3D steps={ORDER.map(key => t(`${audience}.steps.${key}.title`))} label={t(`${audience}.stepsTitle`)} /></div>
+      <div className={styles.journey}>
+        <JourneyStack3D steps={ORDER.map(key => t(`${audience}.steps.${key}.title`))} headline={t(`${audience}.journeyHeadline`)} caption={t('journeyHere')} current={0} tone='onDark' compact />
+      </div>
       <p className={styles.note}>{t('preview')} <Link href={item.path}>{t(`switch.${audience}`)}</Link></p>
     </div>
   </aside>

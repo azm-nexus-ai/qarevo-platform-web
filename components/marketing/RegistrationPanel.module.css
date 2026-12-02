@@ -10,7 +10,6 @@
 .benefits li { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.92); }
 .check { flex: 0 0 auto; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(143, 224, 242, 0.18); color: #8fe0f2; }
 .journey { margin-top: auto; padding-top: 8px; }
-.journey :global(li) { color: var(--text); }
 .note { margin: 0; font-size: 12.5px; line-height: 1.6; color: rgba(255, 255, 255, 0.7); }
 .note a { color: #8fe0f2; font-weight: 700; text-underline-offset: 3px; }
 @media (max-height: 760px) { .journey { display: none; } }

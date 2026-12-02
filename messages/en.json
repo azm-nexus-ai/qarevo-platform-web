@@ -6411,7 +6411,9 @@
         }
       },
       "closingTitle": "Ready to book your first consultation?",
-      "closingText": "Creating an account takes a few minutes. You can switch the language at any time."
+      "closingText": "Creating an account takes a few minutes. You can switch the language at any time.",
+      "journeyHeadline": "steps to your first video consultation",
+      "journeyCaption": "From sign-up to follow-up, in German or English."
     },
     "physicians": {
       "kicker": "For physicians",
@@ -6461,7 +6463,9 @@
         }
       },
       "closingTitle": "Ready to see patients online?",
-      "closingText": "Registration takes a few minutes; verification follows before your profile goes live."
+      "closingText": "Registration takes a few minutes; verification follows before your profile goes live.",
+      "journeyHeadline": "steps to your first patient consultation",
+      "journeyCaption": "We check your licence before patients can book you."
     },
     "practices": {
       "kicker": "For practices",
@@ -6511,8 +6515,11 @@
         }
       },
       "closingTitle": "Ready to register your practice?",
-      "closingText": "Start with the owner account; you can complete the verification step by step."
-    }
+      "closingText": "Start with the owner account; you can complete the verification step by step.",
+      "journeyHeadline": "steps to running your practice online",
+      "journeyCaption": "Register, get verified, invite your team and run it all from one workspace."
+    },
+    "journeyHere": "You are on step 1: this form."
   },
   "imprint": {
     "title": "Legal notice (Impressum)",
@@ -6531,5 +6538,9 @@
     "notConfigured": "Not yet configured in this environment.",
     "authoritative": "The German version of this notice is authoritative.",
     "support": "For questions about the platform, write to {email}."
+  },
+  "brand3d": {
+    "pause": "Pause animation",
+    "play": "Play animation"
   }
 }

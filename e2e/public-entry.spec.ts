@@ -132,11 +132,37 @@ test('every registration page uses the same side panel on desktop and drops it o
     await page.goto(path)
     const panel = page.getByRole('complementary', { name: title, exact: true })
     await expect(panel).toBeVisible()
-    await expect(panel.getByRole('listitem')).toHaveCount(3)
+    const [benefits, journey] = [panel.getByRole('list').nth(0), panel.getByRole('list').nth(1)]
+    await expect(benefits.getByRole('listitem')).toHaveCount(3)
+    await expect(journey.getByRole('listitem')).toHaveCount(4)
+    await expect(journey.getByRole('listitem').first()).toHaveAttribute('aria-current', 'step')
     await page.setViewportSize({ width: 375, height: 800 })
     await expect(panel).toBeHidden()
     expect(await noOverflow(page), `${path} overflows at 375px`).toBe(true)
   }
+})
+
+test('the journey card shows all four steps inside the card, with a page-specific headline and a pause control', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const headlines = { '/for-patients': 'steps to your first video consultation', '/for-physicians': 'steps to your first patient consultation', '/for-practices': 'steps to running your practice online' }
+  for (const [path, headline] of Object.entries(headlines)) {
+    await page.goto(path)
+    const card = page.locator('main figure').first()
+    await expect(card).toContainText(headline)
+    const box = (await card.boundingBox())!
+    const steps = card.locator('li')
+    await expect(steps).toHaveCount(4)
+    for (let index = 0; index < 4; index++) {
+      const step = (await steps.nth(index).boundingBox())!
+      expect(step.height, `${path} step ${index + 1} is flattened`).toBeGreaterThan(30)
+      expect(step.x + step.width, `${path} step ${index + 1} leaves the card`).toBeLessThanOrEqual(box.x + box.width + 1)
+    }
+    // The steps follow as text further down, so the card's list stays out of the accessibility tree there.
+    await expect(card.locator('ol')).toHaveAttribute('aria-hidden', 'true')
+  }
+  const pause = page.getByRole('button', { name: 'Pause animation', exact: true })
+  await pause.click()
+  await expect(page.getByRole('button', { name: 'Play animation', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('physician registration and the practice gate read fully in German', async ({ page, context }) => {

@@ -32,7 +32,10 @@ export default async function AudiencePage({ audience }: { audience: AudienceKey
           </div>
           <p className={styles.preview}>{t('preview')}</p>
         </div>
-        <div className={styles.heroVisual}><JourneyStack3D steps={steps.map(step => step.title)} label={t(`${audience}.stepsTitle`)} /></div>
+        <div className={styles.heroVisual}>
+          {/* The same steps follow as text below, so the stack itself is decorative. */}
+          <JourneyStack3D steps={steps.map(step => step.title)} headline={t(`${audience}.journeyHeadline`)} caption={t(`${audience}.journeyCaption`)} decorative />
+        </div>
       </section>
 
       <section className={styles.section} aria-labelledby='audience-value'>
