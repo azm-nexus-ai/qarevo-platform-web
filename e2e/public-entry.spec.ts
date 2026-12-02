@@ -124,3 +124,25 @@ test('the overview pages are indexable and listed in the sitemap', async ({ page
   const sitemap = await (await request.get('/sitemap.xml')).text()
   for (const item of AUDIENCES) expect(sitemap).toContain(item.path)
 })
+
+test('every registration page uses the same side panel on desktop and drops it on phones', async ({ page }) => {
+  const cases = [['/auth/sign-up', 'Create a patient account'], ['/auth/doctor-register', 'Register as a physician'], ['/auth/practice/register', 'Register a practice']] as const
+  for (const [path, title] of cases) {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto(path)
+    const panel = page.getByRole('complementary', { name: title, exact: true })
+    await expect(panel).toBeVisible()
+    await expect(panel.getByRole('listitem')).toHaveCount(3)
+    await page.setViewportSize({ width: 375, height: 800 })
+    await expect(panel).toBeHidden()
+    expect(await noOverflow(page), `${path} overflows at 375px`).toBe(true)
+  }
+})
+
+test('physician registration and the practice gate read fully in German', async ({ page, context }) => {
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: 'http://127.0.0.1:3100' }])
+  await page.goto('/auth/doctor-register')
+  await expect(page.getByPlaceholder('z. B. 5')).toBeVisible()
+  await page.goto('/auth/practice/register')
+  await expect(page.locator('main')).not.toContainText('could not be reached')
+})
