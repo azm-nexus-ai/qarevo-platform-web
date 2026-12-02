@@ -1,5 +1,6 @@
 'use client'
-import { useLocale, useTranslations } from 'next-intl'
+import { useLocale, useNow, useTranslations } from 'next-intl'
+import { roomWindow } from '@/lib/appointment-room'
 import { nextSlotText } from '@/lib/doctor-slot'
 import { readPortalIdentity } from '@/lib/portal-scope'
 import ProfileImage from '@/components/patient/ProfileImage'
@@ -38,6 +39,19 @@ type SummaryCard = {
   icon: string | readonly string[]
   tint: string
   href: string
+  appointment?: NextAppointment | null
+}
+/** The next appointment as the dashboard card carries it: enough to open it and, while its room is open, the room. */
+type NextAppointment = { id: string; consultationId: string | null; startAt: string; endAt: string; timeZone: string }
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+function nextAppointment(value: unknown): NextAppointment | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const item = value as Record<string, unknown>
+  const instant = (input: unknown): input is string => typeof input === 'string' && input.length <= 40 && Number.isFinite(Date.parse(input))
+  if (typeof item.id !== 'string' || !UUID_PATTERN.test(item.id) || !instant(item.start_at) || !instant(item.end_at)) return null
+  const consultationId = typeof item.consultation_id === 'string' && UUID_PATTERN.test(item.consultation_id) ? item.consultation_id : null
+  const timeZone = typeof item.time_zone === 'string' && /^[A-Za-z_]+(?:\/[A-Za-z_+-]+)*$/.test(item.time_zone) ? item.time_zone : 'Europe/Berlin'
+  return { id: item.id, consultationId, startAt: item.start_at, endAt: item.end_at, timeZone }
 }
 
 type QuickAction = {
@@ -383,6 +397,7 @@ function topButtonBase(): CSSProperties {
 
 export default function PatientDashboardPage() {
   const t = useTranslations('patientDashboard'), locale = useLocale()
+  const now = useNow({ updateInterval: 60_000 })
   // Specialty values go to the doctor search unchanged; only their labels are translated.
   const specialtyLabel = (value: string) => t(`extra.spec${value.replace(/[^A-Za-z]/g, '')}`)
   const countLabel = (count: number, noun: 'plan' | 'result' | 'referral' | 'measurement' | 'event' | 'doctor') => t(`extra.count${noun[0].toUpperCase()}${noun.slice(1)}`, { count })
@@ -640,6 +655,7 @@ export default function PatientDashboardPage() {
         icon: resolveIcon(item.icon, ICONS.info),
         tint: text(item.tint, 'rgba(32,181,223,0.14)'),
         href: text(item.href, PATIENT_ROUTES.dashboard),
+        appointment: nextAppointment(item.appointment),
       }
     })
   }, [dashboardData, t])
@@ -822,6 +838,13 @@ export default function PatientDashboardPage() {
   const currentAppointment = displaySummaryCards.find((item) => item.label.toLowerCase().includes('appointment'))
   const primaryPhysician = displaySummaryCards.find((item) => item.label.toLowerCase().includes('physician'))
   const hasUpcomingAppointment = currentAppointment ? Number.parseInt(currentAppointment.value, 10) > 0 : false
+  // The card opens its own appointment; the room is offered only while it is open (as the API allows joining).
+  const next = currentAppointment?.appointment ?? null
+  const nextRoom = next ? roomWindow(next.startAt, next.endAt, now) : null
+  const nextRoomHref = next?.consultationId && nextRoom?.phase === 'open' ? `/patient/video-consultation/waiting-room?consultationId=${encodeURIComponent(next.consultationId)}` : null
+  const nextDetailsHref = next ? `${PATIENT_ROUTES.appointmentDetails}?appointmentId=${encodeURIComponent(next.id)}`
+    : currentAppointment?.href.startsWith(`${PATIENT_ROUTES.appointmentDetails}?appointmentId=`) ? currentAppointment.href : PATIENT_ROUTES.appointments
+  const roomOpensAt = next && nextRoom?.phase === 'before' ? nextRoom.opensAt.toLocaleTimeString(locale.startsWith('de') ? 'de-DE' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone: next.timeZone }) : null
   const hasCareActivity = hasUpcomingAppointment || displayCarePlans.length > 0 || medicationCount > 0 || displayLabData.length > 0 || displayMessageThreads.length > 0
   const heroBody = hasCareActivity
     ? t('extra.introReturning')
@@ -1364,10 +1387,11 @@ export default function PatientDashboardPage() {
                     <p style={{ margin: 0, fontSize: "13px", color: T.slate }}><strong style={{ color: T.navy }}>{t('type')}</strong> {t('consultation')}</p>
                     <p style={{ margin: 0, fontSize: "13px", color: T.slate }}><strong style={{ color: T.navy }}>{t('status')}</strong> {t('booked')}</p>
                   </div>
+                  {roomOpensAt && <p style={{ margin: '10px 0 0', fontSize: '13px', color: T.slate2 }}>{t('extra.roomOpensAt', { time: roomOpensAt })}</p>}
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <HoverBtn onClick={() => router.push('/patient/video-consultation/waiting-room')} base={{ minHeight: '42px', borderRadius: '11px', padding: '0 14px', border: 'none', background: '#20B5DF', color: '#fff', fontSize: '13px', fontWeight: 700, letterSpacing: '-0.01em', boxShadow: '0 4px 12px rgba(32,181,223,0.3)', cursor: 'pointer' }} on={{ background: '#348CEA', transform: 'translateY(-1px)' }}>{t('joinConsultation')}</HoverBtn>
-                  <HoverBtn onClick={() => router.push(PATIENT_ROUTES.appointmentDetails)} base={{ minHeight: '42px', borderRadius: '11px', padding: '0 14px', border: "1px solid var(--border)", background: "var(--surface-glass)", color: T.navy, fontSize: '13px', fontWeight: 700, letterSpacing: '-0.01em', cursor: 'pointer' }} on={{ background: "var(--surface-glass)", transform: 'translateY(-1px)' }}>{t('viewDetails')}</HoverBtn>
+                  {nextRoomHref && <HoverBtn onClick={() => router.push(nextRoomHref)} base={{ minHeight: '42px', borderRadius: '11px', padding: '0 14px', border: 'none', background: '#20B5DF', color: '#fff', fontSize: '13px', fontWeight: 700, letterSpacing: '-0.01em', boxShadow: '0 4px 12px rgba(32,181,223,0.3)', cursor: 'pointer' }} on={{ background: '#348CEA', transform: 'translateY(-1px)' }}>{t('joinConsultation')}</HoverBtn>}
+                  <HoverBtn onClick={() => router.push(nextDetailsHref)} base={{ minHeight: '42px', borderRadius: '11px', padding: '0 14px', border: "1px solid var(--border)", background: "var(--surface-glass)", color: T.navy, fontSize: '13px', fontWeight: 700, letterSpacing: '-0.01em', cursor: 'pointer' }} on={{ background: "var(--surface-glass)", transform: 'translateY(-1px)' }}>{t('viewDetails')}</HoverBtn>
                 </div>
               </div>
             ) : (

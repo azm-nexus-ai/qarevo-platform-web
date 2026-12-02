@@ -9,6 +9,7 @@ import PatientPortalShell from '@/components/patient/PatientPortalShell'
 import AppointmentRescheduleDialog from '@/components/patient/AppointmentRescheduleDialog'
 import { usePatientResource } from '@/lib/use-patient-resource'
 import { calendarFile } from '@/lib/calendar-file'
+import { roomWindow } from '@/lib/appointment-room'
 
 type Appointment = {
   id: string
@@ -46,6 +47,20 @@ function AppointmentDetails() {
     const format = new Intl.RelativeTimeFormat(dateLocale, { numeric: 'auto' })
     return minutes < 90 ? format.format(minutes, 'minute') : minutes < 36 * 60 ? format.format(Math.round(minutes / 60), 'hour') : format.format(Math.round(minutes / 1440), 'day')
   }
+  const zone = appointment?.time_zone || 'Europe/Berlin'
+  const clock = (value: Date) => value.toLocaleTimeString(dateLocale, { hour: '2-digit', minute: '2-digit', timeZone: zone })
+  // The room follows the API's joining window; before and after it there is nothing to open.
+  const room = appointment ? roomWindow(appointment.start_at, appointment.end_at, now) : null
+  const roomHref = appointment?.consultation_id ? `/patient/video-consultation/waiting-room?consultationId=${encodeURIComponent(appointment.consultation_id)}` : null
+  const joinHelp = `/support?q=${encodeURIComponent(t('room.helpTopic'))}`
+  const joinStep = active && roomHref && room ? {
+    title: t('steps.join'),
+    text: <>{room.phase === 'before' ? t('room.opensText', { time: clock(room.opensAt) }) : room.phase === 'open' ? t('room.openText', { time: clock(room.closesAt) }) : t('room.closedText', { time: clock(room.closesAt) })}{' '}
+      <Link className="text-link underline" href={joinHelp}>{t('room.help')}</Link></>,
+    action: room.phase === 'open'
+      ? <Link className="inline-flex min-h-11 items-center rounded-xl border border-theme bg-surface px-4 text-link" href={roomHref}>{t('openVideoRoom')}</Link>
+      : <span className="inline-flex min-h-11 items-center rounded-xl border border-dashed border-theme px-4 text-sm text-muted">{room.phase === 'before' ? t('room.opensAt', { time: clock(room.opensAt) }) : t('room.closed')}</span>,
+  } : null
   const addToCalendar = () => {
     if (!appointment) return
     const doctor = appointment.provider_name || t('assignedClinician')
@@ -64,6 +79,10 @@ function AppointmentDetails() {
         <p className="text-sm font-medium text-muted">{appointmentStatus(appointment.status)}{active && startsIn(appointment.start_at) ? ` · ${t('startsIn', { relative: startsIn(appointment.start_at) as string })}` : ''}</p>
         <h2 className="mt-2 text-2xl font-semibold tracking-tight">{appointment.provider_name || t('assignedClinician')}</h2>
         {appointment.specialty && <p className="mt-2 text-muted">{appointment.specialty}</p>}
+        {active && roomHref && room?.phase === 'open' && <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4" style={{ borderColor: 'var(--success, #09ad70)', background: 'var(--success-soft, rgba(9,173,112,0.08))' }}>
+          <p className="m-0 min-w-0 flex-1" style={{ minWidth: 'min(100%, 220px)' }}><strong>{t('room.openNow')}</strong> {t('room.openUntil', { time: clock(room.closesAt) })}</p>
+          <Link className="inline-flex min-h-11 items-center rounded-xl px-5 font-semibold text-white" style={{ background: 'linear-gradient(135deg, var(--brand-cyan, #20B5DF) 0%, var(--primary-end, #348CEA) 100%)' }} href={roomHref}>{t('room.joinNow')}</Link>
+        </div>}
         <dl className="my-6 grid gap-5 sm:grid-cols-2">
           <div><dt className="text-sm text-muted">{t('starts')}</dt><dd className="mt-1 font-medium">{formatTime(appointment.start_at)}</dd></div>
           <div><dt className="text-sm text-muted">{t('ends')}</dt><dd className="mt-1 font-medium">{formatTime(appointment.end_at)}</dd></div>
@@ -76,16 +95,19 @@ function AppointmentDetails() {
           {/* One page per appointment: what to do before, the room itself, and the summary afterwards. */}
           <ol className="mt-5 grid gap-3">
             {[
-              { title: t('steps.device'), text: t('steps.deviceText'), href: '/patient/video-consultation/device-check', action: t('checkCameraAndMicrophone') },
-              { title: t('steps.documents'), text: t('steps.documentsText'), href: '/patient/medical-records', action: t('steps.documentsAction') },
-              { title: t('steps.questions'), text: t('steps.questionsText'), href: '/patient/messages', action: t('steps.questionsAction') },
-              ...(appointment.consultation_id ? [{ title: t('steps.join'), text: t('steps.joinText'), href: `/patient/video-consultation/waiting-room?consultationId=${encodeURIComponent(appointment.consultation_id)}`, action: t('openVideoRoom') }] : []),
+              ...[
+                { title: t('steps.device'), text: t('steps.deviceText'), href: '/patient/video-consultation/device-check', label: t('checkCameraAndMicrophone') },
+                { title: t('steps.documents'), text: t('steps.documentsText'), href: '/patient/medical-records', label: t('steps.documentsAction') },
+                { title: t('steps.questions'), text: t('steps.questionsText'), href: '/patient/messages', label: t('steps.questionsAction') },
+              ].map(step => ({ title: step.title, text: step.text as React.ReactNode,
+                action: <Link className="inline-flex min-h-11 items-center rounded-xl border border-theme bg-surface px-4 text-link" href={step.href}>{step.label}</Link> })),
+              ...(joinStep ? [joinStep] : []),
             ].map((step, index) => <li key={step.title} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-theme bg-surface-subtle p-4">
               <div className="flex min-w-0 flex-1 items-start gap-3" style={{ minWidth: 'min(100%, 240px)' }}>
                 <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-surface text-sm font-bold text-link border border-theme">{index + 1}</span>
                 <div className="min-w-0"><p className="m-0 font-semibold">{step.title}</p><p className="m-0 mt-1 text-sm text-muted">{step.text}</p></div>
               </div>
-              <Link className="inline-flex min-h-11 items-center rounded-xl border border-theme bg-surface px-4 text-link" href={step.href}>{step.action}</Link>
+              {step.action}
             </li>)}
           </ol>
           <div className="mt-5 flex flex-wrap gap-3">

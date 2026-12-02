@@ -1733,7 +1733,8 @@
       "specPediatrics": "Pediatrics",
       "specPsychiatry": "Psychiatry",
       "specOrthopedics": "Orthopedics",
-      "noSlotSoon": "No free slot in the next 7 days"
+      "noSlotSoon": "No free slot in the next 7 days",
+      "roomOpensAt": "Your video room opens at {time}."
     },
     "searchArea": {
       "category": "Area",
@@ -2442,8 +2443,19 @@
       "questions": "Note your questions",
       "questionsText": "Send your doctor a message if something is unclear before the appointment.",
       "questionsAction": "Open messages",
-      "join": "Join the video room",
-      "joinText": "Open the room a few minutes before the start; you can join as soon as the consultation is open."
+      "join": "Join the video room"
+    },
+    "room": {
+      "openNow": "Your video room is open.",
+      "openUntil": "You can join until {time}.",
+      "joinNow": "Join now",
+      "opensAt": "Opens at {time}",
+      "opensText": "The room opens at {time}, 15 minutes before the start. Until then, check your camera and microphone.",
+      "openText": "The room is open until {time}.",
+      "closed": "Closed",
+      "closedText": "The joining window ended at {time}. If the consultation did not take place, reschedule it or contact support.",
+      "help": "Help with joining",
+      "helpTopic": "I cannot join my consultation"
     }
   },
   "patientEpisode": {

@@ -1733,7 +1733,8 @@
       "specPediatrics": "Kinder- und Jugendmedizin",
       "specPsychiatry": "Psychiatrie",
       "specOrthopedics": "Orthopädie",
-      "noSlotSoon": "Keine freien Termine in den nächsten 7 Tagen"
+      "noSlotSoon": "Keine freien Termine in den nächsten 7 Tagen",
+      "roomOpensAt": "Ihr Videoraum öffnet um {time} Uhr."
     },
     "searchArea": {
       "category": "Bereich",
@@ -2442,8 +2443,19 @@
       "questions": "Fragen notieren",
       "questionsText": "Schreiben Sie vorab eine Nachricht, wenn etwas unklar ist.",
       "questionsAction": "Nachrichten öffnen",
-      "join": "Videoraum betreten",
-      "joinText": "Öffnen Sie den Raum einige Minuten vor Beginn; Sie können teilnehmen, sobald die Sprechstunde geöffnet ist."
+      "join": "Videoraum betreten"
+    },
+    "room": {
+      "openNow": "Ihr Videoraum ist geöffnet.",
+      "openUntil": "Sie können bis {time} Uhr beitreten.",
+      "joinNow": "Jetzt beitreten",
+      "opensAt": "Öffnet um {time} Uhr",
+      "opensText": "Der Raum öffnet um {time} Uhr, 15 Minuten vor Beginn. Prüfen Sie bis dahin Kamera und Mikrofon.",
+      "openText": "Der Raum ist bis {time} Uhr geöffnet.",
+      "closed": "Geschlossen",
+      "closedText": "Das Zeitfenster zum Beitreten endete um {time} Uhr. Falls die Sprechstunde nicht stattgefunden hat, verschieben Sie den Termin oder wenden Sie sich an den Support.",
+      "help": "Hilfe beim Beitreten",
+      "helpTopic": "Ich kann meiner Sprechstunde nicht beitreten"
     }
   },
   "patientEpisode": {

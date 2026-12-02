@@ -1021,7 +1021,8 @@ test('rescheduling saves exact server times and details survive a refresh', asyn
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Synthetic Clinician', exact: true })).toBeVisible()
   await expect(page.getByText(/Thu, 11 July 2030/).first()).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Open video room' })).toHaveAttribute('href', new RegExp(appointment.consultation_id))
+  // The room step needs the consultation; in 2030 it shows when the room opens (10:00 Berlin, 15 minutes earlier).
+  await expect(page.getByText('Opens at 09:45', { exact: true })).toBeVisible()
   await expect(page.locator('body')).not.toContainText('Your selected plan is verified')
 })
 
