@@ -4,7 +4,7 @@ import PagerText from '@/components/ui/PagerText'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { getApiErrorDetail, getDoctorEpisodes, getDoctorWorkspace, isAuthError, type DoctorEpisodeListResponse, type DoctorWorkspaceResponse } from '@/lib/api'
+import { ApiError, getApiErrorDetail, getDoctorEpisodes, getDoctorWorkspace, isAuthError, type DoctorEpisodeListResponse, type DoctorWorkspaceResponse } from '@/lib/api'
 import ClinicalStatusBadge from '@/components/ui/ClinicalStatusBadge'
 import { PortalBadge, PortalButton } from '@/components/patient/PatientPortalPrimitives'
 
@@ -76,7 +76,7 @@ export default function PhysicianWorkspace() {
       .catch(failure => {
         if (!current) return
         if (isAuthError(failure)) { router.replace('/auth/doctor/login'); return }
-        setWorkspace(previous => ({key: consultationKey, data: previous?.data ?? null, error: getApiErrorDetail(failure) || t('extra.consultationsFailed')}))
+        setWorkspace(previous => ({key: consultationKey, data: previous?.data ?? null, error: (failure instanceof ApiError ? getApiErrorDetail(failure) : null) || t('extra.consultationsFailed')}))
       })
     return () => { current = false }
   }, [router, statusFilter, consultationPage, consultationKey, t])
@@ -105,7 +105,7 @@ export default function PhysicianWorkspace() {
       .catch(failure => {
         if (!current) return
         if (isAuthError(failure)) { router.replace('/auth/doctor/login'); return }
-        setEpisodes(previous => ({key: episodeKey, data: previous?.data ?? null, error: getApiErrorDetail(failure) || t('extra.episodesFailed')}))
+        setEpisodes(previous => ({key: episodeKey, data: previous?.data ?? null, error: (failure instanceof ApiError ? getApiErrorDetail(failure) : null) || t('extra.episodesFailed')}))
       })
     return () => { current = false }
   }, [router, episodePage, episodeKey, t])

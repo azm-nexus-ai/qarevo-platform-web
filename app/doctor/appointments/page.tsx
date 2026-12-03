@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import TileStack3D from '@/components/brand/TileStack3D'
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
-import { getApiErrorDetail, getDoctorAppointments, isAuthError, type DoctorAppointmentsResponse } from '@/lib/api'
+import { ApiError, getApiErrorDetail, getDoctorAppointments, isAuthError, type DoctorAppointmentsResponse } from '@/lib/api'
 import ClinicalStatusBadge from '@/components/ui/ClinicalStatusBadge'
 import { PortalButton } from '@/components/patient/PatientPortalPrimitives'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
@@ -35,7 +35,7 @@ export default function DoctorAppointments() {
       .catch(failure => {
         if (!current) return
         if (isAuthError(failure)) { router.replace('/auth/doctor/login'); return }
-        setResult({ key: requestKey, data: null, error: getApiErrorDetail(failure) || t('loadFailed') })
+        setResult({ key: requestKey, data: null, error: (failure instanceof ApiError ? getApiErrorDetail(failure) : null) || t('loadFailed') })
       })
     return () => { current = false }
   }, [router, statusFilter, page, requestKey, t])
