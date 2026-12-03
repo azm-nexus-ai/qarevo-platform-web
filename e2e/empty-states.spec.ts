@@ -80,3 +80,24 @@ test('a physician without patients is pointed to bookability; an empty search ca
   await expect(page.getByPlaceholder('Search patients…')).toHaveValue('')
   await expect(page.getByText('No patients yet', { exact: true })).toBeVisible()
 })
+
+test('an administrator whose filters hide everyone can clear them', async ({ page, context }) => {
+  const owner = { id: 'synthetic-owner', user_id: 'synthetic-owner-user', full_name: 'Synthetic Owner', email: 'owner@example.test', role: 'super_admin', status: 'ACTIVE' }
+  const identity = await seedPortalSession(context, 'admin')
+  await context.route('**/api/v1/**', route => {
+    const url = new URL(route.request().url())
+    if (url.pathname.endsWith('/browser-csrf')) return route.fulfill({ json: { csrf_token: 'synthetic-csrf' } })
+    if (url.pathname.startsWith('/api/v1/session')) return route.fulfill({ json: testSessionTiming(identity) })
+    if (url.pathname === '/api/v1/admin/admin-users') {
+      const rows = url.searchParams.get('search') ? [] : [owner]
+      return route.fulfill({ json: { admin_users: rows, total: rows.length, limit: 50, offset: 0, can_manage: true, current_admin_id: 'synthetic-owner' } })
+    }
+    return route.fulfill({ status: 404, json: { detail: 'No synthetic fixture.' } })
+  })
+  await page.goto('/admin/admin-users')
+  await expect(page.getByRole('heading', { name: 'Synthetic Owner (you)' })).toBeVisible()
+  await page.getByRole('searchbox').fill('nobody')
+  await expect(page.getByText('No administrators match these filters.')).toBeVisible()
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(page.getByRole('heading', { name: 'Synthetic Owner (you)' })).toBeVisible()
+})

@@ -3524,7 +3524,8 @@
     "saving": "Saving…",
     "sendInvitation": "Send invitation",
     "saveChanges": "Save changes",
-    "unableToLoadAdministratorsPlease": "Unable to load administrators. Please retry."
+    "unableToLoadAdministratorsPlease": "Unable to load administrators. Please retry.",
+    "clearFilters": "Clear filters"
   },
   "adminExceptions": {
     "resolution": "Resolution:",

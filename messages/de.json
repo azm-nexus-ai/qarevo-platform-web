@@ -3524,7 +3524,8 @@
     "saving": "Wird gespeichert…",
     "sendInvitation": "Einladung senden",
     "saveChanges": "Änderungen speichern",
-    "unableToLoadAdministratorsPlease": "Administratoren können nicht geladen werden. Bitte erneut versuchen."
+    "unableToLoadAdministratorsPlease": "Administratoren können nicht geladen werden. Bitte erneut versuchen.",
+    "clearFilters": "Filter zurücksetzen"
   },
   "adminExceptions": {
     "resolution": "Lösung:",
