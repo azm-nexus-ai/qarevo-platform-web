@@ -48,7 +48,9 @@ test('an English patient sees the day for older messages and how long ago the ph
   await page.goto('/patient/messages')
   const main = page.getByRole('main')
   await expect(main.getByText('3 Jul').first()).toBeVisible()
-  await expect(main.getByText('Last seen 5 minutes ago').first()).toBeVisible()
+  // Presence shows in the contact details, which open from the thread header.
+  await main.getByRole('button', { name: 'Details', exact: true }).click()
+  await expect(main.getByText('Last seen 5 minutes ago').filter({ visible: true })).toHaveCount(1)
   await expect(main.getByText('Last seen 5 min ago')).toHaveCount(0)
 })
 
@@ -60,7 +62,8 @@ test('a German patient reads last seen and dates in German', async ({ page, cont
   await page.goto('/patient/messages')
   const main = page.getByRole('main')
   await expect(main.getByText('3. Juli').first()).toBeVisible()
-  await expect(main.getByText('Zuletzt aktiv am 8. Juli').first()).toBeVisible()
+  await main.getByRole('button', { name: 'Details', exact: true }).click()
+  await expect(main.getByText('Zuletzt aktiv am 8. Juli').filter({ visible: true })).toHaveCount(1)
 })
 
 test('an older API without ISO times still shows its own label', async ({ page, context, baseURL }) => {
