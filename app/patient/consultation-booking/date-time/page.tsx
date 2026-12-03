@@ -13,6 +13,7 @@ import HoverBtn from '@/components/buttons/HoverBtn'
 import { useBookingContext } from '@/contexts/BookingContext'
 import { useSafetyScreenGate } from '@/components/patient/useSafetyScreenGate'
 import { physicianPath } from '@/lib/physician-slug'
+import { slotClock } from '@/lib/booking-slot'
 import {
   getPatientDoctor,
   getPatientBookingAvailability,
@@ -172,6 +173,7 @@ function DateTimeSelectionPageContent() {
   const [availableSlots, setAvailableSlots] = useState<string[]>([])
   const [slotDetails, setSlotDetails] = useState<PatientBookingSlot[]>([])
   const selectedSlotDetail = slotDetails.find(item => item.label === selectedSlot)
+  const clock = (label: string) => slotClock(slotDetails.find(item => item.label === label), label, dateLocale)
   const [loadingAvailability, setLoadingAvailability] = useState(false)
   const [loadingSlots, setLoadingSlots] = useState(false)
   const [availabilityError, setAvailabilityError] = useState('')
@@ -614,7 +616,7 @@ function DateTimeSelectionPageContent() {
                   marginBottom: '12px',
                 }}
               >
-	                {t('selectTimeSlotValue', { slot: selectedSlot || t('noSlots') })}
+	                {t('selectTimeSlotValue', { slot: selectedSlot ? clock(selectedSlot) : t('noSlots') })}
 	              </button>
 
 	              <div style={{ display: 'grid', gap: '12px' }}>
@@ -642,7 +644,7 @@ function DateTimeSelectionPageContent() {
                             style={{ textAlign: 'left', borderRadius: '14px', border: active ? '1px solid rgba(32,181,223,0.34)' : "1px solid var(--border)", background: active ? 'linear-gradient(135deg, rgba(232,248,252,0.95) 0%, rgba(255,255,255,0.95) 100%)' : disabled ? "var(--surface-subtle)" : "var(--surface-glass)", color: disabled ? T.slate2 : T.navy, padding: '14px 16px', cursor: disabled ? 'not-allowed' : 'pointer', boxShadow: active ? Sh.glow : 'none', transition: 'transform 0.16s ease, box-shadow 0.16s ease', minHeight: '48px', fontSize: '16px' }}
                           >
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                              <span style={{ fontSize: '13px', fontWeight: 700 }}>{slot}</span>
+                              <span style={{ fontSize: '13px', fontWeight: 700 }}>{clock(slot)}</span>
                               {active ? <span style={{ padding: '4px 7px', borderRadius: '999px', background: T.blueLight, color: T.link, fontSize: "13px", fontWeight: 700 }}>{t('selected')}</span> : disabled ? <span style={{ fontSize: "13px", fontWeight: 700, color: T.slate2 }}>{t('booked')}</span> : <span style={{ fontSize: "13px", fontWeight: 700, color: T.green }}>{t('available')}</span>}
                             </div>
                           </button>
@@ -712,7 +714,7 @@ function DateTimeSelectionPageContent() {
                                 style={{ textAlign: 'left', borderRadius: '14px', border: active ? '1px solid rgba(32,181,223,0.34)' : "1px solid var(--border)", background: active ? 'linear-gradient(135deg, rgba(232,248,252,0.95) 0%, rgba(255,255,255,0.95) 100%)' : disabled ? "var(--surface-subtle)" : "var(--surface-glass)", color: disabled ? T.slate2 : T.navy, padding: '16px', cursor: disabled ? 'not-allowed' : 'pointer', boxShadow: active ? Sh.glow : 'none', minHeight: '52px', fontSize: '16px' }}
                               >
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                                  <span style={{ fontSize: '15px', fontWeight: 700 }}>{slot}</span>
+                                  <span style={{ fontSize: '15px', fontWeight: 700 }}>{clock(slot)}</span>
                                   {active ? <span style={{ padding: '6px 10px', borderRadius: '999px', background: T.blueLight, color: T.link, fontSize: "13px", fontWeight: 700 }}>{t('selected')}</span> : disabled ? <span style={{ fontSize: "13px", fontWeight: 700, color: T.slate2 }}>{t('booked')}</span> : <span style={{ fontSize: "13px", fontWeight: 700, color: T.green }}>{t('available')}</span>}
                                 </div>
                               </button>

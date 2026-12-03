@@ -16,7 +16,7 @@ import { ICONS } from '@/constants/icons'
 import Ico from '@/components/ui/Ico'
 import HoverBtn from '@/components/buttons/HoverBtn'
 import { useEpisodeIntake } from '@/lib/use-episode-intake'
-import { resolveBookingSlot } from '@/lib/booking-slot'
+import { resolveBookingSlot, slotClock } from '@/lib/booking-slot'
 
 
 /** Message key for the consultation type shown to the patient. */
@@ -62,6 +62,7 @@ function ReviewPageContent() {
   const insurance = declaredDoctorFundingOptions(physicianData.insurance, t('notProvided'))
   const date = searchParams.get('date') ?? ''
   const slot = searchParams.get('slot') ?? ''
+  const slotTime = slotClock(verifiedSlot, slot, timeLocale)
   const episodeId = searchParams.get('episode_id') ?? ''
   const intakeSubmitted = searchParams.get('intake_submitted') === 'true'
   const [patient, setPatient] = useState<PatientSettings | null>(null)
@@ -220,7 +221,7 @@ function ReviewPageContent() {
               <div style={{ display: 'grid', gap: '7px', fontSize: "13px", color: T.slate2 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}><span>{t('consultation')}</span><strong style={{ color: T.navy }}>{t(serviceKey(service))}</strong></div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}><span>{t('date')}</span><strong style={{ color: T.navy }}>{date}</strong></div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}><span>{t('time')}</span><strong style={{ color: T.navy }}>{slot}</strong></div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}><span>{t('time')}</span><strong style={{ color: T.navy }}>{slotTime}</strong></div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}><span>{t('fee')}</span><strong style={{ color: T.navy }}>{t('pricingPending')}</strong></div>
               </div>
               {doctorLoadError && (
@@ -281,7 +282,7 @@ function ReviewPageContent() {
                 {[
                   [t('consultationType'), t(serviceKey(service))],
                   [t('appointmentDate'), date],
-                  [t('appointmentTime'), slot],
+                  [t('appointmentTime'), slotTime],
                   [t('timezone'), verifiedSlot?.time_zone || t('notAvailable')],
                   [t('estimatedDuration'), verifiedSlot ? t('minutes', { minutes: verifiedSlot.duration_minutes }) : t('notAvailable')],
                   [t('consultationFee'), t('pricingPending')],
@@ -402,7 +403,7 @@ function ReviewPageContent() {
                 {[
                   [t('consultation'), t(serviceKey(service))],
                   [t('date'), date],
-                  [t('time'), slot],
+                  [t('time'), slotTime],
                   [t('duration'), duration],
                   [t('fee'), t('pricingPending')],
                   [t('insurance'), insurance],
