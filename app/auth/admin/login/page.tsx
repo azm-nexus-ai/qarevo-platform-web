@@ -8,7 +8,7 @@ import BrandScene3D from '@/components/brand/BrandScene3D'
 import Link from 'next/link'
 import { useLoginCooldown } from '@/lib/use-login-cooldown'
 import { T } from '@/lib/tokens'
-import { ApiError, getApiErrorDetail, getLoginThrottleMessage, loginAdmin } from '@/lib/api'
+import { ApiError, getLoginThrottleMessage, loginAdmin, getApiErrorText } from '@/lib/api'
 import { ICONS } from '@/constants/icons'
 import Ico from '@/components/ui/Ico'
 import SessionPolicyHint from '@/components/auth/SessionPolicyHint'
@@ -27,8 +27,9 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 function getFriendlyAdminError(error: unknown, t: (key: string) => string) {
   const throttle = getLoginThrottleMessage(error)
   if (throttle) return throttle
+  if (error instanceof ApiError && error.status === 429) return t('errors.tooMany')
 
-  const detail = getApiErrorDetail(error)?.toLowerCase() ?? ''
+  const detail = getApiErrorText(error)?.toLowerCase() ?? ''
 
   if (error instanceof ApiError && error.status === 422 && (detail.includes('email') || detail.includes('e-mail'))) {
     return t('errors.email')

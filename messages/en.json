@@ -19,7 +19,10 @@
       "upToVersions": "Page {page} · Up to {size} versions per page",
       "upToPatients": "Page {page} · Up to {size} patients per page",
       "upToUpdates": "Page {page} · Up to {size} updates per page"
-    }
+    },
+    "loadFailedRetry": "This information could not be loaded. Please retry.",
+    "readStatusFailed": "The read status could not be saved. Please retry.",
+    "notificationsUnconfirmed": "Notifications could not be confirmed. Please retry."
   },
   "nav": {
     "patient": {
@@ -306,7 +309,8 @@
         "verify": "Please verify your account before signing in.",
         "check": "Please check your email and password, then try again.",
         "unavailable": "Sign in is temporarily unavailable. Please try again shortly.",
-        "generic": "We could not sign you in right now. Please try again."
+        "generic": "We could not sign you in right now. Please try again.",
+        "tooMany": "Too many sign-in attempts. Please wait before trying again, or use password recovery."
       },
       "emailInvalid": "Enter a valid email address",
       "passwordRequired": "Password is required",
@@ -387,7 +391,8 @@
         "incorrect": "Incorrect email or password.",
         "notAdmin": "This account is not authorized for admin access.",
         "unavailable": "Admin login is temporarily unavailable. Please try again shortly.",
-        "generic": "We could not sign you in right now. Please try again."
+        "generic": "We could not sign you in right now. Please try again.",
+        "tooMany": "Too many sign-in attempts. Please wait before trying again, or use password recovery."
       },
       "emailInvalid": "Enter a valid email address",
       "passwordRequired": "Password is required",

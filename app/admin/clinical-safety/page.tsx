@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { getAdminUsers, getApiErrorDetail, type AdminUser } from '@/lib/api'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import {
   approveSafetyVersion, cleanSafetyContent, createSafetyDraft, emptySafetyContent, getMySafetyPermissions,
   getSafetyVersion, grantSafetyPermission, listSafetyGrants, listSafetyVersions, publishSafetyVersion,
@@ -90,7 +91,7 @@ export default function ClinicalSafetyPage() {
 
     {notice && <p role='status' className='panel success'>{notice}</p>}
     {error && <div role='alert' className='panel danger'><p>{error}</p><button onClick={() => setRevision(n => n + 1)}>{t('retry')}</button></div>}
-    {loading && !perms ? <p role='status'>{t('loading')}</p> : perms && <>
+    {loading && !perms ? <LoadingSkeleton label={t('loading')} rows={4} /> : perms && <>
       {mode.kind === 'list' && <>
         <div className='summary'>
           <div className='panel'>
