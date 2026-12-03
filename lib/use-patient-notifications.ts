@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { apiPatch, getApiErrorDetail, IncompleteResponseError } from './api'
+import { apiPatch, getApiErrorDetail } from './api'
 import { ACCOUNT_CHANGED, readAccountScope } from './account-storage'
 import { currentPortal } from './portal-scope'
 import { usePortalAction } from './portal-action'
@@ -75,7 +75,7 @@ export function usePatientNotifications() {
     try {
       const saved = patientNotice(await apiPatch<unknown>(`${PATIENT_NOTIFICATIONS_PATH}/${id}/read`, undefined, undefined, controller.signal))
       if (!action.isCurrent() || currentPage.current !== page || controller.signal.aborted) return
-      if (!saved || saved.id !== id || !saved.isRead || saved.source !== notice.source || saved.eventType !== notice.eventType || saved.sourceId !== notice.sourceId || saved.href !== notice.href) throw new IncompleteResponseError()
+      if (!saved || saved.id !== id || !saved.isRead || saved.source !== notice.source || saved.eventType !== notice.eventType || saved.sourceId !== notice.sourceId || saved.href !== notice.href) throw new Error('The read status could not be confirmed. Please retry.')
       const visibleIds = new Set(parsed?.items.map(item => item.id))
       setMutation(previous => ({ page, confirmed: [...new Set([...(previous?.page === page ? previous.confirmed.filter(value => visibleIds.has(value)) : []), id])], pendingId: null, errorId: null, error: '' }))
       refresh()
