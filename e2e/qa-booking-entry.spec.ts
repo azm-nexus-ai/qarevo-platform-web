@@ -150,7 +150,8 @@ test('the appointment calendar reads in German with German dates, times and week
 test('appointment times read on the German clock while the slot keeps its exact instant', async ({page, context, baseURL}) => {
   await context.addCookies([{name: 'qarevo_locale', value: 'de', url: baseURL!}])
   await bookingFixtures(context)
-  await page.goto(`/patient/consultation-booking/date-time?physicianId=${provider}&episode_id=${episode}&intake_submitted=true&service=video`)
+  // A summer date: 07:00 UTC is 9:00 in Berlin (CEST). Today's date would read 8:00 in winter.
+  await page.goto(`/patient/consultation-booking/date-time?physicianId=${provider}&episode_id=${episode}&intake_submitted=true&service=video&date=2030-07-10`)
   const slot = page.getByRole('button', {name: /^9:00/})
   await expect(slot).toBeVisible()
   await expect(slot).not.toContainText('AM')
