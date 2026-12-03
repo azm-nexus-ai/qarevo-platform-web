@@ -71,7 +71,12 @@ export function getApiErrorRequestId(error: unknown): string | null {
 
 export function getApiErrorDetail(error: unknown): string | null {
     if (!(error instanceof ApiError)) {
-        return error instanceof Error ? error.message : null;
+        // Messages this app wrote for people are shown. Built-in failures ("Failed to fetch", JSON
+        // syntax errors, aborted requests, programming errors) are browser text that explains
+        // nothing, so callers fall back to their own translated message instead.
+        if (!error || typeof error !== "object") return null;
+        const { name, message } = error as { name?: unknown; message?: unknown };
+        return (name === "Error" || name === "SessionRefreshError") && typeof message === "string" ? message || null : null;
     }
 
     const body = error.body.trim();
