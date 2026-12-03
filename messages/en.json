@@ -5087,10 +5087,56 @@
   },
   "doctorOutcomes": {
     "title": "Outcomes",
-    "intro": "Track and manage patient outcomes",
-    "heading": "Outcomes Management",
-    "forNowPleaseUseThe": "For now, please use the Workspace to track consultation progress",
-    "thisFeatureIsComingSoon": "This feature is coming soon. You'll be able to track patient treatment outcomes, measure effectiveness, and generate reports."
+    "intro": "Your own visits, punctuality and documentation over the period you choose. Counts come from your consultations; no patient is named.",
+    "period": "Period",
+    "lastDays": "Last {days} days",
+    "loading": "Loading your measures…",
+    "loadFailed": "Your measures could not be loaded. Please retry.",
+    "unexpected": "The measures came back in an unexpected form. Please retry; if it persists, contact support.",
+    "retry": "Retry",
+    "visits": {
+      "title": "Visits",
+      "held": "Visits held",
+      "heldText": "Documented and published.",
+      "toDocument": "To document",
+      "toDocumentText": "Started; the record is not yet published.",
+      "notHeld": "Not held",
+      "notHeldText": "No-show, or the room closed without a start.",
+      "cancelled": "Cancelled",
+      "cancelledText": "Called off before the visit.",
+      "openWorkspace": "Open the workspace"
+    },
+    "qualityTitle": "Punctuality and documentation",
+    "partOf": "{part} of {whole}",
+    "punctuality": {
+      "title": "Started on time",
+      "text": "Started within {minutes} minutes of the booked time. Median delay: {delay}.",
+      "empty": "No visit was started in this period."
+    },
+    "documentation": {
+      "title": "Published within 24 hours",
+      "text": "Median time from the end of the visit to the published record: {time}.",
+      "empty": "No record was published in this period."
+    },
+    "duration": {
+      "none": "not available",
+      "minutes": "{minutes} min",
+      "hours": "{hours} h {minutes} min",
+      "days": "{days} d {hours} h"
+    },
+    "chart": {
+      "titleDay": "Visits held per day",
+      "titleWeek": "Visits held per week",
+      "subtitle": "Hover over or focus a column for the visits not held and cancelled.",
+      "columnLabel": "{range}: {held} held, {notHeld} not held, {cancelled} cancelled",
+      "held": "held",
+      "notHeld": "{count} not held",
+      "cancelled": "{count} cancelled",
+      "showTable": "Show as a table",
+      "period": "Period"
+    },
+    "privacy": "These figures are for you; they name no patient.",
+    "clinicalMeasures": "Clinical outcome measures, such as patient-reported outcomes, follow once the measures are agreed clinically."
   },
   "doctorClinicalRecords": {
     "title": "Published care summaries",

@@ -49,7 +49,7 @@
       "labOrders": "Laboraufträge",
       "notifications": "Benachrichtigungen",
       "videoConsultation": "Videosprechstunde",
-      "outcomes": "Behandlungsergebnisse",
+      "outcomes": "Ergebnisse",
       "profile": "Profil",
       "settings": "Einstellungen",
       "helpSupport": "Hilfe und Support",
@@ -5086,11 +5086,57 @@
     "recordsReviewOnly": "Dies erfasst die Prüfung dieser Datei; es beschreibt weder den Befund noch ändert es Behandlungshinweise."
   },
   "doctorOutcomes": {
-    "title": "Behandlungsergebnisse",
-    "intro": "Behandlungsergebnisse verfolgen und verwalten",
-    "heading": "Verwaltung der Behandlungsergebnisse",
-    "forNowPleaseUseThe": "Nutzen Sie bis dahin den Arbeitsbereich, um den Verlauf der Sprechstunden zu verfolgen",
-    "thisFeatureIsComingSoon": "Diese Funktion folgt in Kürze. Dann können Sie Behandlungsergebnisse verfolgen, die Wirksamkeit messen und Berichte erstellen."
+    "title": "Ergebnisse",
+    "intro": "Ihre eigenen Termine, Pünktlichkeit und Dokumentation im gewählten Zeitraum. Die Zahlen stammen aus Ihren Sprechstunden; keine Patientin und kein Patient wird genannt.",
+    "period": "Zeitraum",
+    "lastDays": "Letzte {days} Tage",
+    "loading": "Ihre Kennzahlen werden geladen …",
+    "loadFailed": "Ihre Kennzahlen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+    "unexpected": "Die Kennzahlen kamen in unerwarteter Form zurück. Bitte versuchen Sie es erneut; wenn es so bleibt, wenden Sie sich an den Support.",
+    "retry": "Erneut versuchen",
+    "visits": {
+      "title": "Termine",
+      "held": "Durchgeführte Termine",
+      "heldText": "Dokumentiert und veröffentlicht.",
+      "toDocument": "Zu dokumentieren",
+      "toDocumentText": "Begonnen; die Dokumentation ist noch nicht veröffentlicht.",
+      "notHeld": "Nicht stattgefunden",
+      "notHeldText": "Nicht erschienen, oder der Raum schloss ohne Beginn.",
+      "cancelled": "Abgesagt",
+      "cancelledText": "Vor dem Termin abgesagt.",
+      "openWorkspace": "Arbeitsbereich öffnen"
+    },
+    "qualityTitle": "Pünktlichkeit und Dokumentation",
+    "partOf": "{part} von {whole}",
+    "punctuality": {
+      "title": "Pünktlich begonnen",
+      "text": "Innerhalb von {minutes} Minuten nach der gebuchten Zeit begonnen. Mittlere Verzögerung (Median): {delay}.",
+      "empty": "In diesem Zeitraum wurde kein Termin begonnen."
+    },
+    "documentation": {
+      "title": "Innerhalb von 24 Stunden veröffentlicht",
+      "text": "Median der Zeit vom Ende des Termins bis zur veröffentlichten Dokumentation: {time}.",
+      "empty": "In diesem Zeitraum wurde keine Dokumentation veröffentlicht."
+    },
+    "duration": {
+      "none": "nicht verfügbar",
+      "minutes": "{minutes} Min.",
+      "hours": "{hours} Std. {minutes} Min.",
+      "days": "{days} Tg. {hours} Std."
+    },
+    "chart": {
+      "titleDay": "Durchgeführte Termine pro Tag",
+      "titleWeek": "Durchgeführte Termine pro Woche",
+      "subtitle": "Zeigen Sie auf eine Säule oder fokussieren Sie sie, um nicht stattgefundene und abgesagte Termine zu sehen.",
+      "columnLabel": "{range}: {held} durchgeführt, {notHeld} nicht stattgefunden, {cancelled} abgesagt",
+      "held": "durchgeführt",
+      "notHeld": "{count} nicht stattgefunden",
+      "cancelled": "{count} abgesagt",
+      "showTable": "Als Tabelle anzeigen",
+      "period": "Zeitraum"
+    },
+    "privacy": "Diese Zahlen sind für Sie bestimmt; sie nennen keine Patientin und keinen Patienten.",
+    "clinicalMeasures": "Klinische Ergebnismaße, etwa von Patientinnen und Patienten berichtete Ergebnisse, folgen, sobald die Maße klinisch festgelegt sind."
   },
   "doctorClinicalRecords": {
     "title": "Veröffentlichte Zusammenfassungen",
