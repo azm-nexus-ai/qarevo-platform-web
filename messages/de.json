@@ -6828,6 +6828,10 @@
         "missing": "Die API hat keinen AWS-Schlüssel.",
         "decision": "Aus der API heraus nicht prüfbar: Bestätigen Sie in AWS IAM, dass der Administrator-Schlüssel durch einen eigenen Benutzer mit minimalen Rechten ersetzt wurde."
       }
+    },
+    "card": {
+      "open": "{count, plural, one {# offenen Punkt ansehen} other {# offene Punkte ansehen}}",
+      "view": "Checkliste öffnen"
     }
   }
 }

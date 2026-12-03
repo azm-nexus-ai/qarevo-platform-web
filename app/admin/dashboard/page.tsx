@@ -8,6 +8,7 @@ import { ICONS } from '@/constants/icons'
 import Ico from '@/components/ui/Ico'
 import WorkflowDeliveryCard from '@/components/admin/WorkflowDeliveryCard'
 import ClinicalNotificationDeliveryCard from '@/components/admin/ClinicalNotificationDeliveryCard'
+import PilotGateCard from '@/components/admin/PilotGateCard'
 import {
   clearPortalSession,
   getAdminDashboardOverview,
@@ -257,6 +258,8 @@ export default function AdminDashboard() {
           {t('overviewOfPlatformPerformanceAnd')}
         </p>
       </div>
+
+      <PilotGateCard />
 
       {/* Stats Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '16px' }}>

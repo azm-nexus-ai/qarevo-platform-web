@@ -26,6 +26,14 @@ async function prepare(context: BrowserContext, reply: { status?: number; json: 
     if (path.endsWith('/browser-csrf')) return route.fulfill({ json: { csrf_token: 'synthetic-csrf' } })
     if (path.startsWith('/api/v1/session')) return route.fulfill({ json: testSessionTiming(identity) })
     if (path === '/api/v1/admin/pilot-readiness') { calls.push(request.headers()['x-qarevo-portal']); return route.fulfill({ status: reply.status ?? 200, json: reply.json }) }
+    // The dashboard around the card: quiet synthetic figures, nothing else under test here.
+    if (path.endsWith('/overview')) return route.fulfill({ json: { patients: { total: 1 }, doctors: { total: 1, verified: 1, pending_verification: 0 }, users: { total: 3 }, exceptions: { active: 0 }, generated_at: '2030-07-10T08:00:00Z' } })
+    if (path.endsWith('/activity')) return route.fulfill({ json: { period_days: 7, date_from: '2030-07-03', date_to: '2030-07-10', new_patients: 1, new_doctors: 1, new_exceptions: 0 } })
+    if (path.endsWith('/health')) return route.fulfill({ json: { status: 'healthy', pending_verifications: 0, critical_exceptions: 0, high_exceptions: 0, generated_at: '2030-07-10T08:00:00Z' } })
+    if (path.endsWith('/doctors-summary')) return route.fulfill({ json: { total: 1, verified: 1, pending: 0, by_specialty: {} } })
+    if (path.endsWith('/patients-summary')) return route.fulfill({ json: { total: 1, new_last_7_days: 1 } })
+    if (path.endsWith('/workflow-delivery') || path.endsWith('/clinical-notification-delivery'))
+      return route.fulfill({ json: { status: 'disabled', jobs: [], pending_count: 0, failed_count: 0, exhausted_count: 0, can_retry: false, automatic_delivery: true, limit: 25, offset: 0, total_count: 0, has_next: false, has_previous: false } })
     return route.fulfill({ status: 404, json: { detail: 'No synthetic fixture.' } })
   })
   return calls
@@ -67,4 +75,40 @@ test('the pilot gate reads in German and fits a 320px phone', async ({ page, con
   await expect(page.getByText('Lieferpunkt 42')).toBeVisible()
   await expect(page.getByText('Entscheidung nötig').first()).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
+})
+
+test('the dashboard shows the pilot gate at a glance and links to the checklist', async ({ page, context }) => {
+  await prepare(context, { json: readiness })
+  await page.goto('/admin/dashboard')
+  const card = page.getByRole('region', { name: 'Pilot gate' })
+  await expect(card).toContainText('This deployment holds synthetic data only. 2 ready, 2 to complete, 2 waiting on a decision.')
+  await card.getByRole('link', { name: 'Review 4 open items' }).click()
+  await expect(page).toHaveURL(/\/admin\/pilot-readiness$/)
+  await expect(page.getByRole('heading', { name: 'Pilot readiness', level: 1 })).toBeVisible()
+})
+
+test('the dashboard card offers the checklist once nothing is open, and stays away from roles without access', async ({ page, context }) => {
+  const reply: { status?: number; json: unknown } = { json: { ...readiness, counts: { ready: 6, missing: 0, decision: 0 } } }
+  await prepare(context, reply)
+  await page.goto('/admin/dashboard')
+  await expect(page.getByRole('region', { name: 'Pilot gate' }).getByRole('link', { name: 'Open the checklist' })).toBeVisible()
+  Object.assign(reply, { status: 403, json: { detail: 'Super admin or operations admin access required' } })
+  const refused = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/admin/pilot-readiness')
+  await page.reload()
+  expect((await refused).status()).toBe(403)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Pilot gate' })).toHaveCount(0)
+  await expect(page.getByText('Super admin or operations admin')).toHaveCount(0)
+})
+
+test('an outage on the dashboard card can be retried in place', async ({ page, context }) => {
+  const reply: { status?: number; json: unknown } = { status: 503, json: { detail: 'Synthetic readiness service unavailable.' } }
+  await prepare(context, reply)
+  await page.goto('/admin/dashboard')
+  const card = page.getByRole('region', { name: 'Pilot gate' })
+  await expect(card.getByRole('alert')).toBeVisible()
+  Object.assign(reply, { status: 200, json: readiness })
+  await card.getByRole('button', { name: 'Try again' }).click()
+  await expect(card.getByRole('link', { name: 'Review 4 open items' })).toBeVisible()
+  await expect(card.getByRole('alert')).toHaveCount(0)
 })
