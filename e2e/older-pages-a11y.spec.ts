@@ -17,7 +17,7 @@ const CONVERSATIONS = { conversations: [{
 const SETTINGS = {
   user_id: 'synthetic-clinician', provider_id: 'synthetic-doctor-provider', email: 'clinician@example.test', phone: null,
   email_notifications: true, sms_notifications: false, push_notifications: true, weekly_reports: false,
-  working_hours_start: '09:00', working_hours_end: '17:00', available_days: ['monday', 'tuesday'], two_factor_enabled: false,
+  working_hours_start: '09:00', working_hours_end: '17:00', available_days: ['Mon', 'Tue'], two_factor_enabled: false,
 }
 const SECURITY = { password_change_available: true, mfa: { available: false, enabled: false, method: null, message: 'Not configured for this synthetic test.' }, sessions: [], sessions_total: 0 }
 const exception = (id: string, severity: string, status: string) => ({ id, type: 'notification_failed', severity, source: 'synthetic-source', source_type: 'consultation', status, created_at: NOW, details: {} })
