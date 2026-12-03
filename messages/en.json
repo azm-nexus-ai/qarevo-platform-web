@@ -6900,5 +6900,8 @@
       "open": "{count, plural, one {Review # open item} other {Review # open items}}",
       "view": "Open the checklist"
     }
+  },
+  "bookingHelp": {
+    "contact": "If this keeps happening, write to <mail>{email}</mail> and include the reference below if one is shown. Please do not send health details by email."
   }
 }

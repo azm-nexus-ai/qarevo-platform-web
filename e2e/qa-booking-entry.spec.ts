@@ -146,3 +146,15 @@ test('the appointment calendar reads in German with German dates, times and week
   await expect(page.getByText('Preise werden noch eingerichtet').first()).toBeVisible()
   await expect(page.getByText('Pricing pending setup')).toHaveCount(0)
 })
+
+test('appointment times read on the German clock while the slot keeps its exact instant', async ({page, context, baseURL}) => {
+  await context.addCookies([{name: 'qarevo_locale', value: 'de', url: baseURL!}])
+  await bookingFixtures(context)
+  await page.goto(`/patient/consultation-booking/date-time?physicianId=${provider}&episode_id=${episode}&intake_submitted=true&service=video`)
+  const slot = page.getByRole('button', {name: /^9:00/})
+  await expect(slot).toBeVisible()
+  await expect(slot).not.toContainText('AM')
+  await slot.click()
+  await expect(page.getByText('Uhrzeit wählen: 9:00', {exact: true})).toBeVisible()
+  await expect(page.getByText(/\d:\d{2} (AM|PM)/)).toHaveCount(0)
+})

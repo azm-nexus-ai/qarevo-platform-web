@@ -108,6 +108,7 @@
       "accountSecurity",
       "appointmentStatus",
       "bookingDateTime",
+      "bookingHelp",
       "bookingIntake",
       "bookingReview",
       "bookingSafety",

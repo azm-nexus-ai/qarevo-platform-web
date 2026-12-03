@@ -9,7 +9,7 @@ const entity = (id: string, name: string, extra: Record<string, unknown> = {}) =
   id, name, entity_type: 'PRACTICE', city: 'Berlin', postcode: '10115', country: 'DE', jurisdiction: 'DE', currency: 'EUR', public_insurance_eligible: true, ...extra,
 })
 
-async function prepare(context: BrowserContext, options: unknown, extra: { coverage?: string; appointmentStatus?: number; appointmentBody?: unknown } = {}) {
+async function prepare(context: BrowserContext, options: unknown, extra: { coverage?: string; appointmentStatus?: number; appointmentBody?: unknown; appointmentReference?: string } = {}) {
   const identity = await seedPortalSession(context, 'patient', { user_id: 'synthetic-patient' })
   const state = { booked: [] as Record<string, unknown>[], searches: [] as string[] }
   const now = Date.now()
@@ -27,7 +27,7 @@ async function prepare(context: BrowserContext, options: unknown, extra: { cover
     if (path === `/api/v1/patient/episodes/${EPISODE}/intake`) return route.fulfill({ headers, json: { responses: { raw_text: 'Synthetic rehearsal only' } } })
     if (path === '/api/v1/patient/appointments' && route.request().method() === 'POST') {
       state.booked.push(route.request().postDataJSON())
-      return route.fulfill({ headers, status: extra.appointmentStatus ?? 200, json: extra.appointmentBody ?? { id: '33333333-3333-4333-8333-333333333333', episode_id: EPISODE, consultation_id: '44444444-4444-4444-8444-444444444444', ...slot } })
+      return route.fulfill({ headers: { ...headers, ...(extra.appointmentReference ? { 'X-Request-ID': extra.appointmentReference } : {}) }, status: extra.appointmentStatus ?? 200, json: extra.appointmentBody ?? { id: '33333333-3333-4333-8333-333333333333', episode_id: EPISODE, consultation_id: '44444444-4444-4444-8444-444444444444', ...slot } })
     }
     return route.fulfill({ headers, status: 404, json: { detail: 'No synthetic fixture' } })
   })
@@ -86,6 +86,24 @@ test('before verification is enabled booking works exactly as before', async ({ 
   await expect(page).toHaveURL(/consultation-booking\/success\?/)
   await expect(page.getByRole('heading', { name: 'Your treating practice' })).toHaveCount(0)
   expect(state.booked[0]).not.toHaveProperty('treating_entity_id')
+})
+
+test('a booking the server cannot save offers the support address and the request reference', async ({ page, context }) => {
+  const reference = '77777777-7777-4777-8777-777777777777'
+  const state = await prepare(context, { verification_required: false, coverage_type: 'SELF_PAY', entities: [] },
+    { appointmentStatus: 503, appointmentBody: { detail: 'Synthetic booking service unavailable.' }, appointmentReference: reference })
+  await page.goto(review)
+  await page.getByRole('button', { name: 'Confirm Appointment', exact: true }).click()
+  // A step the patient can fix themselves gets no support detour.
+  await expect(page.getByText('support@qarevohealth.com')).toHaveCount(0)
+  await page.getByLabel('I have reviewed my synthetic booking information').check()
+  await page.getByRole('button', { name: 'Confirm Appointment', exact: true }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Synthetic booking service unavailable.' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'support@qarevohealth.com' })).toHaveAttribute('href', 'mailto:support@qarevohealth.com')
+  await expect(page.getByText('Please do not send health details by email.')).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Support reference', exact: true })).toHaveValue(reference)
+  await expect(page).toHaveURL(/consultation-booking\/review\?/)
+  expect(state.booked).toHaveLength(1)
 })
 
 test('doctor search sends the patient coverage so unbookable doctors are hidden', async ({ page, context }) => {

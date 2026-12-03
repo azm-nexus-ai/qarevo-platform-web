@@ -6900,5 +6900,8 @@
       "open": "{count, plural, one {# offenen Punkt ansehen} other {# offene Punkte ansehen}}",
       "view": "Checkliste öffnen"
     }
+  },
+  "bookingHelp": {
+    "contact": "Wenn das weiterhin passiert, schreiben Sie an <mail>{email}</mail> und nennen Sie die unten angezeigte Referenz, falls vorhanden. Bitte senden Sie keine Gesundheitsdaten per E-Mail."
   }
 }
