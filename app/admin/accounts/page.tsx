@@ -5,6 +5,7 @@ import { Suspense, useCallback, useEffect, useId, useRef, useState } from 'react
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { getApiErrorDetail } from '@/lib/api'
 import AccountErasure from '@/components/admin/AccountErasure'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import {
   ACTION_LABELS, STATUS_LABELS, cancelAccountDeletion, eventLabel, formatBerlin as formatBerlinIn, getAccount, listAccounts, reactivateAccount,
   reasonProblem, requestAccountDeletion, suspendAccount,
@@ -111,7 +112,7 @@ function AccountPanel({ id, onChanged }: { id: string; onChanged: () => void }) 
   }, [id, attempt, t])
 
   if (error) return <section className='acc-panel' aria-label={t('accountDetails')}><p role='alert' className='acc-error'>{error}</p><button className='acc-button' onClick={() => { setError(''); setDetail(null); setAttempt(n => n + 1) }}>{t('tryAgain')}</button></section>
-  if (!detail) return <section className='acc-panel' aria-label={t('accountDetails')}><p role='status'>{t('loadingAccount')}</p></section>
+  if (!detail) return <section className='acc-panel' aria-label={t('accountDetails')}><LoadingSkeleton label={t('loadingAccount')} variant='detail' rows={4} /></section>
   const can = detail.can
   const any = can.suspend || can.reactivate || can.request_deletion || can.cancel_deletion
   return <section className='acc-panel' aria-labelledby='acc-detail-title'>
@@ -222,6 +223,8 @@ function AccountsContent() {
     <div className={`acc-layout${selected ? ' with-panel' : ''}`}>
       <div className='acc-results'>
         <p role='status' className='acc-help'>{list ? t(role === 'doctor' ? 'doctorCount' : 'patientCount', { count: total }) : t('loadingAccounts')}</p>
+        {/* The count line above already announces loading, so the placeholder is visual only. */}
+        {!list && !error && <div aria-hidden='true'><LoadingSkeleton label={t('loadingAccounts')} rows={6} /></div>}
         {error && <p role='alert' className='acc-error'>{error} <button className='acc-button' onClick={() => setRevision(n => n + 1)}>{t('tryAgain')}</button></p>}
         {list && <ul className='acc-rows'>{list.accounts.map(account => <li key={account.user_id} className={selected === account.user_id ? 'current' : ''}>
           <button className='acc-row' aria-current={selected === account.user_id || undefined} aria-label={t('openAccount', { name: account.name || account.email || account.user_id })} onClick={() => navigate({ account: account.user_id })}>

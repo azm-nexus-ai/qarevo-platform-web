@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { getApiErrorDetail } from '@/lib/api'
+import { getApiErrorDetail, getApiErrorText } from '@/lib/api'
 import {
   getPatientSafetyScreen, safeBookingReturn, submitSafetyAnswers,
   type PatientSafetyScreen, type SafetyScreenResult,
@@ -57,9 +57,8 @@ function SafetyScreenContent() {
       setResult(outcome)
       if (outcome.allows_booking) router.replace(next)
     } catch (error) {
-      const detail = getApiErrorDetail(error)
-      setSubmitError(detail || t('yourAnswersCouldNotBe'))
-      if (/updated/i.test(detail || '')) setRevision(n => n + 1)
+      setSubmitError(getApiErrorDetail(error) || t('yourAnswersCouldNotBe'))
+      if (/updated/i.test(getApiErrorText(error) || '')) setRevision(n => n + 1)
     } finally { setSubmitting(false) }
   }
 

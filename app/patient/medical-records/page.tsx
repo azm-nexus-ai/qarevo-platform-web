@@ -11,7 +11,7 @@ import { PATIENT_ROUTES } from '@/constants/patient-navigation'
 import Ico from '@/components/ui/Ico'
 import HoverBtn from '@/components/buttons/HoverBtn'
 import PatientPortalShell from '@/components/patient/PatientPortalShell'
-import { deleteMedicalRecord, downloadMedicalRecord, getApiErrorDetail, getApiErrorRequestId, uploadMedicalRecord, type PatientHealthInfo } from '@/lib/api'
+import { deleteMedicalRecord, downloadMedicalRecord, getApiErrorDetail, getApiErrorRequestId, uploadMedicalRecord, type PatientHealthInfo, getApiErrorText } from '@/lib/api'
 import { usePatientResource } from '@/lib/use-patient-resource'
 import LabResultReviewStatus from '@/components/clinical/LabResultReviewStatus'
 import { patientLabRequestHref } from '@/lib/lab-result-review'
@@ -215,10 +215,10 @@ function UploadRecordModal({ onClose, onResolved }: { onClose: () => void; onRes
       onResolved(!receipt.available ? t('upload.resolvedUnavailable') : receipt.replayed ? t('upload.resolvedReplayed') : t('upload.resolvedSaved'))
     } catch (failure) {
       if (isCurrent()) {
-        const detail = getApiErrorDetail(failure) || ''
+        const detail = getApiErrorText(failure) || ''
         setErrors(clinicalValidationErrors(failure))
         // Say plainly that the file was not saved; the entered details stay for a retry.
-        setError(/file storage is temporarily unavailable/i.test(detail) ? t('upload.notSaved') : detail || t('upload.unconfirmed'))
+        setError(/file storage is temporarily unavailable/i.test(detail) ? t('upload.notSaved') : getApiErrorDetail(failure) || t('upload.unconfirmed'))
         setRequestId(getApiErrorRequestId(failure))
       }
     } finally { pending.current = false; if (controller.current === cancel) controller.current = null; if (action.isCurrent() && validContext()) setBusy(false) }

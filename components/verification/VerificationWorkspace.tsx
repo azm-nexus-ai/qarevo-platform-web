@@ -105,7 +105,7 @@ function LegalRow({ base, row, refresh }: { base: string; row: LegalStatus; refr
       const value = legalDocument(await apiGet<unknown>(`/api/v1/legal/documents/${row.kind}?locale=de`))
       if (!value || value.version !== row.version) throw new Error(t('agreementFailed'))
       setDocument(value)
-    } catch (failure) { setLoadError(getApiErrorDetail(failure) || (failure instanceof Error ? failure.message : t('agreementFailedShort'))) }
+    } catch (failure) { setLoadError(getApiErrorDetail(failure) || t('agreementFailedShort')) }
   }
   const accept = () => {
     if (!document) return

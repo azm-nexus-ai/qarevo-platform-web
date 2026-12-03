@@ -11,7 +11,7 @@ import RecoverySignInLinks from '@/components/auth/RecoverySignInLinks'
 import { T, PAGE_BG } from '@/lib/tokens'
 import { ICONS } from '@/constants/icons'
 import Ico from '@/components/ui/Ico'
-import { resetPassword, ApiError, getApiErrorDetail, clearPortalSession, getLoginThrottleMessage } from '@/lib/api'
+import { resetPassword, ApiError, getApiErrorDetail, clearPortalSession, getLoginThrottleMessage, getApiErrorText } from '@/lib/api'
 import { usePortalAction } from '@/lib/portal-action'
 
 type ErrorKind = 'weak' | 'mismatch' | 'expiredToken' | 'invalidToken' | 'server' | 'network' | null
@@ -637,7 +637,7 @@ function ResetPasswordPageContent() {
     } catch (error) {
       if (!action.isCurrent() || activeLink.current !== submittedToken) return
       setLoading(false)
-      const detail = getApiErrorDetail(error)?.toLowerCase() ?? ''
+      const detail = getApiErrorText(error)?.toLowerCase() ?? ''
 
       if (error instanceof ApiError && error.status === 429) {
         setServerError(getLoginThrottleMessage(error) || t('tooManyRequestsPleaseWait'))

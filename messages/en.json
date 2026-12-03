@@ -19,7 +19,10 @@
       "upToVersions": "Page {page} · Up to {size} versions per page",
       "upToPatients": "Page {page} · Up to {size} patients per page",
       "upToUpdates": "Page {page} · Up to {size} updates per page"
-    }
+    },
+    "loadFailedRetry": "This information could not be loaded. Please retry.",
+    "readStatusFailed": "The read status could not be saved. Please retry.",
+    "notificationsUnconfirmed": "Notifications could not be confirmed. Please retry."
   },
   "nav": {
     "patient": {
@@ -306,7 +309,8 @@
         "verify": "Please verify your account before signing in.",
         "check": "Please check your email and password, then try again.",
         "unavailable": "Sign in is temporarily unavailable. Please try again shortly.",
-        "generic": "We could not sign you in right now. Please try again."
+        "generic": "We could not sign you in right now. Please try again.",
+        "tooMany": "Too many sign-in attempts. Please wait before trying again, or use password recovery."
       },
       "emailInvalid": "Enter a valid email address",
       "passwordRequired": "Password is required",
@@ -387,7 +391,8 @@
         "incorrect": "Incorrect email or password.",
         "notAdmin": "This account is not authorized for admin access.",
         "unavailable": "Admin login is temporarily unavailable. Please try again shortly.",
-        "generic": "We could not sign you in right now. Please try again."
+        "generic": "We could not sign you in right now. Please try again.",
+        "tooMany": "Too many sign-in attempts. Please wait before trying again, or use password recovery."
       },
       "emailInvalid": "Enter a valid email address",
       "passwordRequired": "Password is required",
@@ -6944,5 +6949,66 @@
   },
   "bookingHelp": {
     "contact": "If this keeps happening, write to <mail>{email}</mail> and include the reference below if one is shown. Please do not send health details by email."
+  },
+  "clientErrors": {
+    "sessionWrongPortal": "This session does not belong to this portal.",
+    "accountChangedOtherTab": "Your account changed in another tab. Reload this page.",
+    "sessionChangedSignIn": "Your session changed. Sign in again before saving.",
+    "passkeyRegistrationCancelled": "Passkey registration was cancelled.",
+    "passkeySignInCancelled": "Passkey sign-in was cancelled.",
+    "passkeyUnsupported": "This browser does not support passkeys.",
+    "secureSessionFailed": "The server could not establish a secure session. Please sign in again.",
+    "pageChanged": "Your page changed. Return to the original portal and retry.",
+    "sessionChangedOtherTab": "Your session changed in another tab. Reload this page.",
+    "sessionChanged": "Your session changed. Reload this page.",
+    "sessionRenewalFailed": "We couldn't renew your session right now. Please try again shortly.",
+    "sessionRenewalUnsupported": "Automatic session renewal requires a current browser on HTTPS or localhost. Your draft has been kept.",
+    "requestVerificationUnavailable": "Secure request verification is unavailable. Please retry.",
+    "secureSessionUnsupported": "Secure sessions require a current browser on HTTPS or localhost. Please update your browser.",
+    "slotUnverified": "The appointment time could not be verified. Please choose another time.",
+    "slotGone": "This appointment time is no longer available. Go back and choose another time.",
+    "invalidAppointmentTime": "Invalid appointment time",
+    "clinicalSessionUnconfirmed": "Confirm your clinical session before creating this record.",
+    "creationNotPrepared": "The creation details could not be prepared. Review the form and try again.",
+    "localTimeInvalid": "Enter a valid local date and time. This time may not exist because the clocks change.",
+    "localTimeAmbiguous": "This local time occurs twice because the clocks change. Choose an unambiguous time or leave the existing scheduled time unchanged.",
+    "absenceReferenceInvalid": "Invalid absence reference or page.",
+    "reloadBeforeSaving": "Reload the current record before saving.",
+    "photoTooSmall": "Choose a photo of at least 16 × 16 pixels.",
+    "photoUnreadable": "This photo could not be read. Choose another file.",
+    "photoTooDetailed": "This photo is too detailed to upload. Choose another one.",
+    "photoBrowserFailed": "Your browser could not prepare this photo. Try another browser.",
+    "photoType": "Choose a JPEG, PNG, WebP or HEIC photo.",
+    "photoEmpty": "This file is empty. Choose another photo.",
+    "photoTooLarge": "Choose a photo smaller than 20 MB.",
+    "photoHeic": "This browser cannot read HEIC photos. Choose a JPEG or PNG, or change your camera to “Most compatible”.",
+    "documentLinkExpired": "This document link has expired. Request fresh access.",
+    "documentAccessUnverified": "Document access could not be verified. Close this dialog, refresh the requests and try again.",
+    "sessionStatusUnavailable": "Session status is unavailable. Please retry.",
+    "verificationEmailInvalid": "Enter a valid verification email address.",
+    "socialAvailabilityUnverified": "Sign-in provider availability could not be verified.",
+    "socialPortalMismatch": "The sign-in portal does not match this account.",
+    "socialCallbackInvalid": "The sign-in provider returned an invalid callback URL. Ask the administrator to correct this environment’s provider configuration.",
+    "socialWrongEnvironment": "This sign-in provider is configured for a different environment. Use the matching web site and API, or ask the administrator to correct the callback origin.",
+    "socialRequestExpired": "This sign-in request expired or does not match this browser tab. Start again.",
+    "socialRequestMissing": "This sign-in request is missing. Start again in this browser tab.",
+    "socialDestinationUnexpected": "Unexpected sign-in provider destination.",
+    "noCamera": "No camera was found. You can continue with audio.",
+    "noMicrophone": "No microphone was found. Connect a microphone and retry.",
+    "bookingTimePast": "Choose a future appointment time.",
+    "bookingTimeTaken": "This time overlaps an existing appointment. Choose another available time.",
+    "bookingConflictsExisting": "An appointment already exists at this time with different details. Open your appointments to review it.",
+    "episodeAlreadyBooked": "This care episode already has an appointment. Reschedule the existing appointment instead.",
+    "bookingChanged": "This booking has changed in the meantime. Review your appointments before booking again.",
+    "bookingServiceUnavailable": "Your appointment could not be confirmed because the clinical service is unavailable. Please retry.",
+    "treatingEntityNotBookable": "This booking isn’t possible right now. Choose another doctor, check your insurance details, or contact support.",
+    "treatingEntityRequired": "Choose the practice you want to be treated by.",
+    "selfPayPriceConfirmationRequired": "Confirm the self-pay price before booking.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "unexpectedResponse": "The service returned an unexpected response. Please retry.",
+    "medicalDocumentEmpty": "Choose a non-empty medical document.",
+    "medicalDocumentTooLarge": "Choose a file of 3 MB or smaller. Larger uploads are not supported in this development environment.",
+    "recordVersionMissing": "This record has no usable write version. Reload the saved records, then reopen it before saving or deleting.",
+    "readStatusUnconfirmed": "The read status could not be confirmed. Please retry."
   }
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import TileStack3D from '@/components/brand/TileStack3D'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -146,7 +147,7 @@ export function NotificationBell({ portal }: { portal: NotificationPortal }) {
 function List({ list, onOpen, large = false }: { list: ReturnType<typeof useList>; onOpen: (item: PortalNotification) => void; large?: boolean }) {
   const t = useTranslations('notifications')
   if (list.error && !list.items) return <div className={styles.state} role='alert'>{t('loadFailed')} <button type='button' className={styles.textButton} onClick={() => void list.load()}>{t('retry')}</button></div>
-  if (!list.items) return <div className={styles.state} role='status'>{t('loading')}</div>
+  if (!list.items) return <LoadingSkeleton label={t('loading')} rows={large ? 4 : 3} className={large ? undefined : 'p-3'} />
   if (!list.items.length) return <div className={styles.state}>{large && <div style={{ marginBottom: 10 }}><TileStack3D size={90} /></div>}{t('empty')}</div>
   return <ul className={styles.list}>{list.items.map(item => <Item key={item.id} item={item} onOpen={onOpen} />)}</ul>
 }

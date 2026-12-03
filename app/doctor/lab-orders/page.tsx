@@ -7,6 +7,7 @@ import { currentPortal } from '@/lib/portal-scope'
 import { ACCOUNT_CHANGED, readAccountScope } from '@/lib/account-storage'
 import { labResultTarget } from '@/lib/doctor-lab-notifications'
 import { recordWriteVersion, clinicalRecordChanged, MISSING_CLINICAL_VERSION } from '@/lib/clinical-write-version'
+import { translateClientMessage } from '@/lib/client-errors'
 import { clinicalCreateIntent, sameClinicalCreateIntent, clinicalCreationReceipt, type ClinicalCreateIntent } from '@/lib/clinical-create-intent'
 import { clinicalValidationErrors } from '@/lib/clinical-instructions'
 import { labUploadAttempt, labUploadReceipt, type LabUploadAttempt } from '@/lib/lab-upload-attempt'
@@ -193,7 +194,7 @@ function DoctorLabOrdersPageContent() {
     if (operationInFlight.current || !isRenderedContext() || test.can_edit !== true) { setError(t('editUnconfirmed')); return }
     if (quickWrites.current.has(test.id)) { setError(t('reloadDiscardQuick')); return }
     const version = recordWriteVersion(test)
-    if (!version) { setError(MISSING_CLINICAL_VERSION); return }
+    if (!version) { setError(translateClientMessage(MISSING_CLINICAL_VERSION)); return }
     if (creationAttempt.current?.uncertain && !creationResetReady) { setError(t('refreshBeforeDiscard')); return }
     creationAttempt.current = null; setCreateRecovery(false)
     editorWriteVersion.current = version; setEditorConflict(false)
@@ -250,14 +251,14 @@ function DoctorLabOrdersPageContent() {
 
   const handleSave = async () => {
     if (editingId && editorConflict) { setError(t('reloadReopen')); return }
-    if (editingId && !editorWriteVersion.current) { setError(MISSING_CLINICAL_VERSION); return }
+    if (editingId && !editorWriteVersion.current) { setError(translateClientMessage(MISSING_CLINICAL_VERSION)); return }
     if (editingId && currentOrders.current.find(order => order.id === editingId)?.can_edit !== true) { setError(t('cannotEdit')); return }
     if (!selectedPatientId || !form.title.trim()) { setError(t('selectPatientTitle')); return }
     let dates: { scheduled_for: string; recommended_date: string }
     try {
       dates = { scheduled_for: orderDateToIso(form.scheduled_for, originalDates.current.scheduled_for),
         recommended_date: orderDateToIso(form.recommended_date, originalDates.current.recommended_date) }
-    } catch (err) { setError(err instanceof Error ? err.message : t('checkDates')); return }
+    } catch (err) { setError(err instanceof Error ? translateClientMessage(err.message) : t('checkDates')); return }
     const payload = { ...form, ...dates, patient_id: patientScope.current, title: form.title.trim() }
     const owner = JSON.stringify([renderedScope, renderedPath, renderedQuery, patientScope.current, 'lab_request'])
     if (!editingId && creationAttempt.current?.uncertain && !sameClinicalCreateIntent(creationAttempt.current.intent, owner, 'lab_request', payload)) { setError(t('detailsDiffer')); return }
@@ -296,7 +297,7 @@ function DoctorLabOrdersPageContent() {
     const original = quickWrites.current.get(test.id)
     if (original?.conflicted) { setError(t('discardStale')); return null }
     const version = original?.version || recordWriteVersion(test)
-    if (!version) { setError(MISSING_CLINICAL_VERSION); return null }
+    if (!version) { setError(translateClientMessage(MISSING_CLINICAL_VERSION)); return null }
     return original || { version, conflicted: false, reviewEpoch: ordersReadEpoch.current, label: test.title }
   }
   const discardQuickWrite = (id: string) => {

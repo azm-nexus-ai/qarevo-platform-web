@@ -98,6 +98,8 @@ function tab(localStorage = storage(), fetchImpl = async () => new Response('{}'
   vm.runInNewContext(compile('profile-events.ts'), { ...shared, module: profile, exports: profile.exports })
   const conditional = { exports: {} }
   vm.runInNewContext(compile('clinical-write-version.ts'), { ...shared, module: conditional, exports: conditional.exports })
+  const clientErrors = { exports: {} }
+  vm.runInNewContext(compile('client-errors.ts'), { module: clientErrors, exports: clientErrors.exports })
   const api = { exports: {} }
   vm.runInNewContext(apiCode, {
     ...shared, module: api, exports: api.exports,
@@ -106,10 +108,11 @@ function tab(localStorage = storage(), fetchImpl = async () => new Response('{}'
       if (name === '@/lib/portal-scope' || name === './portal-scope') return portal.exports
       if (name === '@/lib/profile-events') return profile.exports
       if (name === './clinical-write-version') return conditional.exports
+      if (name === '@/lib/client-errors') return clientErrors.exports
       throw new Error('Unexpected import: ' + name)
     },
   })
-  return { ...window, events, core: core.exports, portal: portal.exports, profile: profile.exports, api: api.exports }
+  return { ...window, events, core: core.exports, portal: portal.exports, profile: profile.exports, api: api.exports, clientErrors: clientErrors.exports }
 }
 const roles = { patient: 'PATIENT', doctor: 'PROVIDER', admin: 'ADMIN' }
 function identity(id = 'A', portal = 'patient', session = `session-${id}`) {
@@ -720,6 +723,43 @@ test('clinical conflict details survive HTTP 409 without renewing or clearing a 
     return true
   })
   assert.equal(calls, 1); assert.equal(t.api.readSessionMarker(), 'session-A')
+})
+
+test('browser failures never reach the page as text, while messages the app wrote still do', async () => {
+  const t = tab(undefined, async () => { throw new TypeError('Failed to fetch') }); login(t, 'A')
+  await assert.rejects(t.api.apiGet('/private'), error => { assert.equal(t.api.getApiErrorDetail(error), null); return true })
+  for (const failure of [new TypeError('Load failed'), new SyntaxError('Unexpected token < in JSON'), new RangeError('Invalid time value'), new t.api.IncompleteResponseError()])
+    assert.equal(t.api.getApiErrorDetail(failure), null)
+  assert.equal(t.api.getApiErrorDetail(new Error('Your session changed. Reload this page.')), 'Your session changed. Reload this page.')
+  assert.equal(t.api.getApiErrorDetail(new t.api.SessionRefreshError()), "We couldn't renew your session right now. Please try again shortly.")
+  assert.equal(t.api.getApiErrorDetail('Failed to fetch'), null)
+})
+
+test('the German interface never shows the API\'s English explanation, but logic can still read it', async () => {
+  const detail = 'An appointment already exists at this time with different details. Open your appointments to review it.'
+  for (const [lang, shown] of [['de', null], ['en', detail], ['en-GB', detail]]) {
+    const document = { cookie: '', documentElement: { lang } }
+    const t = tab(undefined, async () => Response.json({ detail }, { status: 409 }), { document }); login(t, 'A')
+    await assert.rejects(t.api.apiPost('/api/v1/patient/appointments', {}), error => {
+      assert.equal(t.api.getApiErrorDetail(error), shown)
+      assert.equal(t.api.getApiErrorText(error), detail)
+      return true
+    })
+  }
+  const german = tab(undefined, async () => Response.json({ detail: 'Too many attempts.' }, { status: 429 }), { document: { cookie: '', documentElement: { lang: 'de' } } }); login(german, 'A')
+  await assert.rejects(german.api.apiPost('/api/v1/auth/login', {}), error => { assert.equal(german.api.getLoginThrottleMessage(error), null); return true })
+  // Refusals with a known code, and wording this client wrote itself, reach German readers translated.
+  const keys = { bookingTimeTaken: 'Synthetic German: time taken.', unexpectedResponse: 'Synthetic German: unexpected response.' }
+  for (const [body, expected] of [
+    [JSON.stringify({ detail: { error_code: 'BOOKING_TIME_TAKEN', message: detail } }), keys.bookingTimeTaken],
+    ['<html>gateway</html>', keys.unexpectedResponse],
+    [JSON.stringify({ detail: { error_code: 'SOMETHING_NEW', message: detail } }), null],
+  ]) {
+    const t = tab(undefined, async () => new Response(body, { status: 409 }), { document: { cookie: '', documentElement: { lang: 'de' } } }); login(t, 'A')
+    t.clientErrors.registerErrorTranslator(key => keys[key])
+    await assert.rejects(t.api.apiPost('/api/v1/patient/appointments', {}), error => { assert.equal(t.api.getApiErrorDetail(error), expected); return true })
+    t.clientErrors.registerErrorTranslator(null)
+  }
 })
 
 test('malformed and non-JSON conflicts retain internal bodies and sessions while UI copy stays safe', async () => {
