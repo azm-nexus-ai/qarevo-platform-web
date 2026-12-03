@@ -1,7 +1,7 @@
 'use client'
 import AccountSecurity from '@/components/security/AccountSecurity'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { T, Sh } from '@/lib/tokens'
@@ -22,6 +22,7 @@ const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 export default function DoctorSettingsPage() {
   const t = useTranslations('doctorSettings')
+  const fieldId = useId()
   const router = useRouter()
   const [settingsData, setSettingsData] = useState<DoctorSettingsResponse | null>(null)
   const [loading, setLoading] = useState(true)
@@ -143,18 +144,22 @@ export default function DoctorSettingsPage() {
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: "13px", fontWeight: 600, color: T.slate2, marginBottom: '6px' }}>{t('email')}</label>
+              <label htmlFor={`${fieldId}-email`} style={{ display: 'block', fontSize: "13px", fontWeight: 600, color: T.slate2, marginBottom: '6px' }}>{t('email')}</label>
               <input
+                id={`${fieldId}-email`}
                 type="email"
+                autoComplete="email"
                 value={settingsData.email || ''}
                 onChange={(event) => updateDraft('email', event.target.value)}
                 style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: "1px solid var(--border)", background: "var(--surface-glass)", fontSize: '13px', color: T.navy, outline: 'none' }}
               />
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: "13px", fontWeight: 600, color: T.slate2, marginBottom: '6px' }}>{t('phone')}</label>
+              <label htmlFor={`${fieldId}-phone`} style={{ display: 'block', fontSize: "13px", fontWeight: 600, color: T.slate2, marginBottom: '6px' }}>{t('phone')}</label>
               <input
+                id={`${fieldId}-phone`}
                 type="tel"
+                autoComplete="tel"
                 value={settingsData.phone || ''}
                 onChange={(event) => updateDraft('phone', event.target.value)}
                 style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: "1px solid var(--border)", background: "var(--surface-glass)", fontSize: '13px', color: T.navy, outline: 'none' }}
@@ -197,11 +202,13 @@ export default function DoctorSettingsPage() {
                   <span style={{ fontSize: '13px', color: T.navy }}>{item.label}</span>
                 <button
                   type="button"
+                  role="switch"
+                  aria-checked={item.checked}
                   onClick={() => updateDraft(item.key, !item.checked)}
                   style={{ width: '44px', height: '24px', borderRadius: '12px', border: 'none', background: item.checked ? T.green : "var(--surface-hover)", position: 'relative', cursor: 'pointer', transition: 'all 0.15s' }}
                   aria-label={item.label}
                 >
-                  <div style={{ width: '20px', height: '20px', borderRadius: '50%', background: "var(--surface)", position: 'absolute', top: '2px', left: item.checked ? '22px' : '2px', transition: 'all 0.15s', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }} />
+                  <span aria-hidden="true" style={{ display: 'block', width: '20px', height: '20px', borderRadius: '50%', background: "var(--surface)", position: 'absolute', top: '2px', left: item.checked ? '22px' : '2px', transition: 'all 0.15s', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }} />
                 </button>
               </div>
             ))}
@@ -251,17 +258,19 @@ export default function DoctorSettingsPage() {
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: "13px", fontWeight: 600, color: T.slate2, marginBottom: '6px' }}>{t('workingHours')}</label>
-              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+              <p id={`${fieldId}-hours`} style={{ margin: '0 0 6px', fontSize: "13px", fontWeight: 600, color: T.slate2 }}>{t('workingHours')}</p>
+              <div role="group" aria-labelledby={`${fieldId}-hours`} style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                 <input
                   type="time"
+                  aria-label={t('hoursStart')}
                   value={settingsData.working_hours_start}
                   onChange={(event) => updateDraft('working_hours_start', event.target.value)}
                   style={{ flex: 1, padding: '10px 14px', borderRadius: '10px', border: "1px solid var(--border)", background: "var(--surface-glass)", fontSize: '13px', color: T.navy, outline: 'none' }}
                 />
-                <span style={{ display: 'flex', alignItems: 'center', color: T.slate2 }}>to</span>
+                <span aria-hidden="true" style={{ display: 'flex', alignItems: 'center', color: T.slate2 }}>{t('hoursTo')}</span>
                 <input
                   type="time"
+                  aria-label={t('hoursEnd')}
                   value={settingsData.working_hours_end}
                   onChange={(event) => updateDraft('working_hours_end', event.target.value)}
                   style={{ flex: 1, padding: '10px 14px', borderRadius: '10px', border: "1px solid var(--border)", background: "var(--surface-glass)", fontSize: '13px', color: T.navy, outline: 'none' }}
@@ -269,14 +278,15 @@ export default function DoctorSettingsPage() {
               </div>
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: "13px", fontWeight: 600, color: T.slate2, marginBottom: '6px' }}>{t('availableDays')}</label>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <p id={`${fieldId}-days`} style={{ margin: '0 0 6px', fontSize: "13px", fontWeight: 600, color: T.slate2 }}>{t('availableDays')}</p>
+              <div role="group" aria-labelledby={`${fieldId}-days`} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 {WEEK_DAYS.map((day) => {
                   const selected = settingsData.available_days.includes(day)
                   return (
                   <button
                     key={day}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() => toggleDay(day)}
                     style={{ padding: '8px 14px', borderRadius: '8px', border: selected ? `1px solid ${T.blue}` : "1px solid var(--border)", background: selected ? 'rgba(32,181,223,0.12)' : "var(--surface-glass)", color: selected ? T.link : T.slate2, fontSize: "13px", fontWeight: 600, cursor: 'pointer' }}
                   >

@@ -223,6 +223,7 @@ function AdminActionAuditPanel() {
 
       <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
         <select
+          aria-label={t('filterAction')}
           value={actionFilter}
           onChange={(e) => setActionFilter(e.target.value)}
           style={{
@@ -243,6 +244,7 @@ function AdminActionAuditPanel() {
           <option value="logout">{t('logout')}</option>
         </select>
         <select
+          aria-label={t('filterTarget')}
           value={targetTypeFilter}
           onChange={(e) => setTargetTypeFilter(e.target.value)}
           style={{
@@ -262,34 +264,40 @@ function AdminActionAuditPanel() {
           <option value="admin">{t('admin')}</option>
           <option value="config">{t('config')}</option>
         </select>
-        <input
-          type="date"
-          value={dateFrom}
-          onChange={(e) => setDateFrom(e.target.value)}
-          style={{
-            padding: '10px 16px',
-            borderRadius: '10px',
-            border: "1px solid var(--border)",
-            background: "var(--surface-glass)",
-            fontSize: '14px',
-            color: T.navy,
-            cursor: 'pointer',
-          }}
-        />
-        <input
-          type="date"
-          value={dateTo}
-          onChange={(e) => setDateTo(e.target.value)}
-          style={{
-            padding: '10px 16px',
-            borderRadius: '10px',
-            border: "1px solid var(--border)",
-            background: "var(--surface-glass)",
-            fontSize: '14px',
-            color: T.navy,
-            cursor: 'pointer',
-          }}
-        />
+        <label style={{ display: 'grid', gap: '4px', fontSize: '12px', fontWeight: 600, color: T.slate2 }}>
+          {t('dateFrom')}
+          <input
+            type="date"
+            value={dateFrom}
+            onChange={(e) => setDateFrom(e.target.value)}
+            style={{
+              padding: '10px 16px',
+              borderRadius: '10px',
+              border: "1px solid var(--border)",
+              background: "var(--surface-glass)",
+              fontSize: '14px',
+              color: T.navy,
+              cursor: 'pointer',
+            }}
+          />
+        </label>
+        <label style={{ display: 'grid', gap: '4px', fontSize: '12px', fontWeight: 600, color: T.slate2 }}>
+          {t('dateTo')}
+          <input
+            type="date"
+            value={dateTo}
+            onChange={(e) => setDateTo(e.target.value)}
+            style={{
+              padding: '10px 16px',
+              borderRadius: '10px',
+              border: "1px solid var(--border)",
+              background: "var(--surface-glass)",
+              fontSize: '14px',
+              color: T.navy,
+              cursor: 'pointer',
+            }}
+          />
+        </label>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

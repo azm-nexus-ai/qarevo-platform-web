@@ -352,8 +352,9 @@ export default function AdminExceptionsPage() {
       )}
 
       {/* Filters */}
-      <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+      <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
         <select
+          aria-label={t('filterStatus')}
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           style={{
@@ -373,6 +374,7 @@ export default function AdminExceptionsPage() {
           <option value="closed">{t('closed')}</option>
         </select>
         <select
+          aria-label={t('filterSeverity')}
           value={severityFilter}
           onChange={(e) => setSeverityFilter(e.target.value)}
           style={{
@@ -392,6 +394,7 @@ export default function AdminExceptionsPage() {
           <option value="low">{t('low')}</option>
         </select>
         <select
+          aria-label={t('filterType')}
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
           style={{

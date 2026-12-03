@@ -19,6 +19,7 @@ const SETTINGS = {
   email_notifications: true, sms_notifications: false, push_notifications: true, weekly_reports: false,
   working_hours_start: '09:00', working_hours_end: '17:00', available_days: ['monday', 'tuesday'], two_factor_enabled: false,
 }
+const SECURITY = { password_change_available: true, mfa: { available: false, enabled: false, method: null, message: 'Not configured for this synthetic test.' }, sessions: [], sessions_total: 0 }
 const exception = (id: string, severity: string, status: string) => ({ id, type: 'notification_failed', severity, source: 'synthetic-source', source_type: 'consultation', status, created_at: NOW, details: {} })
 const EXCEPTIONS = { exceptions: [exception('e1', 'critical', 'open'), exception('e2', 'high', 'in_progress'), exception('e3', 'medium', 'resolved'), exception('e4', 'low', 'closed')], total: 4, limit: 20, offset: 0 }
 const STATS = { total: 4, by_status: { open: 1, in_progress: 1, resolved: 1, closed: 1 }, by_severity: { critical: 1, high: 1, medium: 1, low: 1 }, by_type: { notification_failed: 4 } }
@@ -35,6 +36,7 @@ async function prepare(context: BrowserContext, portal: TestPortal) {
     if (path === '/api/v1/doctor/profile') return route.fulfill({ json: { full_name: 'Synthetic Clinician', specialty: 'General Medicine' } })
     if (path === '/api/v1/doctor/messages') return route.fulfill({ json: CONVERSATIONS })
     if (path === '/api/v1/doctor/settings') return route.fulfill({ json: SETTINGS })
+    if (path === '/api/v1/security') return route.fulfill({ json: SECURITY })
     if (path === '/api/v1/admin/exceptions/stats/summary') return route.fulfill({ json: STATS })
     if (path === '/api/v1/admin/exceptions') return route.fulfill({ json: EXCEPTIONS })
     if (path === '/api/v1/admin/system-config') return route.fulfill({ json: CONFIGS })
@@ -44,7 +46,12 @@ async function prepare(context: BrowserContext, portal: TestPortal) {
 
 const PAGES: { portal: TestPortal; path: string; ready: (page: Page) => Promise<void> }[] = [
   { portal: 'doctor', path: '/doctor/messages', ready: page => expect(page.getByText('Synthetic Patient').first()).toBeVisible() },
-  { portal: 'doctor', path: '/doctor/settings', ready: page => expect(page.getByRole('main').getByRole('checkbox').first()).toBeVisible() },
+  { portal: 'doctor', path: '/doctor/settings', ready: async page => {
+    await expect(page.getByRole('switch', { name: 'Email notifications for new appointments' })).toHaveAttribute('aria-checked', 'true')
+    await expect(page.getByRole('switch', { name: 'SMS reminders for scheduled consultations' })).toHaveAttribute('aria-checked', 'false')
+    await expect(page.getByRole('button', { name: 'Mon' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('textbox', { name: 'Email Address' })).toHaveValue('clinician@example.test')
+  } },
   { portal: 'admin', path: '/admin/exceptions', ready: page => expect(page.getByText('synthetic-source').first()).toBeVisible() },
   { portal: 'admin', path: '/admin/system-config', ready: page => expect(page.getByText('booking.window_days')).toBeVisible() },
 ]

@@ -3550,7 +3550,10 @@
     "areYouSureYouWant": "Are you sure you want to close this exception?",
     "failedToCloseException": "Failed to close exception",
     "sourceLine": "Source: {source} ({sourceType})",
-    "assignedTo": "Assigned to: {name}"
+    "assignedTo": "Assigned to: {name}",
+    "filterStatus": "Filter by status",
+    "filterSeverity": "Filter by severity",
+    "filterType": "Filter by type"
   },
   "adminSystemConfig": {
     "sensitive": "SENSITIVE",
@@ -3582,7 +3585,8 @@
     "areYouSureYouWant": "Are you sure you want to delete this config?",
     "failedToDeleteConfig": "Failed to delete config",
     "categoryLine": "Category: {category}",
-    "valueLine": "Value: {value}"
+    "valueLine": "Value: {value}",
+    "filterCategory": "Filter by category"
   },
   "adminDoctors": {
     "accountStatus": "Account status",
@@ -3664,7 +3668,11 @@
     "unableToLoadAuditLogs": "Unable to load audit logs right now.",
     "auditLogsExportedSuccessfully": "Audit logs exported successfully",
     "failedToExportAuditLogs": "Failed to export audit logs",
-    "targetLine": "Target: {target}"
+    "targetLine": "Target: {target}",
+    "filterAction": "Filter by action",
+    "filterTarget": "Filter by target",
+    "dateFrom": "From",
+    "dateTo": "To"
   },
   "specialties": {
     "all": "All",
@@ -4896,7 +4904,10 @@
       "Fri": "Fri",
       "Sat": "Sat",
       "Sun": "Sun"
-    }
+    },
+    "hoursStart": "Start of working hours",
+    "hoursEnd": "End of working hours",
+    "hoursTo": "to"
   },
   "doctorAppointmentList": {
     "loadFailed": "Unable to load appointments. Please try again.",

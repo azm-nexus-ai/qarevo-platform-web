@@ -220,7 +220,8 @@ export default function SystemConfigPage() {
         <div style={{ position: 'relative', flex: 1 }}>
           <Ico p={ICONS.search} size={16} sw={1.6} color={T.slate2} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
           <input
-            type="text"
+            type="search"
+            aria-label={t('searchConfigs')}
             placeholder={t('searchConfigs')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -237,6 +238,7 @@ export default function SystemConfigPage() {
           />
         </div>
         <select
+          aria-label={t('filterCategory')}
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
           style={{
@@ -279,6 +281,12 @@ export default function SystemConfigPage() {
         <div
           role="dialog"
           aria-modal="true"
+          aria-labelledby="config-dialog-title"
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape') return
+            setShowCreateModal(false)
+            setCreateForm({ key: '', value: '', description: '', category: 'general', is_sensitive: false })
+          }}
           style={{
             position: 'fixed',
             inset: 0,
@@ -301,15 +309,17 @@ export default function SystemConfigPage() {
             boxShadow: '0 24px 64px rgba(4,53,77,0.2)',
             padding: '24px',
           }}>
-            <h2 style={{ margin: '0 0 16px', fontSize: '18px', fontWeight: 800, color: T.navy }}>
+            <h2 id="config-dialog-title" style={{ margin: '0 0 16px', fontSize: '18px', fontWeight: 800, color: T.navy }}>
               {t('addSystemConfig')}
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>
-                <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', fontWeight: 600, color: T.navy }}>
+                <label htmlFor="config-key" style={{ display: 'block', marginBottom: '6px', fontSize: '13px', fontWeight: 600, color: T.navy }}>
                   {t('key')}
                 </label>
                 <input
+                  id="config-key"
+                  autoFocus
                   type="text"
                   value={createForm.key}
                   onChange={(e) => setCreateForm({ ...createForm, key: e.target.value })}
@@ -326,10 +336,11 @@ export default function SystemConfigPage() {
                 />
               </div>
               <div>
-                <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', fontWeight: 600, color: T.navy }}>
+                <label htmlFor="config-value" style={{ display: 'block', marginBottom: '6px', fontSize: '13px', fontWeight: 600, color: T.navy }}>
                   {t('value')}
                 </label>
                 <input
+                  id="config-value"
                   type="text"
                   value={String(createForm.value)}
                   onChange={(e) => setCreateForm({ ...createForm, value: e.target.value })}
@@ -346,10 +357,11 @@ export default function SystemConfigPage() {
                 />
               </div>
               <div>
-                <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', fontWeight: 600, color: T.navy }}>
+                <label htmlFor="config-description" style={{ display: 'block', marginBottom: '6px', fontSize: '13px', fontWeight: 600, color: T.navy }}>
                   {t('description')}
                 </label>
                 <input
+                  id="config-description"
                   type="text"
                   value={createForm.description}
                   onChange={(e) => setCreateForm({ ...createForm, description: e.target.value })}
@@ -366,10 +378,11 @@ export default function SystemConfigPage() {
                 />
               </div>
               <div>
-                <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', fontWeight: 600, color: T.navy }}>
+                <label htmlFor="config-category" style={{ display: 'block', marginBottom: '6px', fontSize: '13px', fontWeight: 600, color: T.navy }}>
                   {t('category')}
                 </label>
                 <select
+                  id="config-category"
                   value={createForm.category}
                   onChange={(e) => setCreateForm({ ...createForm, category: e.target.value })}
                   style={{

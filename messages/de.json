@@ -3550,7 +3550,10 @@
     "areYouSureYouWant": "Möchten Sie diese Ausnahme wirklich schließen?",
     "failedToCloseException": "Schließen fehlgeschlagen",
     "sourceLine": "Quelle: {source} ({sourceType})",
-    "assignedTo": "Zugewiesen an: {name}"
+    "assignedTo": "Zugewiesen an: {name}",
+    "filterStatus": "Nach Status filtern",
+    "filterSeverity": "Nach Schweregrad filtern",
+    "filterType": "Nach Typ filtern"
   },
   "adminSystemConfig": {
     "sensitive": "SENSIBEL",
@@ -3582,7 +3585,8 @@
     "areYouSureYouWant": "Möchten Sie diese Konfiguration wirklich löschen?",
     "failedToDeleteConfig": "Löschen fehlgeschlagen",
     "categoryLine": "Kategorie: {category}",
-    "valueLine": "Wert: {value}"
+    "valueLine": "Wert: {value}",
+    "filterCategory": "Nach Kategorie filtern"
   },
   "adminDoctors": {
     "accountStatus": "Kontostatus",
@@ -3664,7 +3668,11 @@
     "unableToLoadAuditLogs": "Die Prüfprotokolle können gerade nicht geladen werden.",
     "auditLogsExportedSuccessfully": "Prüfprotokolle exportiert",
     "failedToExportAuditLogs": "Export der Prüfprotokolle fehlgeschlagen",
-    "targetLine": "Ziel: {target}"
+    "targetLine": "Ziel: {target}",
+    "filterAction": "Nach Aktion filtern",
+    "filterTarget": "Nach Ziel filtern",
+    "dateFrom": "Von",
+    "dateTo": "Bis"
   },
   "specialties": {
     "all": "Alle",
@@ -4896,7 +4904,10 @@
       "Fri": "Fr",
       "Sat": "Sa",
       "Sun": "So"
-    }
+    },
+    "hoursStart": "Beginn der Arbeitszeit",
+    "hoursEnd": "Ende der Arbeitszeit",
+    "hoursTo": "bis"
   },
   "doctorAppointmentList": {
     "loadFailed": "Termine konnten nicht geladen werden. Bitte erneut versuchen.",
