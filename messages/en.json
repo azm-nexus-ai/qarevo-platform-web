@@ -6949,5 +6949,16 @@
   },
   "bookingHelp": {
     "contact": "If this keeps happening, write to <mail>{email}</mail> and include the reference below if one is shown. Please do not send health details by email."
+  },
+  "refusals": {
+    "bookingTimePast": "Choose a future appointment time.",
+    "bookingTimeTaken": "This time overlaps an existing appointment. Choose another available time.",
+    "bookingConflictsExisting": "An appointment already exists at this time with different details. Open your appointments to review it.",
+    "episodeAlreadyBooked": "This care episode already has an appointment. Reschedule the existing appointment instead.",
+    "bookingChanged": "This booking has changed in the meantime. Review your appointments before booking again.",
+    "bookingServiceUnavailable": "Your appointment could not be confirmed because the clinical service is unavailable. Please retry.",
+    "treatingEntityNotBookable": "This booking isn’t possible right now. Choose another doctor, check your insurance details, or contact support.",
+    "treatingEntityRequired": "Choose the practice you want to be treated by.",
+    "selfPayPriceConfirmationRequired": "Confirm the self-pay price before booking."
   }
 }

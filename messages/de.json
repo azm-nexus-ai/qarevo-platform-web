@@ -6949,5 +6949,16 @@
   },
   "bookingHelp": {
     "contact": "Wenn das weiterhin passiert, schreiben Sie an <mail>{email}</mail> und nennen Sie die unten angezeigte Referenz, falls vorhanden. Bitte senden Sie keine Gesundheitsdaten per E-Mail."
+  },
+  "refusals": {
+    "bookingTimePast": "Bitte wählen Sie einen Termin in der Zukunft.",
+    "bookingTimeTaken": "Diese Zeit überschneidet sich mit einem bestehenden Termin. Bitte wählen Sie eine andere freie Zeit.",
+    "bookingConflictsExisting": "Zu dieser Zeit besteht bereits ein Termin mit anderen Angaben. Öffnen Sie Ihre Termine, um ihn zu prüfen.",
+    "episodeAlreadyBooked": "Für diesen Behandlungsfall besteht bereits ein Termin. Bitte verschieben Sie den bestehenden Termin.",
+    "bookingChanged": "Diese Buchung hat sich inzwischen geändert. Bitte prüfen Sie Ihre Termine, bevor Sie erneut buchen.",
+    "bookingServiceUnavailable": "Ihr Termin konnte nicht bestätigt werden, weil der klinische Dienst gerade nicht erreichbar ist. Bitte versuchen Sie es erneut.",
+    "treatingEntityNotBookable": "Diese Buchung ist derzeit nicht möglich. Wählen Sie eine andere Ärztin oder einen anderen Arzt, prüfen Sie Ihre Versicherungsangaben oder wenden Sie sich an den Support.",
+    "treatingEntityRequired": "Bitte wählen Sie die Praxis, von der Sie behandelt werden möchten.",
+    "selfPayPriceConfirmationRequired": "Bitte bestätigen Sie den Selbstzahlerpreis vor der Buchung."
   }
 }

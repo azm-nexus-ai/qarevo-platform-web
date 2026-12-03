@@ -132,3 +132,19 @@ for (const theme of ['light', 'dark'] as const) {
     await expectNoSeriousA11yIssues(page, theme)
   })
 }
+
+test('a booking refusal is explained in the interface language', async ({ page, context, baseURL }) => {
+  const refusal = { detail: { error_code: 'BOOKING_TIME_TAKEN', message: 'This time overlaps an existing appointment. Choose another available time.' } }
+  await prepare(context, { verification_required: false, coverage_type: 'SELF_PAY', entities: [] }, { appointmentStatus: 409, appointmentBody: refusal })
+  await page.goto(review)
+  await page.getByLabel('I have reviewed my synthetic booking information').check()
+  await page.getByRole('button', { name: 'Confirm Appointment', exact: true }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'This time overlaps an existing appointment. Choose another available time.' })).toBeVisible()
+
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
+  await page.goto(review)
+  await page.getByLabel('Ich habe meine synthetischen Buchungsdaten geprüft').check()
+  await page.getByRole('button', { name: 'Termin bestätigen', exact: true }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Diese Zeit überschneidet sich mit einem bestehenden Termin.' })).toBeVisible()
+  await expect(page.getByText('This time overlaps an existing appointment.')).toHaveCount(0)
+})
