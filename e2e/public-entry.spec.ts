@@ -99,8 +99,8 @@ test('sign-in and registration pages point to the other portals', async ({ page 
   await expect(page.locator('a[href="/auth/practice/login"]')).toHaveCount(1)
 })
 
-test('the overview pages read in German', async ({ page, context }) => {
-  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: 'http://127.0.0.1:3100' }])
+test('the overview pages read in German', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
   await page.goto('/for-practices')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bringen Sie Ihre Praxis und Ihre Ärztinnen und Ärzte online')
   await expect(page.getByRole('navigation', { name: 'Hauptnavigation', exact: true }).getByRole('link', { name: 'Für Praxen', exact: true })).toHaveAttribute('aria-current', 'page')
@@ -181,8 +181,8 @@ test('the welcome page shows the care-network orbit, lights the hovered portal a
   expect(await noOverflow(page)).toBe(true)
 })
 
-test('physician registration and the practice gate read fully in German', async ({ page, context }) => {
-  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: 'http://127.0.0.1:3100' }])
+test('physician registration and the practice gate read fully in German', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
   await page.goto('/auth/doctor-register')
   // The form opens on its first step (account); the later steps read in German too (doctor-register-steps.spec).
   await expect(page.getByText('Schritt 1 von 3')).toBeVisible()
@@ -192,7 +192,7 @@ test('physician registration and the practice gate read fully in German', async 
   await expect(page.locator('main')).not.toContainText('could not be reached')
 })
 
-test('the imprint lists the company, register entry and contact in German and English', async ({ page, context }) => {
+test('the imprint lists the company, register entry and contact in German and English', async ({ page, context, baseURL }) => {
   await page.goto('/impressum')
   const main = page.locator('main')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Legal notice (Impressum)')
@@ -202,7 +202,7 @@ test('the imprint lists the company, register entry and contact in German and En
   await expect(main).toContainText('HRB 754092')
   await expect(main.getByRole('link', { name: 'info@qarevohealth.com' })).toHaveAttribute('href', 'mailto:info@qarevohealth.com')
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow')
-  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: 'http://127.0.0.1:3100' }])
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
   await page.reload()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Impressum')
   await expect(page.getByRole('heading', { name: 'Angaben gemäß § 5 DDG' })).toBeVisible()

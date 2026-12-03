@@ -69,9 +69,9 @@ test('other administrators are told the list is for owners, and an outage can be
   await expect(panel.getByRole('listitem')).toHaveCount(25)
 })
 
-test('the panel reads in German', async ({ page, context }) => {
+test('the panel reads in German', async ({ page, context, baseURL }) => {
   await prepare(context)
-  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: 'http://127.0.0.1:3100' }])
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
   await page.goto('/admin/audit')
   const panel = page.getByRole('region', { name: 'Anmeldungen und Kontosicherheit', exact: true })
   await expect(panel.getByRole('listitem').first()).toContainText('Anmeldung fehlgeschlagen')
