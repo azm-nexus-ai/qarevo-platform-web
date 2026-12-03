@@ -2,6 +2,7 @@ import { accountChanged, assertCurrentAccount, readAccountScope, storePortalIden
 import { currentPortal, portalKey, readPortalIdentity, retireLegacyCredentials, type Portal, type PortalIdentity } from '@/lib/portal-scope';
 import { clinicalWriteHeaders } from './clinical-write-version';
 import { notifyProfileChanged, profileRevision } from '@/lib/profile-events';
+import { CLIENT_MESSAGES, translateClientMessage, translateRefusal } from '@/lib/client-errors';
 
 const getBaseUrl = () => typeof window !== 'undefined' ? window.location.origin : (process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8000');
 /** Public session marker only; credentials are held exclusively in HttpOnly cookies. */
@@ -79,20 +80,35 @@ function interfaceIsEnglish(): boolean {
 /**
  * Text for a person to read, or null so the caller shows its own translated message.
  *
- * - Messages this app wrote for people (plain errors, session renewal) are shown.
+ * - Messages this app wrote for people (plain errors, session renewal) are shown, translated when
+ *   lib/client-errors knows them.
  * - Built-in failures ("Failed to fetch", JSON syntax errors, aborted requests, programming errors)
  *   are browser text that explains nothing, so they are never shown.
- * - The API writes its explanations in English. They are shown in the English interface only; the
- *   German interface shows the page's own message, so a reader never meets untranslated text.
- *   Known API error codes are translated by `useApiErrorMessage` (lib/auth-errors).
+ * - An API refusal with a known `error_code` is given in the interface language.
+ * - Other API explanations are English. They are shown in the English interface only; the German
+ *   interface shows the page's own message, so a reader never meets untranslated text.
  */
 export function getApiErrorDetail(error: unknown): string | null {
     if (!(error instanceof ApiError)) {
         if (!error || typeof error !== "object") return null;
         const { name, message } = error as { name?: unknown; message?: unknown };
-        return (name === "Error" || name === "SessionRefreshError") && typeof message === "string" ? message || null : null;
+        return (name === "Error" || name === "SessionRefreshError") && typeof message === "string" && message ? translateClientMessage(message) : null;
     }
-    return interfaceIsEnglish() ? getApiErrorText(error) : null;
+    const refusal = translateRefusal(apiErrorCode(error));
+    if (refusal) return refusal;
+    const text = getApiErrorText(error);
+    if (interfaceIsEnglish()) return text;
+    // Other languages: only wording this client wrote itself has a translation.
+    return text && Object.hasOwn(CLIENT_MESSAGES, text) ? translateClientMessage(text) : null;
+}
+
+/** The API's `error_code` for a refusal, when it sent one. */
+function apiErrorCode(error: ApiError): string | null {
+    try {
+        const detail = (JSON.parse(error.body) as { detail?: unknown })?.detail;
+        const code = detail && typeof detail === "object" && !Array.isArray(detail) ? (detail as { error_code?: unknown }).error_code : null;
+        return typeof code === "string" ? code : null;
+    } catch { return null; }
 }
 
 /**

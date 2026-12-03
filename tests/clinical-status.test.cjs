@@ -15,7 +15,7 @@ function load(file, dependencies = {}) {
   return compiled.exports
 }
 const statuses = load('lib/clinical-status.ts')
-const {medicalUploadError,MAX_MEDICAL_UPLOAD_BYTES} = load('lib/clinical-upload.ts')
+const {medicalUploadError,MAX_MEDICAL_UPLOAD_BYTES} = load('lib/clinical-upload.ts', { '@/lib/client-errors': load('lib/client-errors.ts') })
 const Badge = load('components/ui/ClinicalStatusBadge.tsx', {
   '@/lib/clinical-status': statuses,
   '@/components/patient/PatientPortalPrimitives': {

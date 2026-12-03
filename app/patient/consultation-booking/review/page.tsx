@@ -2,7 +2,6 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { getApiErrorDetail, getApiErrorRequestId } from '@/lib/api'
-import { useRefusalMessage } from '@/lib/auth-errors'
 import BookingHelp from '@/components/patient/BookingHelp'
 
 import Link from 'next/link'
@@ -50,7 +49,6 @@ function doctorToBookingFallback(doctor: PatientDoctor | null) {
 
 function ReviewPageContent() {
   const t = useTranslations('bookingReview'), timeLocale = useLocale().startsWith('de') ? 'de-DE' : 'en'
-  const refusal = useRefusalMessage()
   const router = useRouter()
   const searchParams = useSearchParams()
   const physicianId = searchParams.get('physicianId') ?? searchParams.get('provider_id') ?? ''
@@ -175,7 +173,7 @@ function ReviewPageContent() {
       if (aiDraftJobId) next.set('aiDraftJobId', aiDraftJobId)
       router.push(`/patient/consultation-booking/success?${next.toString()}`)
     } catch (error) {
-      setSubmitError(refusal(error) || getApiErrorDetail(error) || t('confirmFailed'))
+      setSubmitError(getApiErrorDetail(error) || t('confirmFailed'))
       setSubmitFailure({ requestId: getApiErrorRequestId(error) })
     } finally {
       setIsSubmitting(false)

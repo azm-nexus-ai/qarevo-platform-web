@@ -7,6 +7,7 @@ import ProfileAvatar from '@/components/branding/ProfileAvatar'
 import { notifyProfileChanged, subscribeProfileChanges } from '@/lib/profile-events'
 import { isPortalIdentityEvent } from '@/lib/portal-scope'
 import { PROFILE_IMAGE_ACCEPT, ProfileImageError, prepareProfileImage, profileImageFileProblem, type PreparedProfileImage } from '@/lib/profile-image-prepare'
+import { translateClientMessage } from '@/lib/client-errors'
 
 const requests = new Map<string, Promise<{ image: string | null }>>()
 function loadImage() {
@@ -77,10 +78,10 @@ export function ProfileImageEditor({ name }: { name: string }) {
     setError(''); setMessage(''); setConfirmRemove(false)
     if (!file) { setPrepared(null); return }
     const problem = profileImageFileProblem(file)
-    if (problem) { setPrepared(null); setError(problem); clearInput(); return }
+    if (problem) { setPrepared(null); setError(translateClientMessage(problem)); clearInput(); return }
     setPreparing(true)
     try { setPrepared(await prepareProfileImage(file)) }
-    catch (cause) { setPrepared(null); setError(cause instanceof ProfileImageError ? cause.message : t('thisPhotoCouldNotBe')); clearInput() }
+    catch (cause) { setPrepared(null); setError(cause instanceof ProfileImageError ? translateClientMessage(cause.message) : t('thisPhotoCouldNotBe')); clearInput() }
     finally { setPreparing(false) }
   }
 

@@ -1,7 +1,7 @@
 'use client'
 import { useCallback } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { ApiError, getApiErrorDetail } from './api'
+import { ApiError } from './api'
 
 /** The structured parts of an API error, without leaking free text into the UI. */
 export type ApiErrorInfo = { status: number | null; code: string | null; retryAfter: number | null; attemptsRemaining: number | null; approvalPending: boolean }
@@ -84,26 +84,4 @@ export function useApiErrorMessage() {
     if (info.status !== null && english && englishDetail) return englishDetail
     return describe(error)
   }, [describe, english])
-}
-
-/** API refusal codes a patient can meet while booking, mapped to `refusals` messages. */
-const REFUSALS: Record<string, string> = {
-  BOOKING_TIME_PAST: 'bookingTimePast', BOOKING_TIME_TAKEN: 'bookingTimeTaken', BOOKING_CONFLICTS_EXISTING: 'bookingConflictsExisting',
-  EPISODE_ALREADY_BOOKED: 'episodeAlreadyBooked', BOOKING_CHANGED: 'bookingChanged', BOOKING_SERVICE_UNAVAILABLE: 'bookingServiceUnavailable',
-  TREATING_ENTITY_NOT_BOOKABLE: 'treatingEntityNotBookable', TREATING_ENTITY_REQUIRED: 'treatingEntityRequired',
-  SELF_PAY_PRICE_CONFIRMATION_REQUIRED: 'selfPayPriceConfirmationRequired',
-}
-
-/**
- * The reason for a known API refusal in the reader's language, or null for any other error. English
- * keeps the API's own wording (it can be more specific); German uses the translation.
- */
-export function useRefusalMessage() {
-  const t = useTranslations('refusals'), english = useLocale().startsWith('en')
-  return useCallback((error: unknown): string | null => {
-    const code = apiErrorInfo(error).code
-    const key = code ? REFUSALS[code] : undefined
-    if (!key) return null
-    return (english && getApiErrorDetail(error)) || t(key)
-  }, [t, english])
 }

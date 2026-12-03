@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { apiPost, getApiErrorDetail, getPatientBookingAvailability, getPatientBookingSlots, type PatientBookingSlot } from '@/lib/api'
 import { resolveBookingSlot } from '@/lib/booking-slot'
-import { useRefusalMessage } from '@/lib/auth-errors'
 
 type Props = {
   appointment: { id: string; providerId?: string | null; physician: string }
@@ -13,7 +12,7 @@ type Props = {
 }
 
 export default function AppointmentRescheduleDialog({ appointment, onClose, onSaved }: Props) {
-  const t = useTranslations('reschedule'), refusal = useRefusalMessage()
+  const t = useTranslations('reschedule')
   const dialog = useRef<HTMLDialogElement>(null)
   const [dates, setDates] = useState<string[]>([])
   const [date, setDate] = useState('')
@@ -80,7 +79,7 @@ export default function AppointmentRescheduleDialog({ appointment, onClose, onSa
       })
       onSaved()
     } catch (error) {
-      setError(refusal(error) || getApiErrorDetail(error) || t('reschedulingFailedYourExistingAppointment'))
+      setError(getApiErrorDetail(error) || t('reschedulingFailedYourExistingAppointment'))
     } finally { setSaving(false) }
   }
 
