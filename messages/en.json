@@ -6829,5 +6829,8 @@
         "decision": "Cannot be checked from inside the API: confirm in AWS IAM that the administrator key has been replaced by a dedicated least-privilege user."
       }
     }
+  },
+  "bookingHelp": {
+    "contact": "If this keeps happening, write to <mail>{email}</mail> and include the reference below if one is shown. Please do not send health details by email."
   }
 }

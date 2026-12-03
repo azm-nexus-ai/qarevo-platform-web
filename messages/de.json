@@ -6829,5 +6829,8 @@
         "decision": "Aus der API heraus nicht prüfbar: Bestätigen Sie in AWS IAM, dass der Administrator-Schlüssel durch einen eigenen Benutzer mit minimalen Rechten ersetzt wurde."
       }
     }
+  },
+  "bookingHelp": {
+    "contact": "Wenn das weiterhin passiert, schreiben Sie an <mail>{email}</mail> und nennen Sie die unten angezeigte Referenz, falls vorhanden. Bitte senden Sie keine Gesundheitsdaten per E-Mail."
   }
 }

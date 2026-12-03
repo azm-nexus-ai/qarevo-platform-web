@@ -5,7 +5,8 @@ import { appointmentStatusKey } from '@/lib/appointment-status'
 import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { apiGet, getApiErrorDetail } from '@/lib/api'
+import { apiGet, getApiErrorDetail, getApiErrorRequestId } from '@/lib/api'
+import BookingHelp from '@/components/patient/BookingHelp'
 import PatientPortalShell from '@/components/patient/PatientPortalShell'
 import { PATIENT_ROUTES } from '@/constants/patient-navigation'
 import { calendarFile } from '@/lib/calendar-file'
@@ -25,6 +26,7 @@ function SavedBooking({ id }: { id: string }) {
   const [appointment, setAppointment] = useState<SavedAppointment | null>(null)
   const [loading, setLoading] = useState(!!id)
   const [error, setError] = useState('')
+  const [errorRequestId, setErrorRequestId] = useState<string | null>(null)
   const [revision, setRevision] = useState(0)
   useEffect(() => {
     let active = true
@@ -34,7 +36,7 @@ function SavedBooking({ id }: { id: string }) {
         if (!value.id || value.id !== id || !Number.isFinite(Date.parse(value.start_at)) || !Number.isFinite(Date.parse(value.end_at))) throw new Error(t('theSavedAppointmentDetailsAre'))
         if (active) setAppointment(value)
       })
-      .catch(failure => { if (active) setError(getApiErrorDetail(failure) || t('yourSavedBookingCouldNot')) })
+      .catch(failure => { if (active) { setError(getApiErrorDetail(failure) || t('yourSavedBookingCouldNot')); setErrorRequestId(getApiErrorRequestId(failure)) } })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [id, revision, t])
@@ -59,6 +61,7 @@ function SavedBooking({ id }: { id: string }) {
       {loading && <p role='status'>{t('checkingYourSavedAppointment')}</p>}
       {!loading && !id && <p role='alert'>{t('noSavedAppointmentWasSelected')}</p>}
       {error && <div role='alert'><p>{error}</p><button className='mt-4 min-h-11 rounded-xl border border-theme px-4 text-link' onClick={()=>{setError(''); setAppointment(null); setLoading(true); setRevision(value=>value+1)}}>{t('retryLoadingBooking')}</button></div>}
+      {error && <BookingHelp requestId={errorRequestId} />}
       {appointment && <>
         <div className='flex items-start gap-5'>
           <div className='min-w-0 flex-1'>

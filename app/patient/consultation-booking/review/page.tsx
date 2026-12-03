@@ -1,7 +1,8 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import { getApiErrorDetail } from '@/lib/api'
+import { getApiErrorDetail, getApiErrorRequestId } from '@/lib/api'
+import BookingHelp from '@/components/patient/BookingHelp'
 
 import Link from 'next/link'
 import { Suspense, useEffect, useMemo, useState } from 'react'
@@ -82,6 +83,8 @@ function ReviewPageContent() {
   const [entitySelection, setEntitySelection] = useState<EntitySelection>({ ready: false, treatingEntityId: null, confirmedFeeMinor: null, reason: t('checkingTreating') })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
+  // Set only when the server refused or failed the booking: then the patient also gets a way to reach support.
+  const [submitFailure, setSubmitFailure] = useState<{ requestId: string | null } | null>(null)
   const [showPolicy, setShowPolicy] = useState(false)
 
   useEffect(() => {
@@ -149,6 +152,7 @@ function ReviewPageContent() {
     if (!patient || patientError || intake.error || intake.loading) { setSubmitError(patientError || intake.error || t('waitForData')); return }
     setIsSubmitting(true)
     setSubmitError('')
+    setSubmitFailure(null)
 
     try {
       const booking = await createPatientAppointment({
@@ -169,6 +173,7 @@ function ReviewPageContent() {
       router.push(`/patient/consultation-booking/success?${next.toString()}`)
     } catch (error) {
       setSubmitError(getApiErrorDetail(error) || t('confirmFailed'))
+      setSubmitFailure({ requestId: getApiErrorRequestId(error) })
     } finally {
       setIsSubmitting(false)
     }
@@ -440,6 +445,7 @@ function ReviewPageContent() {
                   {submitError}
                 </div>
               )}
+              {submitError && submitFailure && <BookingHelp requestId={submitFailure.requestId} />}
 
               <Link href={backHref} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '100%', marginTop: '10px', color: T.slate2, textDecoration: 'none', fontSize: '13px', fontWeight: 600 }}>
                 <Ico p={ICONS.arrowSm} size={13} sw={2} style={{ transform: 'rotate(180deg)' }} />
