@@ -17,6 +17,7 @@ export const ADMIN_ROUTES = {
   adminUsers: '/admin/admin-users',
   exceptions: '/admin/exceptions',
   systemConfig: '/admin/system-config',
+  pilotReadiness: '/admin/pilot-readiness',
   audit: '/admin/audit',
   clinicalSafety: '/admin/clinical-safety',
   settings: '/admin/settings',
@@ -33,6 +34,7 @@ export const ADMIN_SIDEBAR_ITEMS: AdminNavItem[] = [
   { label: 'Accounts', icon: ICONS.user, href: ADMIN_ROUTES.accounts },
   { label: 'Admin Users', icon: ICONS.shield, href: ADMIN_ROUTES.adminUsers },
   { label: 'Exceptions', icon: ICONS.zap, href: ADMIN_ROUTES.exceptions },
+  { label: 'Pilot Readiness', icon: ICONS.shield, href: ADMIN_ROUTES.pilotReadiness },
   { label: 'System Config', icon: ICONS.cpu, href: ADMIN_ROUTES.systemConfig },
   { label: 'Clinical Safety', icon: ICONS.heart, href: ADMIN_ROUTES.clinicalSafety },
   { label: 'Audit Logs', icon: ICONS.info, href: ADMIN_ROUTES.audit },
@@ -48,6 +50,7 @@ export function isAdminNavActive(pathname: string, href: string) {
   if (href === ADMIN_ROUTES.adminUsers) return pathname.startsWith('/admin/admin-users')
   if (href === ADMIN_ROUTES.exceptions) return pathname.startsWith('/admin/exceptions')
   if (href === ADMIN_ROUTES.systemConfig) return pathname.startsWith('/admin/system-config')
+  if (href === ADMIN_ROUTES.pilotReadiness) return pathname.startsWith('/admin/pilot-readiness')
   if (href === ADMIN_ROUTES.audit) return pathname.startsWith('/admin/audit')
   if (href === ADMIN_ROUTES.clinicalSafety) return pathname.startsWith('/admin/clinical-safety')
   if (href === ADMIN_ROUTES.settings) return pathname.startsWith('/admin/settings')

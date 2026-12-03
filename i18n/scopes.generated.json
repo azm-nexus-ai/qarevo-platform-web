@@ -26,6 +26,7 @@
       "adminDoctors",
       "adminErasure",
       "adminExceptions",
+      "adminPilotReadiness",
       "adminSafety",
       "adminSecurity",
       "adminSettings",

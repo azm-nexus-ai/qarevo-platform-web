@@ -70,7 +70,8 @@
       "settings": "Einstellungen",
       "logout": "Abmelden",
       "notifications": "Benachrichtigungen",
-      "security": "Sicherheit"
+      "security": "Sicherheit",
+      "pilotReadiness": "Pilotbereitschaft"
     },
     "practice": {
       "practiceWorkspace": "Praxisverwaltung",
@@ -6745,6 +6746,88 @@
       "done": "Erledigt",
       "current": "Jetzt",
       "next": "Als Nächstes"
+    }
+  },
+  "adminPilotReadiness": {
+    "title": "Pilotbereitschaft",
+    "description": "Was der Pilot mit echten Patientinnen und Patienten braucht, was schon erfüllt ist und wer als Nächstes handelt. Aus den Einstellungen der Live-API; geheime Werte werden nicht angezeigt.",
+    "refresh": "Aktualisieren",
+    "checksTitle": "Pilot-Freigabe",
+    "loading": "Pilot-Freigabe wird geprüft…",
+    "loadFailed": "Die Pilot-Freigabe konnte nicht geprüft werden.",
+    "unexpected": "Die Antwort zur Pilot-Freigabe hatte nicht das erwartete Format.",
+    "retry": "Erneut versuchen",
+    "forbidden": "Nur Super- und Operations-Administratoren können die Pilot-Freigabe sehen.",
+    "declared": "Echte Patientendaten sind erklärt.",
+    "synthetic": "Diese Umgebung enthält nur synthetische Daten.",
+    "summary": "{ready} erfüllt, {missing} zu erledigen, {decision} warten auf eine Entscheidung.",
+    "deliverable": "Lieferpunkt {number}",
+    "status": {
+      "ready": "Erfüllt",
+      "missing": "Zu erledigen",
+      "decision": "Entscheidung nötig"
+    },
+    "facts": {
+      "provider": "Dienst: {provider}",
+      "region": "Region: {region}",
+      "environment": "Umgebung: {environment}",
+      "drafts": "{count, plural, one {# Dokument ist ein Entwurf} other {# Dokumente sind Entwürfe}}"
+    },
+    "check": {
+      "realPatientData": {
+        "title": "Echte Patientendaten erklärt",
+        "ready": "Diese Umgebung ist für echte Patientendaten erklärt; Datenresidenz und Härtung werden durchgesetzt.",
+        "missing": "Nur synthetische Daten. Setzen Sie REAL_PATIENT_DATA=true und ENVIRONMENT=pilot für API, CWS und AI als letzten Schritt, wenn alle anderen Punkte erfüllt sind.",
+        "decision": "Wartet auf eine Entscheidung."
+      },
+      "dataResidency": {
+        "title": "Daten bleiben in der EU",
+        "ready": "API-Host, Datenbank und alle aktiven AWS-Dienste laufen in einer zulässigen Region.",
+        "missing": "Diese Einstellungen fehlen oder zeigen auf eine unzulässige Region:",
+        "decision": "Wartet auf eine Entscheidung."
+      },
+      "clinicalSafety": {
+        "title": "Klinisches Sicherheitsscreening",
+        "ready": "Das Sicherheitsscreening ist eingeschaltet.",
+        "missing": "Schalten Sie CLINICAL_SAFETY_ENABLED ein, nachdem die Sicherheitstabellen migriert sind.",
+        "decision": "Wartet auf eine Entscheidung."
+      },
+      "videoProvider": {
+        "title": "Zertifizierter Videodienst",
+        "ready": "Ein zertifizierter Videodienst ist angebunden.",
+        "missing": "Kein echter Videodienst ist angebunden; Sprechstunden nutzen den Entwicklungsraum.",
+        "decision": "Ein Dienst ist angebunden. Seine Zertifizierung nach KBV Anlage 31b und der AV-Vertrag müssen noch bestätigt werden."
+      },
+      "legalTexts": {
+        "title": "Endgültige Rechtstexte",
+        "ready": "Plattformvertrag, AV-Vertrag, Patientenbedingungen und Datenschutzhinweise sind endgültig.",
+        "missing": "Rechtstexte fehlen.",
+        "decision": "Die Rechtstexte sind Entwürfe ohne rechtliche Prüfung. Vor dem Pilot werden endgültige Fassungen benötigt."
+      },
+      "accountErasure": {
+        "title": "Aufbewahrung und Kontolöschung",
+        "ready": "Die Löschung nach der Karenzzeit ist eingeschaltet.",
+        "missing": "Die Kontolöschung ist nicht eingerichtet.",
+        "decision": "Die Löschung bleibt aus, bis Aufbewahrungsfristen und die 30-tägige Karenzzeit rechtlich bestätigt sind. Der Probelauf ist verfügbar."
+      },
+      "fileStorage": {
+        "title": "Dokumentenspeicher",
+        "ready": "Patientendokumente werden in einem privaten Bucket gespeichert.",
+        "missing": "Kein Speicher-Bucket ist eingerichtet; Patientinnen und Patienten können keine Dokumente hochladen.",
+        "decision": "Wartet auf eine Entscheidung."
+      },
+      "adminTwoFactor": {
+        "title": "Zwei-Faktor-Anmeldung für Administratoren",
+        "ready": "Authenticator-Apps und Wiederherstellungscodes stehen für die Administrator-Anmeldung bereit.",
+        "missing": "Setzen Sie MFA_SECRET_KEY, damit Administratoren eine Authenticator-App nutzen können.",
+        "decision": "Wartet auf eine Entscheidung."
+      },
+      "awsAccessKey": {
+        "title": "AWS-Zugangsschlüssel mit minimalen Rechten",
+        "ready": "Die API nutzt einen eigenen Schlüssel mit minimalen Rechten.",
+        "missing": "Die API hat keinen AWS-Schlüssel.",
+        "decision": "Aus der API heraus nicht prüfbar: Bestätigen Sie in AWS IAM, dass der Administrator-Schlüssel durch einen eigenen Benutzer mit minimalen Rechten ersetzt wurde."
+      }
     }
   }
 }

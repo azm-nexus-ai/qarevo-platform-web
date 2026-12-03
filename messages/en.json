@@ -70,7 +70,8 @@
       "settings": "Settings",
       "logout": "Logout",
       "notifications": "Notifications",
-      "security": "Security"
+      "security": "Security",
+      "pilotReadiness": "Pilot Readiness"
     },
     "practice": {
       "practiceWorkspace": "Practice workspace",
@@ -6745,6 +6746,88 @@
       "done": "Done",
       "current": "Now",
       "next": "Next"
+    }
+  },
+  "adminPilotReadiness": {
+    "title": "Pilot readiness",
+    "description": "What the pilot with real patients needs, what is already in place and who acts next. Built from the live API settings; no secret values are shown.",
+    "refresh": "Refresh",
+    "checksTitle": "Pilot gate",
+    "loading": "Checking the pilot gate…",
+    "loadFailed": "The pilot gate could not be checked.",
+    "unexpected": "The pilot gate reply was not in the expected format.",
+    "retry": "Try again",
+    "forbidden": "Only super and operations administrators can see the pilot gate.",
+    "declared": "Real patient data is declared.",
+    "synthetic": "This deployment holds synthetic data only.",
+    "summary": "{ready} ready, {missing} to complete, {decision} waiting on a decision.",
+    "deliverable": "Deliverable {number}",
+    "status": {
+      "ready": "Ready",
+      "missing": "To complete",
+      "decision": "Decision needed"
+    },
+    "facts": {
+      "provider": "Provider: {provider}",
+      "region": "Region: {region}",
+      "environment": "Environment: {environment}",
+      "drafts": "{count, plural, one {# document is a draft} other {# documents are drafts}}"
+    },
+    "check": {
+      "realPatientData": {
+        "title": "Real patient data declared",
+        "ready": "This deployment is declared to process real patient data; residency and hardening rules are enforced.",
+        "missing": "Synthetic data only. Set REAL_PATIENT_DATA=true and ENVIRONMENT=pilot on API, CWS and AI as the last step, once every other check is in place.",
+        "decision": "Waiting on a decision."
+      },
+      "dataResidency": {
+        "title": "Data stays in the EU",
+        "ready": "The API host, its database and every enabled AWS service run in an allowed region.",
+        "missing": "These settings are unset or point outside the allowed regions:",
+        "decision": "Waiting on a decision."
+      },
+      "clinicalSafety": {
+        "title": "Clinical safety screen",
+        "ready": "The safety screen is switched on.",
+        "missing": "Switch on CLINICAL_SAFETY_ENABLED after the safety tables are migrated.",
+        "decision": "Waiting on a decision."
+      },
+      "videoProvider": {
+        "title": "Certified video provider",
+        "ready": "A certified video provider is connected.",
+        "missing": "No real video provider is connected; consultations use the development room.",
+        "decision": "A provider is connected. Its certification under KBV Anlage 31b and its data processing agreement still need confirming."
+      },
+      "legalTexts": {
+        "title": "Final legal texts",
+        "ready": "The platform agreement, data processing agreement, patient terms and privacy notice are final.",
+        "missing": "Legal texts are missing.",
+        "decision": "The legal texts are drafts that have not been legally reviewed. Final versions are needed before the pilot."
+      },
+      "accountErasure": {
+        "title": "Retention and account erasure",
+        "ready": "Erasure after the deletion cooling-off period is switched on.",
+        "missing": "Account erasure is not configured.",
+        "decision": "Erasure stays off until retention periods and the 30-day cooling-off are legally confirmed. The dry run is available."
+      },
+      "fileStorage": {
+        "title": "Document storage",
+        "ready": "Patient documents are stored in a private bucket.",
+        "missing": "No storage bucket is configured, so patients cannot upload documents.",
+        "decision": "Waiting on a decision."
+      },
+      "adminTwoFactor": {
+        "title": "Administrator two-factor sign-in",
+        "ready": "Authenticator apps and recovery codes can be used for administrator sign-in.",
+        "missing": "Set MFA_SECRET_KEY so administrators can use an authenticator app.",
+        "decision": "Waiting on a decision."
+      },
+      "awsAccessKey": {
+        "title": "Least-privilege AWS access key",
+        "ready": "The API uses a dedicated least-privilege key.",
+        "missing": "The API has no AWS key.",
+        "decision": "Cannot be checked from inside the API: confirm in AWS IAM that the administrator key has been replaced by a dedicated least-privilege user."
+      }
     }
   }
 }

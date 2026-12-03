@@ -1,5 +1,5 @@
 import {
-  BadgeCheck, Bell, Building2, CalendarClock, CalendarDays, ClipboardList, Cog, FileText, FlaskConical, HeartPulse, KeyRound,
+  BadgeCheck, Bell, Building2, CalendarClock, CalendarDays, ClipboardCheck, ClipboardList, Cog, FileText, FlaskConical, HeartPulse, KeyRound,
   LayoutDashboard, LifeBuoy, MessageSquare, Pill, Receipt, ScrollText, ShieldAlert, ShieldCheck, SlidersHorizontal,
   Stethoscope, UserCog, UserRound, Users, UsersRound, Video,
 } from 'lucide-react'
@@ -56,6 +56,7 @@ export const ADMIN_NAV_GROUPS: PortalNavGroup[] = [
   { title: 'governance', items: [
     { label: 'Exceptions', href: ADMIN_ROUTES.exceptions, icon: ShieldAlert },
     { label: 'Clinical Safety', href: ADMIN_ROUTES.clinicalSafety, icon: HeartPulse },
+    { label: 'Pilot Readiness', href: ADMIN_ROUTES.pilotReadiness, icon: ClipboardCheck },
     { label: 'System Config', href: ADMIN_ROUTES.systemConfig, icon: SlidersHorizontal },
     { label: 'Audit Logs', href: ADMIN_ROUTES.audit, icon: ScrollText },
   ] },
