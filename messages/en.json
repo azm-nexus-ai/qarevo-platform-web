@@ -2475,7 +2475,9 @@
       "missedTitle": "Need a new appointment?",
       "missedText": "This appointment did not take place. You can book a new time with {doctor}.",
       "missedAction": "Book a new appointment"
-    }
+    },
+    "cancelAppointment": "Cancel appointment",
+    "cancelledNotice": "Your appointment is cancelled. No payment or refund was processed. You can book a new time below."
   },
   "patientEpisode": {
     "returnToDashboard": "Return to Dashboard",
