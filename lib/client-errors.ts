@@ -56,6 +56,7 @@ export const CLIENT_MESSAGES: Readonly<Record<string, string>> = {
   'Unexpected sign-in provider destination.': 'socialDestinationUnexpected',
   'No camera was found. You can continue with audio.': 'noCamera',
   'No microphone was found. Connect a microphone and retry.': 'noMicrophone',
+  'The read status could not be confirmed. Please retry.': 'readStatusUnconfirmed',
   'Your session has expired. Please sign in again.': 'sessionExpired',
   'The service returned an unexpected response. Please retry.': 'unexpectedResponse',
   'This record has no usable write version. Reload the saved records, then reopen it before saving or deleting.': 'recordVersionMissing',
