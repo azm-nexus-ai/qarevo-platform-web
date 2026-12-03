@@ -263,7 +263,7 @@ export default function DoctorMessagesPage() {
               ))}
             </div>
           </div>
-          <div style={{ flex: 1, overflowY: 'auto', padding: '12px' }}>
+          <div style={{ flex: 1, overflowY: loading ? 'hidden' : 'auto', padding: '12px' }}>
             {loading ? (
               <LoadingSkeleton label={t('loading')} rows={5} />
             ) : filteredConversations.length === 0 ? (

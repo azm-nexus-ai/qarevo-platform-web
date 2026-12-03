@@ -672,7 +672,7 @@ function MessagesPageInner() {
             </div>
           </div>
 
-          <div className="msg-list-scroll">
+          <div className="msg-list-scroll" style={loading ? { overflowY: 'hidden' } : undefined}>
             {loading ? (
               <LoadingSkeleton label={t('loadingConversations')} rows={5} />
             ) : filteredConversations.length === 0 ? (
