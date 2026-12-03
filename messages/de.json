@@ -2475,7 +2475,9 @@
       "missedTitle": "Brauchen Sie einen neuen Termin?",
       "missedText": "Dieser Termin hat nicht stattgefunden. Sie können einen neuen Termin bei {doctor} buchen.",
       "missedAction": "Neuen Termin buchen"
-    }
+    },
+    "cancelAppointment": "Termin absagen",
+    "cancelledNotice": "Ihr Termin ist abgesagt. Es wurde keine Zahlung oder Erstattung ausgelöst. Unten können Sie einen neuen Termin buchen."
   },
   "patientEpisode": {
     "returnToDashboard": "Zurück zur Übersicht",

@@ -4,7 +4,7 @@ import TileStack3D from '@/components/brand/TileStack3D'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
 import DoctorAvatar from '@/components/cards/DoctorAvatar'
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { T, Sh, Glass } from '@/lib/tokens'
 import { ICONS } from '@/constants/icons'
@@ -13,6 +13,7 @@ import Ico from '@/components/ui/Ico'
 import HoverBtn from '@/components/buttons/HoverBtn'
 import PatientPortalShell from '@/components/patient/PatientPortalShell'
 import AppointmentRescheduleDialog from '@/components/patient/AppointmentRescheduleDialog'
+import AppointmentCancelDialog from '@/components/patient/AppointmentCancelDialog'
 import ReviewModal from '@/components/patient/ReviewModal'
 import { apiGet, apiPost, getApiErrorDetail } from '@/lib/api'
 
@@ -482,44 +483,6 @@ function EmptyState({ tab, onAction }: { tab: Tab; onAction: () => void }) {
 
 // ─── Reschedule Modal ──────────────────────────────────────────────────────────
 
-// ─── Cancel Modal ──────────────────────────────────────────────────────────────
-
-function CancelModal({ appt, onClose, onConfirm }: { appt: Appointment; onClose: () => void; onConfirm: (reason: string) => Promise<void> }) {
-  const t = useTranslations('patientAppointments')
-  const dialog = useRef<HTMLDialogElement>(null)
-  const [reason, setReason] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  useEffect(() => {
-    const element = dialog.current
-    element?.showModal()
-    return () => element?.close()
-  }, [])
-  async function confirm(event: React.FormEvent) {
-    event.preventDefault()
-    if (busy) return
-    setBusy(true); setError('')
-    try { await onConfirm(reason.trim() || t('defaultCancelReason')) }
-    catch (error) { setError(getApiErrorDetail(error) || t('cancelFailed')) }
-    finally { setBusy(false) }
-  }
-  return <dialog ref={dialog} onCancel={event => { if (busy) event.preventDefault(); else onClose() }}
-    aria-labelledby="cancel-appointment-title" className="qarevo-cancel-dialog">
-    <style>{`.qarevo-cancel-dialog { margin: auto; width: min(460px, calc(100% - 24px)); padding: 28px; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); color: var(--ink); } .qarevo-cancel-dialog::backdrop { background: #061b2abb; backdrop-filter: blur(4px); }`}</style>
-    <form onSubmit={confirm} aria-busy={busy}>
-      <h2 id="cancel-appointment-title" className="text-xl font-semibold">{t('cancelAppointment2')}</h2>
-      <p className="mt-3 text-muted">{appt.physician} · {appt.date} · {appt.time}</p>
-      <label htmlFor="cancel-reason" className="mt-5 block font-medium">{t('reasonForCancellationOptional')}</label>
-      <textarea id="cancel-reason" maxLength={500} value={reason} onChange={event => setReason(event.target.value)} className="mt-2 min-h-24 w-full rounded-xl border border-theme bg-surface-subtle p-3" />
-      {error && <p role="alert" className="mt-3 text-red-700 dark:text-red-300">{error}</p>}
-      <div className="mt-5 flex flex-wrap gap-3">
-        <button type="button" disabled={busy} onClick={onClose} className="min-h-11 rounded-xl border border-theme px-4">{t('keepAppointment')}</button>
-        <button type="submit" disabled={busy} className="min-h-11 rounded-xl border border-theme px-4 font-semibold text-red-700 dark:text-red-300">{busy ? t('cancelling') : t('confirmCancel')}</button>
-      </div>
-    </form>
-  </dialog>
-}
-
 // ─── Success toast ─────────────────────────────────────────────────────────────
 
 function Toast({ message, onDismiss }: { message: string; onDismiss: () => void }) {
@@ -835,8 +798,8 @@ function AppointmentsPageInner() {
 
       {/* Cancel modal */}
       {cancelTarget && (
-        <CancelModal
-          appt={cancelTarget}
+        <AppointmentCancelDialog
+          summary={`${cancelTarget.physician} · ${cancelTarget.date} · ${cancelTarget.time}`}
           onClose={() => setCancelTarget(null)}
           onConfirm={handleCancelConfirm}
         />

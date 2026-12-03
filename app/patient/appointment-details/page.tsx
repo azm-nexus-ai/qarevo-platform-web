@@ -7,6 +7,8 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import PatientPortalShell from '@/components/patient/PatientPortalShell'
 import AppointmentRescheduleDialog from '@/components/patient/AppointmentRescheduleDialog'
+import AppointmentCancelDialog from '@/components/patient/AppointmentCancelDialog'
+import { apiPost } from '@/lib/api'
 import { usePatientResource } from '@/lib/use-patient-resource'
 import { calendarFile } from '@/lib/calendar-file'
 import { roomWindow } from '@/lib/appointment-room'
@@ -51,6 +53,8 @@ function AppointmentDetails() {
   const { data: appointment, loading } = resource
   const error = resource.error ? resource.errorMessage || t('yourAppointmentCouldNotBe') : ''
   const [rescheduleFor, setRescheduleFor] = useState<string | null>(null)
+  const [cancelFor, setCancelFor] = useState<string | null>(null)
+  const [cancelledId, setCancelledId] = useState<string | null>(null)
   const active = appointment && ['BOOKED', 'SCHEDULED', 'CONFIRMED'].includes(appointment.status || '')
   const finished = appointment?.status === 'COMPLETED'
   // A visit that did not take place: offer a new time instead of a dead end.
@@ -87,6 +91,15 @@ function AppointmentDetails() {
       ? <Link className="inline-flex min-h-11 items-center rounded-xl border border-theme bg-surface px-4 text-link" href={roomHref}>{t('openVideoRoom')}</Link>
       : <span className="inline-flex min-h-11 items-center rounded-xl border border-dashed border-theme px-4 text-sm text-muted">{room.phase === 'before' ? t('room.opensAt', { time: clock(room.opensAt) }) : t('room.closed')}</span>,
   } : null
+  // The API refuses once the consultation has started; until the room closes the patient may still call it off.
+  const cancellable = active && room?.phase !== 'closed'
+  const cancel = async (reason: string) => {
+    if (!appointment) return
+    await apiPost(`/api/v1/appointments/${encodeURIComponent(appointment.id)}/cancel`, { reason })
+    setCancelFor(null)
+    setCancelledId(appointment.id)
+    resource.retry()
+  }
   const addToCalendar = () => {
     if (!appointment) return
     const url = `${window.location.origin}/patient/appointment-details?appointmentId=${encodeURIComponent(appointment.id)}`
@@ -101,6 +114,7 @@ function AppointmentDetails() {
       {!id && <p>{t('selectAnAppointmentToView')}</p>}
       {error && <div role="alert"><p>{error}</p><button className="mt-4 min-h-11 text-link underline" onClick={() => resource.retry()}>{t('retryLoadingAppointment')}</button></div>}
       {appointment && <>
+        {cancelledId === appointment.id && <p role="status" className="mb-5 rounded-2xl border border-theme bg-surface-subtle p-4">{t('cancelledNotice')}</p>}
         <p className="text-sm font-medium text-muted">{appointmentStatus(appointment.status)}{active && startsIn(appointment.start_at) ? ` · ${t('startsIn', { relative: startsIn(appointment.start_at) as string })}` : ''}</p>
         <h2 className="mt-2 text-2xl font-semibold tracking-tight">{appointment.provider_name || t('assignedClinician')}</h2>
         {appointment.specialty && <p className="mt-2 text-muted">{appointment.specialty}</p>}
@@ -129,6 +143,7 @@ function AppointmentDetails() {
           <div className="mt-5 flex flex-wrap gap-3">
             <button className="min-h-11 rounded-xl border border-theme px-4 text-link" onClick={addToCalendar}>{t('addToCalendar')}</button>
             <button className="min-h-11 rounded-xl border border-theme px-4 text-link" onClick={() => setRescheduleFor(id)}>{t('rescheduleAppointment')}</button>
+            {cancellable && <button className="min-h-11 rounded-xl border border-theme px-4 font-semibold text-red-700 dark:text-red-300" onClick={() => setCancelFor(id)}>{t('cancelAppointment')}</button>}
           </div>
         </div>}
         {finished && <div className="border-t border-theme pt-6">
@@ -152,6 +167,7 @@ function AppointmentDetails() {
       </>}
       <Link className="mt-6 inline-flex min-h-11 items-center text-link underline" href="/patient/appointments">{t('backToAppointments')}</Link>
     </section>
+    {cancelFor === id && appointment && cancellable && <AppointmentCancelDialog summary={`${doctor} · ${formatTime(appointment.start_at)}`} onClose={() => setCancelFor(null)} onConfirm={cancel} />}
     {rescheduleFor === id && appointment && <AppointmentRescheduleDialog appointment={{ id: appointment.id, providerId: appointment.provider_id, physician: appointment.provider_name || t('assignedClinician') }} onClose={() => setRescheduleFor(null)} onSaved={() => { setRescheduleFor(null); resource.retry() }} />}
   </PatientPortalShell>
 }

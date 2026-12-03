@@ -7,13 +7,21 @@ const ID = 'cccccccc-3333-4333-8333-333333333333', CONSULTATION = 'dddddddd-4444
 async function showAppointment(context: BrowserContext, start: Date, minutes = 30, status = 'BOOKED') {
   const identity = await seedPortalSession(context, 'patient')
   const end = new Date(start.getTime() + minutes * 60_000)
+  const state = { status, cancellations: [] as unknown[], refuseNextCancel: false }
   await context.route('**/api/v1/**', route => {
     const path = new URL(route.request().url()).pathname
     if (path.endsWith('/browser-csrf')) return route.fulfill({ json: { csrf_token: 'synthetic-csrf' } })
     if (path.startsWith('/api/v1/session')) return route.fulfill({ json: testSessionTiming(identity) })
-    if (path === `/api/v1/patient/appointments/${ID}`) return route.fulfill({ json: { id: ID, consultation_id: CONSULTATION, provider_id: 'p1', provider_name: 'Dr. Synthetic Doctor', specialty: 'Allgemeinmedizin', start_at: start.toISOString(), end_at: end.toISOString(), time_zone: 'Europe/Berlin', status } })
+    if (path === `/api/v1/patient/appointments/${ID}`) return route.fulfill({ json: { id: ID, consultation_id: CONSULTATION, provider_id: 'p1', provider_name: 'Dr. Synthetic Doctor', specialty: 'Allgemeinmedizin', start_at: start.toISOString(), end_at: end.toISOString(), time_zone: 'Europe/Berlin', status: state.status } })
+    if (path === `/api/v1/appointments/${ID}/cancel` && route.request().method() === 'POST') {
+      state.cancellations.push(route.request().postDataJSON())
+      if (state.refuseNextCancel) { state.refuseNextCancel = false; return route.fulfill({ status: 400, json: { detail: 'A consultation that has started or ended cannot be changed' } }) }
+      state.status = 'CANCELLED'
+      return route.fulfill({ json: { status: 'cancelled', appointment_id: ID } })
+    }
     return route.fulfill({ status: 404, json: { detail: 'No synthetic fixture' } })
   })
+  return state
 }
 const berlin = (value: Date) => value.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })
 const ROOM = `/patient/video-consultation/waiting-room?consultationId=${CONSULTATION}`
@@ -121,4 +129,43 @@ test('a cancelled appointment offers a new time with the same physician instead 
   await expect(page.getByText('This appointment did not take place. You can book a new time with Dr. Synthetic Doctor.')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Book a new appointment' })).toHaveAttribute('href', '/patient/consultation-booking?physicianId=p1&service=video')
   await expect(page.getByRole('heading', { name: 'After your visit' })).toHaveCount(0)
+})
+
+test('the patient cancels from the appointment page, sees a refusal in the dialog, and is then offered a new time', async ({ page, context }) => {
+  const state = await showAppointment(context, new Date(Date.now() + 2 * 86_400_000))
+  state.refuseNextCancel = true
+  await page.goto(`/patient/appointment-details?appointmentId=${ID}`)
+  await page.getByRole('button', { name: 'Cancel appointment', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Cancel appointment?' })
+  await expect(dialog).toContainText('Dr. Synthetic Doctor')
+  await dialog.getByLabel('Reason for cancellation — optional').fill('Synthetic reason')
+  await dialog.getByRole('button', { name: 'Cancel appointment' }).click()
+  // A refusal keeps the dialog open with the API's reason, and the appointment stays booked.
+  await expect(dialog.getByRole('alert')).toHaveText('A consultation that has started or ended cannot be changed')
+  await expect(dialog.getByLabel('Reason for cancellation — optional')).toHaveValue('Synthetic reason')
+  await dialog.getByRole('button', { name: 'Cancel appointment' }).click()
+  await expect(dialog).toBeHidden()
+  expect(state.cancellations).toEqual([{ reason: 'Synthetic reason' }, { reason: 'Synthetic reason' }])
+  await expect(page.getByRole('status').filter({ hasText: 'Your appointment is cancelled.' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Book a new appointment' })).toHaveAttribute('href', '/patient/consultation-booking?physicianId=p1&service=video')
+  await expect(page.getByRole('button', { name: 'Cancel appointment', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Reschedule appointment' })).toHaveCount(0)
+})
+
+test('keeping the appointment closes the dialog without cancelling', async ({ page, context }) => {
+  const state = await showAppointment(context, new Date(Date.now() + 86_400_000))
+  await page.goto(`/patient/appointment-details?appointmentId=${ID}`)
+  await page.getByRole('button', { name: 'Cancel appointment', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Cancel appointment?' })
+  await dialog.getByRole('button', { name: 'Keep appointment' }).click()
+  await expect(dialog).toBeHidden()
+  expect(state.cancellations).toEqual([])
+  await expect(page.getByRole('button', { name: 'Cancel appointment', exact: true })).toBeFocused()
+})
+
+test('once the room has closed the appointment can no longer be cancelled', async ({ page, context }) => {
+  await showAppointment(context, new Date(Date.now() - 2 * 3_600_000))
+  await page.goto(`/patient/appointment-details?appointmentId=${ID}`)
+  await expect(page.getByRole('button', { name: 'Reschedule appointment' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Cancel appointment', exact: true })).toHaveCount(0)
 })
