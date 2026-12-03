@@ -57,10 +57,10 @@ function ConfigCard({ config, onEdit, onDelete }: {
           {config.description || t('noDescription')}
         </p>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: "13px", color: T.slate }}>Category: {config.category}</span>
+          <span style={{ fontSize: "13px", color: T.slate }}>{t('categoryLine', { category: config.category })}</span>
           <span style={{ fontSize: "13px", color: T.slate2 }}>•</span>
           <span style={{ fontSize: "13px", color: T.slate }}>
-            Value: {config.is_sensitive ? '•••••••••' : String(config.value)}
+            {t('valueLine', { value: config.is_sensitive ? '•••••••••' : String(config.value) })}
           </span>
         </div>
       </div>

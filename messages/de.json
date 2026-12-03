@@ -3534,7 +3534,9 @@
     "enterResolutionNotes": "Hinweise zur Lösung eingeben:",
     "failedToResolveException": "Lösen fehlgeschlagen",
     "areYouSureYouWant": "Möchten Sie diese Ausnahme wirklich schließen?",
-    "failedToCloseException": "Schließen fehlgeschlagen"
+    "failedToCloseException": "Schließen fehlgeschlagen",
+    "sourceLine": "Quelle: {source} ({sourceType})",
+    "assignedTo": "Zugewiesen an: {name}"
   },
   "adminSystemConfig": {
     "sensitive": "SENSIBEL",
@@ -3564,7 +3566,9 @@
     "unableToLoadSystemConfig": "Die Systemkonfiguration kann gerade nicht geladen werden.",
     "failedToCreateConfig": "Anlegen fehlgeschlagen",
     "areYouSureYouWant": "Möchten Sie diese Konfiguration wirklich löschen?",
-    "failedToDeleteConfig": "Löschen fehlgeschlagen"
+    "failedToDeleteConfig": "Löschen fehlgeschlagen",
+    "categoryLine": "Kategorie: {category}",
+    "valueLine": "Wert: {value}"
   },
   "adminDoctors": {
     "accountStatus": "Kontostatus",

@@ -3534,7 +3534,9 @@
     "enterResolutionNotes": "Enter resolution notes:",
     "failedToResolveException": "Failed to resolve exception",
     "areYouSureYouWant": "Are you sure you want to close this exception?",
-    "failedToCloseException": "Failed to close exception"
+    "failedToCloseException": "Failed to close exception",
+    "sourceLine": "Source: {source} ({sourceType})",
+    "assignedTo": "Assigned to: {name}"
   },
   "adminSystemConfig": {
     "sensitive": "SENSITIVE",
@@ -3564,7 +3566,9 @@
     "unableToLoadSystemConfig": "Unable to load system config right now.",
     "failedToCreateConfig": "Failed to create config",
     "areYouSureYouWant": "Are you sure you want to delete this config?",
-    "failedToDeleteConfig": "Failed to delete config"
+    "failedToDeleteConfig": "Failed to delete config",
+    "categoryLine": "Category: {category}",
+    "valueLine": "Value: {value}"
   },
   "adminDoctors": {
     "accountStatus": "Account status",

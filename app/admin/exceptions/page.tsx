@@ -1,6 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { TIME_ZONE } from '@/i18n/locale'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { T, Sh } from '@/lib/tokens'
@@ -90,7 +91,7 @@ function ExceptionCard({ exception, onAssign, onResolve, onClose }: {
   onResolve: (id: string) => void
   onClose: (id: string) => void
 }) {
-  const t = useTranslations('adminExceptions');
+  const t = useTranslations('adminExceptions'), locale = useLocale();
   return (
     <div style={{
       background: "var(--surface-glass)",
@@ -109,7 +110,7 @@ function ExceptionCard({ exception, onAssign, onResolve, onClose }: {
           <SeverityBadge severity={exception.severity} />
           <StatusBadge status={exception.status} />
           <span style={{ fontSize: "13px", color: T.slate2 }}>
-            {new Date(exception.created_at).toLocaleString()}
+            {new Date(exception.created_at).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE })}
           </span>
         </div>
         <span style={{ fontSize: "13px", color: T.slate }}>
@@ -120,11 +121,11 @@ function ExceptionCard({ exception, onAssign, onResolve, onClose }: {
       <div>
         <p style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: T.navy }}>{exception.type}</p>
         <p style={{ margin: '4px 0 0', fontSize: '13px', color: T.slate2 }}>
-          Source: {exception.source} ({exception.source_type})
+          {t('sourceLine', { source: exception.source, sourceType: exception.source_type })}
         </p>
         {exception.assigned_to_name && (
           <p style={{ margin: '4px 0 0', fontSize: '13px', color: T.slate }}>
-            Assigned to: {exception.assigned_to_name}
+            {t('assignedTo', { name: exception.assigned_to_name })}
           </p>
         )}
       </div>

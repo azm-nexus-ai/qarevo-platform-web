@@ -1,0 +1,70 @@
+import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+import { seedPortalSession, testSessionTiming, type TestPortal } from './helpers/portal-session'
+import { expectNoSeriousA11yIssues, presetTheme } from './helpers/axe'
+
+/**
+ * Older physician and administrator pages with synthetic data: no serious WCAG 2.1 AA issues in either
+ * theme, and no sideways scrolling on a 320px phone. Synthetic data only.
+ */
+const NOW = '2030-07-10T08:00:00Z'
+const message = (id: string, senderId: string, text: string, isRead: boolean) => ({ id, senderId, type: 'text', text, timestamp: NOW, isRead })
+const CONVERSATIONS = { conversations: [{
+  id: 'synthetic-conversation', contactId: 'synthetic-patient', contactName: 'Synthetic Patient', contactRole: 'Patient', contactType: 'Patient',
+  isOnline: false, presence: 'offline', lastSeenLabel: null, isPinned: false, lastMessage: 'Synthetic question about the follow-up.',
+  lastMessageTime: NOW, unreadCount: 1, context: null,
+  messages: [message('m1', 'synthetic-patient', 'Synthetic question about the follow-up.', false), message('m2', 'synthetic-clinician', 'Synthetic answer.', true)],
+}], total_count: 1, page: 1, page_size: 20, has_next: false, has_previous: false }
+const SETTINGS = {
+  user_id: 'synthetic-clinician', provider_id: 'synthetic-doctor-provider', email: 'clinician@example.test', phone: null,
+  email_notifications: true, sms_notifications: false, push_notifications: true, weekly_reports: false,
+  working_hours_start: '09:00', working_hours_end: '17:00', available_days: ['monday', 'tuesday'], two_factor_enabled: false,
+}
+const exception = (id: string, severity: string, status: string) => ({ id, type: 'notification_failed', severity, source: 'synthetic-source', source_type: 'consultation', status, created_at: NOW, details: {} })
+const EXCEPTIONS = { exceptions: [exception('e1', 'critical', 'open'), exception('e2', 'high', 'in_progress'), exception('e3', 'medium', 'resolved'), exception('e4', 'low', 'closed')], total: 4, limit: 20, offset: 0 }
+const STATS = { total: 4, by_status: { open: 1, in_progress: 1, resolved: 1, closed: 1 }, by_severity: { critical: 1, high: 1, medium: 1, low: 1 }, by_type: { notification_failed: 4 } }
+const config = (key: string, category: string, value: unknown, sensitive = false) => ({ config_id: key, key, value, description: 'Synthetic setting', category, is_sensitive: sensitive, created_at: NOW })
+const CONFIGS = { configs: [config('booking.window_days', 'booking', 30), config('features.voice_search', 'features', false), config('email.relay_password', 'email', '********', true)],
+  total_count: 3, filtered_count: 3, page: 1, page_size: 20, has_next: false, has_previous: false }
+
+async function prepare(context: BrowserContext, portal: TestPortal) {
+  const identity = await seedPortalSession(context, portal, portal === 'doctor' ? { user_id: 'synthetic-clinician' } : {})
+  await context.route('**/api/v1/**', route => {
+    const path = new URL(route.request().url()).pathname
+    if (path.endsWith('/browser-csrf')) return route.fulfill({ json: { csrf_token: 'synthetic-csrf' } })
+    if (path.startsWith('/api/v1/session')) return route.fulfill({ json: testSessionTiming(identity) })
+    if (path === '/api/v1/doctor/profile') return route.fulfill({ json: { full_name: 'Synthetic Clinician', specialty: 'General Medicine' } })
+    if (path === '/api/v1/doctor/messages') return route.fulfill({ json: CONVERSATIONS })
+    if (path === '/api/v1/doctor/settings') return route.fulfill({ json: SETTINGS })
+    if (path === '/api/v1/admin/exceptions/stats/summary') return route.fulfill({ json: STATS })
+    if (path === '/api/v1/admin/exceptions') return route.fulfill({ json: EXCEPTIONS })
+    if (path === '/api/v1/admin/system-config') return route.fulfill({ json: CONFIGS })
+    return route.fulfill({ status: 404, json: { detail: 'No synthetic fixture.' } })
+  })
+}
+
+const PAGES: { portal: TestPortal; path: string; ready: (page: Page) => Promise<void> }[] = [
+  { portal: 'doctor', path: '/doctor/messages', ready: page => expect(page.getByText('Synthetic Patient').first()).toBeVisible() },
+  { portal: 'doctor', path: '/doctor/settings', ready: page => expect(page.getByRole('main').getByRole('checkbox').first()).toBeVisible() },
+  { portal: 'admin', path: '/admin/exceptions', ready: page => expect(page.getByText('synthetic-source').first()).toBeVisible() },
+  { portal: 'admin', path: '/admin/system-config', ready: page => expect(page.getByText('booking.window_days')).toBeVisible() },
+]
+
+for (const { portal, path, ready } of PAGES) {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`${path} has no serious accessibility issues (${theme})`, async ({ page, context }) => {
+      await presetTheme(context, theme)
+      await prepare(context, portal)
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.goto(path)
+      await ready(page)
+      await expectNoSeriousA11yIssues(page, theme)
+    })
+  }
+  test(`${path} fits a 320px phone`, async ({ page, context }) => {
+    await prepare(context, portal)
+    await page.setViewportSize({ width: 320, height: 800 })
+    await page.goto(path)
+    await ready(page)
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
+  })
+}
