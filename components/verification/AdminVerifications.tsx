@@ -109,7 +109,7 @@ function DetailView({ data, refresh }: { data: Detail; refresh: () => void }) {
         <li>{t('admin.finalApproval', { value: submission.second_approved_at ? `${new Date(submission.second_approved_at).toLocaleString(dateLocale)} — ${submission.second_approval_reason ?? ''}` : t('admin.pending') })}</li>
         {submission.rejected_at && <li>{t('admin.changesRequestedAt', { time: new Date(submission.rejected_at).toLocaleString(dateLocale), reason: submission.rejection_reason ?? '' })}</li>}
       </ol>
-      <p className='mt-3 text-sm text-secondary'>Eligibility once verified: {submission.public_insurance_eligible ? t('admin.patientsAll') : t('admin.patientsPrivate')}.</p>
+      <p className='mt-3 text-sm text-secondary'>{t('admin.eligibilityOnceVerified', { patients: submission.public_insurance_eligible ? t('admin.patientsAll') : t('admin.patientsPrivate') })}</p>
     </PortalCard>
 
     <PortalCard>

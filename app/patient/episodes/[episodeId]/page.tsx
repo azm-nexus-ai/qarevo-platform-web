@@ -1,6 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { TIME_ZONE } from '@/i18n/locale'
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { T, Sh } from '@/lib/tokens'
@@ -19,7 +20,7 @@ import Ico from '@/components/ui/Ico'
 import PatientPortalShell from '@/components/patient/PatientPortalShell'
 
 export default function PatientEpisodeDetailPage() {
-  const t = useTranslations('patientEpisode')
+  const t = useTranslations('patientEpisode'), locale = useLocale()
   const params = useParams()
   const router = useRouter()
   const episodeId = params.episodeId as string
@@ -272,7 +273,7 @@ export default function PatientEpisodeDetailPage() {
                   )}
                   {field.verified_at && (
                     <p style={{ margin: '4px 0 0', fontSize: "13px", color: T.slate2 }}>
-                      Verified on {new Date(field.verified_at).toLocaleString()}
+                      {t('verifiedOn', { time: new Date(field.verified_at).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE }) })}
                     </p>
                   )}
                 </div>
@@ -311,7 +312,7 @@ export default function PatientEpisodeDetailPage() {
                   </p>
                   {event.reason && (
                     <p style={{ margin: '0 0 8px', fontSize: '13px', color: T.slate }}>
-                      Reason: {event.reason}
+                      {t('reasonLine', { reason: event.reason })}
                     </p>
                   )}
                   {(event.from_status || event.to_status) && (

@@ -740,7 +740,8 @@
       "subjectHint": " (Betreff: „Bestätigen Sie Ihre E-Mail-Adresse“).",
       "arrivalResumed": "Willkommen zurück: Ihre Registrierung ist gespeichert. Bestätigen Sie Ihre E-Mail-Adresse, um dort fortzufahren, wo Sie aufgehört haben.",
       "arrivalUnsent": "Ihr Konto ist angelegt, aber wir konnten den Code gerade nicht senden. Fordern Sie unten einen neuen Code an.",
-      "arrivalFromSignIn": "Bestätigen Sie Ihre E-Mail-Adresse, um sich anzumelden. Verwenden Sie den zuletzt gesendeten Code oder fordern Sie unten einen neuen an."
+      "arrivalFromSignIn": "Bestätigen Sie Ihre E-Mail-Adresse, um sich anzumelden. Verwenden Sie den zuletzt gesendeten Code oder fordern Sie unten einen neuen an.",
+      "resendIn": "Erneut senden in {seconds} s"
     },
     "resetPassword": {
       "securityFirst": "Sicherheit zuerst.",
@@ -899,7 +900,8 @@
       "verificationEmailRequestedCheckYour": "Bestätigungs-E-Mail angefordert. Prüfen Sie Ihren Posteingang und den Spam-Ordner.",
       "verifyYourIdentity": "Identität bestätigen",
       "change": "Ändern",
-      "digitLabel": "Ziffer {number} von 6"
+      "digitLabel": "Ziffer {number} von 6",
+      "resendIn": "Erneut senden in {seconds} s"
     },
     "accountCreated": {
       "welcomeToYourCareJourney": "Willkommen bei Qarevo Health.",
@@ -1106,7 +1108,9 @@
     "aiReady": "KI BEREIT",
     "noAiDraft": "KEIN KI-ENTWURF",
     "nobodyWaiting": "Niemand wartet",
-    "openWaitingQueue": "Warteschlange öffnen"
+    "openWaitingQueue": "Warteschlange öffnen",
+    "noRecentAppointments": "Keine aktuellen Termine",
+    "noRecentConsultations": "Keine aktuellen Konsultationen"
   },
   "adminDashboard": {
     "operationalStatus": "Betriebsstatus",
@@ -1132,7 +1136,8 @@
     "unableToLoadDashboardData": "Die Übersichtsdaten können gerade nicht geladen werden.",
     "newPatients7Days": "{count, plural, one {# neue Patientin bzw. neuer Patient in den letzten 7 Tagen} other {# neue Patientinnen und Patienten in den letzten 7 Tagen}}",
     "verifiedCount": "Verifiziert: {count}",
-    "pendingCount": "{count} ausstehend"
+    "pendingCount": "{count} ausstehend",
+    "activityPeriod": "{days, plural, one {Letzter Tag} other {Letzte # Tage}} ({from} – {to})"
   },
   "patientAppointments": {
     "startsIn": "Beginnt in",
@@ -1794,7 +1799,8 @@
         "sub": "Antworten und Kontakt",
         "keywords": "hilfe support frage fragen kontakt problem"
       }
-    }
+    },
+    "careProgressAverage": "Der erfasste Fortschritt liegt im Mittel bei {percent} % über {count, plural, one {# Plan} other {# Pläne}}. Für andere Pläne wird kein Fortschritt angenommen."
   },
   "onboarding": {
     "medical": {
@@ -2502,7 +2508,9 @@
     "viewYourEpisodeDetailsIntake": "Sehen Sie Falldetails, Anamnese und klinischen Verlauf.",
     "failedToLoadEpisodeData": "Die Falldaten konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
     "episodeNotFound": "Behandlungsfall nicht gefunden",
-    "notSet": "Nicht angegeben"
+    "notSet": "Nicht angegeben",
+    "verifiedOn": "Bestätigt am {time}",
+    "reasonLine": "Grund: {reason}"
   },
   "patientSettings": {
     "cancel": "Abbrechen",
@@ -2989,7 +2997,8 @@
     "removeUnconfirmed": "Das Ergebnis des Entfernens konnte nicht bestätigt werden. Versuchen Sie es mit demselben Dokument erneut.",
     "refreshing": "Unterlagen werden aktualisiert…",
     "refresh": "Unterlagen aktualisieren",
-    "previewNamed": "Vorschau: {title}"
+    "previewNamed": "Vorschau: {title}",
+    "previewType": "Vorschau ({type})"
   },
   "doctorAppointment": {
     "loadingAppointmentDetails": "Termindetails werden geladen…",
@@ -3176,7 +3185,12 @@
     "reviewStale": "Die Prüfung war für die ausgewählte Datei bereits erfasst, die nicht mehr aktuell ist. Prüfen Sie den aktualisierten Auftrag, bevor Sie fortfahren.",
     "labResult": "Laborbefund",
     "accessLostDraft": "Der frühere Auftrag wurde möglicherweise gespeichert, aber der Zugriff ging vor der Bestätigung verloren. Laden Sie die gespeicherten Aufträge neu und verwerfen Sie diesen unbestätigten Entwurf ausdrücklich, bevor Sie einen neuen anlegen.",
-    "detailsDiffer": "Diese Angaben weichen von der unbestätigten Anlage ab. Stellen Sie die ursprünglichen Angaben wieder her, um es erneut zu versuchen, oder aktualisieren und prüfen Sie die gespeicherten Aufträge und verwerfen Sie diesen Entwurf ausdrücklich."
+    "detailsDiffer": "Diese Angaben weichen von der unbestätigten Anlage ab. Stellen Sie die ursprünglichen Angaben wieder her, um es erneut zu versuchen, oder aktualisieren und prüfen Sie die gespeicherten Aufträge und verwerfen Sie diesen Entwurf ausdrücklich.",
+    "categoryLine": "Kategorie: {category}",
+    "recommendedDateLine": "Empfohlenes Datum: {date}",
+    "recommendedLabLine": "Empfohlenes Labor: {lab}",
+    "resultLine": "Befund: {file}",
+    "reasonLine": "Grund: {reason}"
   },
   "doctorProfile": {
     "serviceType": "Art der Leistung",
@@ -3649,7 +3663,8 @@
     "noAuditLogsFound": "Keine Prüfprotokolle gefunden",
     "unableToLoadAuditLogs": "Die Prüfprotokolle können gerade nicht geladen werden.",
     "auditLogsExportedSuccessfully": "Prüfprotokolle exportiert",
-    "failedToExportAuditLogs": "Export der Prüfprotokolle fehlgeschlagen"
+    "failedToExportAuditLogs": "Export der Prüfprotokolle fehlgeschlagen",
+    "targetLine": "Ziel: {target}"
   },
   "specialties": {
     "all": "Alle",
@@ -5035,7 +5050,12 @@
     "consultations": "Sprechstunden",
     "next": "Weiter",
     "previous": "Zurück",
-    "searchPatients": "Patienten suchen…"
+    "searchPatients": "Patienten suchen…",
+    "genderFemale": "Weiblich",
+    "genderMale": "Männlich",
+    "genderOther": "Divers",
+    "ageYears": "{age, plural, one {# Jahr} other {# Jahre}}",
+    "lastVisit": "Letzter Besuch: {date}"
   },
   "patientDirectory": {
     "selectPatient": "Patient/in auswählen",
@@ -5333,7 +5353,8 @@
       "auditNote": "Wird im Prüfprotokoll erfasst. Keine klinischen Angaben.",
       "approveConfirm": "Ich habe jedes Dokument mit den angegebenen Daten abgeglichen.",
       "rejectConfirm": "Die Einreichung soll korrigiert und erneut eingereicht werden.",
-      "saving": "Entscheidung wird gespeichert…"
+      "saving": "Entscheidung wird gespeichert…",
+      "eligibilityOnceVerified": "Nach der Verifizierung buchbar für: {patients}."
     }
   },
   "independentPractice": {
@@ -5403,7 +5424,8 @@
     "uploadedByPatient": "Von Ihnen hochgeladen",
     "uploadedByCareTeam": "Vom Behandlungsteam hochgeladen",
     "uploadSourceUnavailable": "Herkunft nicht verfügbar",
-    "expiresAt": "Dieser Download-Link läuft am <stamp>{time}</stamp> ab. Dateien werden aus Datenschutzgründen mit einem neutralen Namen gespeichert. Fordern Sie nach Ablauf einen neuen Link an."
+    "expiresAt": "Dieser Download-Link läuft am <stamp>{time}</stamp> ab. Dateien werden aus Datenschutzgründen mit einem neutralen Namen gespeichert. Fordern Sie nach Ablauf einen neuen Link an.",
+    "download": "{kind} herunterladen"
   },
   "reschedule": {
     "thisAppointmentHasNoAssigned": "Diesem Termin ist keine Ärztin und kein Arzt zugeordnet. Wenden Sie sich zum Verschieben an den Support.",

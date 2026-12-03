@@ -88,6 +88,7 @@ function StatCard({ title, value, icon, color, href, onNavigate, note }: { title
 }
 
 function ActivityCard({ title, items, type, onNavigate }: { title: string; items: ActivityItem[]; type: 'appointments' | 'consultations'; onNavigate: (href: string) => void }) {
+  const t = useTranslations('doctorDashboard')
   const handleClick = (item: ActivityItem) => {
     if (isRecentAppointment(item)) {
       onNavigate(`/doctor/appointments/${item.appointment_id}`)
@@ -111,7 +112,7 @@ function ActivityCard({ title, items, type, onNavigate }: { title: string; items
       </div>
       <div style={{ padding: '16px 24px 24px' }}>
         {items.length === 0 ? (
-          <div style={{ padding: '32px', textAlign: 'center', color: T.slate2, fontSize: '13px' }}>No recent {type}</div>
+          <div style={{ padding: '32px', textAlign: 'center', color: T.slate2, fontSize: '13px' }}>{t(type === 'appointments' ? 'noRecentAppointments' : 'noRecentConsultations')}</div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {items.map((item) => (

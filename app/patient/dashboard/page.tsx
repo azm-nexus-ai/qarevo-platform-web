@@ -1703,7 +1703,7 @@ export default function PatientDashboardPage() {
                   <div style={{ marginBottom: '8px', height: '8px', borderRadius: '999px', background: "var(--surface-hover)", overflow: 'hidden' }}>
                     <div style={{ width: `${careProgress}%`, height: '100%', borderRadius: 'inherit', background: 'linear-gradient(90deg, #20B5DF 0%, var(--primary-end) 100%)' }} />
                   </div>
-                  <p style={{ margin: 0, fontSize: '13px', color: T.slate, lineHeight: 1.55 }}>Recorded progress averages {careProgress}% across {recordedPlanProgress.length} plan(s). No progress is inferred for other plans.</p>
+                  <p style={{ margin: 0, fontSize: '13px', color: T.slate, lineHeight: 1.55 }}>{t('careProgressAverage', { percent: careProgress, count: recordedPlanProgress.length })}</p>
                 </div>
               ) : (
                 <EmptyState>{t('noCarePlanProgressYet')}</EmptyState>

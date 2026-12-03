@@ -740,7 +740,8 @@
       "subjectHint": " (subject: \"Confirm your email address\").",
       "arrivalResumed": "Welcome back: your registration is saved. Confirm your email address to continue where you left off.",
       "arrivalUnsent": "Your account is created, but we could not send the code just now. Request a new code below.",
-      "arrivalFromSignIn": "Confirm your email address to sign in. Use the latest code we sent you, or request a new one below."
+      "arrivalFromSignIn": "Confirm your email address to sign in. Use the latest code we sent you, or request a new one below.",
+      "resendIn": "Resend in {seconds} s"
     },
     "resetPassword": {
       "securityFirst": "Security first.",
@@ -899,7 +900,8 @@
       "verificationEmailRequestedCheckYour": "Verification email requested. Check your inbox and spam folder.",
       "verifyYourIdentity": "Verify Your Identity",
       "change": "Change",
-      "digitLabel": "Digit {number} of 6"
+      "digitLabel": "Digit {number} of 6",
+      "resendIn": "Resend in {seconds} s"
     },
     "accountCreated": {
       "welcomeToYourCareJourney": "Welcome to your care journey.",
@@ -1106,7 +1108,9 @@
     "aiReady": "AI READY",
     "noAiDraft": "NO AI DRAFT",
     "nobodyWaiting": "Nobody is waiting",
-    "openWaitingQueue": "Open the waiting queue"
+    "openWaitingQueue": "Open the waiting queue",
+    "noRecentAppointments": "No recent appointments",
+    "noRecentConsultations": "No recent consultations"
   },
   "adminDashboard": {
     "operationalStatus": "Operational Status",
@@ -1132,7 +1136,8 @@
     "unableToLoadDashboardData": "Unable to load dashboard data right now.",
     "newPatients7Days": "{count, plural, one {# new patient in the last 7 days} other {# new patients in the last 7 days}}",
     "verifiedCount": "Verified: {count}",
-    "pendingCount": "{count} pending"
+    "pendingCount": "{count} pending",
+    "activityPeriod": "{days, plural, one {Last day} other {Last # days}} ({from} – {to})"
   },
   "patientAppointments": {
     "startsIn": "Starts in",
@@ -1794,7 +1799,8 @@
         "sub": "Answers and contact",
         "keywords": "help support question faq contact problem"
       }
-    }
+    },
+    "careProgressAverage": "Recorded progress averages {percent}% across {count, plural, one {# plan} other {# plans}}. No progress is inferred for other plans."
   },
   "onboarding": {
     "medical": {
@@ -2502,7 +2508,9 @@
     "viewYourEpisodeDetailsIntake": "View your episode details, intake information, and clinical timeline.",
     "failedToLoadEpisodeData": "Failed to load episode data. Please try again.",
     "episodeNotFound": "Episode not found",
-    "notSet": "Not set"
+    "notSet": "Not set",
+    "verifiedOn": "Verified on {time}",
+    "reasonLine": "Reason: {reason}"
   },
   "patientSettings": {
     "cancel": "Cancel",
@@ -2989,7 +2997,8 @@
     "removeUnconfirmed": "The removal outcome could not be confirmed. Retry this same record.",
     "refreshing": "Refreshing records…",
     "refresh": "Refresh records",
-    "previewNamed": "{title} preview"
+    "previewNamed": "{title} preview",
+    "previewType": "Preview ({type})"
   },
   "doctorAppointment": {
     "loadingAppointmentDetails": "Loading appointment details...",
@@ -3176,7 +3185,12 @@
     "reviewStale": "The review acknowledgement was already recorded for the selected file, which is no longer current. Review the refreshed order before continuing.",
     "labResult": "Lab result",
     "accessLostDraft": "The earlier order may have been saved, but access was lost before confirmation. Reload the saved orders and explicitly discard this unconfirmed draft before creating another order.",
-    "detailsDiffer": "These details differ from the unconfirmed creation. Restore its original details to retry, or refresh and review the saved orders, then explicitly discard this draft before starting a new creation."
+    "detailsDiffer": "These details differ from the unconfirmed creation. Restore its original details to retry, or refresh and review the saved orders, then explicitly discard this draft before starting a new creation.",
+    "categoryLine": "Category: {category}",
+    "recommendedDateLine": "Recommended date: {date}",
+    "recommendedLabLine": "Recommended lab: {lab}",
+    "resultLine": "Result: {file}",
+    "reasonLine": "Reason: {reason}"
   },
   "doctorProfile": {
     "serviceType": "Service Type",
@@ -3649,7 +3663,8 @@
     "noAuditLogsFound": "No audit logs found",
     "unableToLoadAuditLogs": "Unable to load audit logs right now.",
     "auditLogsExportedSuccessfully": "Audit logs exported successfully",
-    "failedToExportAuditLogs": "Failed to export audit logs"
+    "failedToExportAuditLogs": "Failed to export audit logs",
+    "targetLine": "Target: {target}"
   },
   "specialties": {
     "all": "All",
@@ -5035,7 +5050,12 @@
     "consultations": "Consultations",
     "next": "Next",
     "previous": "Previous",
-    "searchPatients": "Search patients..."
+    "searchPatients": "Search patients...",
+    "genderFemale": "Female",
+    "genderMale": "Male",
+    "genderOther": "Diverse",
+    "ageYears": "{age, plural, one {# year} other {# years}}",
+    "lastVisit": "Last visit: {date}"
   },
   "patientDirectory": {
     "selectPatient": "Select Patient",
@@ -5333,7 +5353,8 @@
       "auditNote": "Recorded in the audit log. Do not include clinical information.",
       "approveConfirm": "I checked every document against the declared details.",
       "rejectConfirm": "The applicant should correct the submission and submit again.",
-      "saving": "Saving decision…"
+      "saving": "Saving decision…",
+      "eligibilityOnceVerified": "Eligibility once verified: {patients}."
     }
   },
   "independentPractice": {
@@ -5403,7 +5424,8 @@
     "uploadedByPatient": "Uploaded by patient",
     "uploadedByCareTeam": "Uploaded by care team",
     "uploadSourceUnavailable": "Upload source unavailable",
-    "expiresAt": "This download link expires at <stamp>{time}</stamp>. Files download with a generic name for privacy. Request a new link after it expires."
+    "expiresAt": "This download link expires at <stamp>{time}</stamp>. Files download with a generic name for privacy. Request a new link after it expires.",
+    "download": "Download {kind}"
   },
   "reschedule": {
     "thisAppointmentHasNoAssigned": "This appointment has no assigned clinician. Contact support to reschedule.",

@@ -1,6 +1,6 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { T, Sh } from '@/lib/tokens'
@@ -9,6 +9,7 @@ import Ico from '@/components/ui/Ico'
 import WorkflowDeliveryCard from '@/components/admin/WorkflowDeliveryCard'
 import ClinicalNotificationDeliveryCard from '@/components/admin/ClinicalNotificationDeliveryCard'
 import PilotGateCard from '@/components/admin/PilotGateCard'
+import { TIME_ZONE } from '@/i18n/locale'
 import {
   clearPortalSession,
   getAdminDashboardOverview,
@@ -124,7 +125,8 @@ function HealthCard({ data }: { data: AdminDashboardHealth }) {
 }
 
 function ActivityCard({ data }: { data: AdminDashboardActivity }) {
-  const t = useTranslations('adminDashboard')
+  const t = useTranslations('adminDashboard'), locale = useLocale()
+  const day = (value: string) => new Date(value).toLocaleDateString(locale, { timeZone: TIME_ZONE })
   return (
     <div style={{
       background: "var(--surface-glass)",
@@ -138,7 +140,7 @@ function ActivityCard({ data }: { data: AdminDashboardActivity }) {
       <div style={{ marginBottom: '16px' }}>
         <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, letterSpacing: '-0.02em', color: T.navy }}>{t('activity')}</h3>
         <p style={{ margin: '4px 0 0', fontSize: "13px", color: T.slate2 }}>
-          Last {data.period_days} days ({new Date(data.date_from).toLocaleDateString()} - {new Date(data.date_to).toLocaleDateString()})
+          {t('activityPeriod', { days: data.period_days, from: day(data.date_from), to: day(data.date_to) })}
         </p>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 130px), 1fr))', gap: '16px' }}>

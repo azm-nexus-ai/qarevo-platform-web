@@ -766,7 +766,7 @@ function MedicalRecordsPageInner() {
                       base={{ padding: '0 14px', minHeight: '36px', borderRadius: '10px', border: 'none', background: 'rgba(32,181,223,0.1)', color: T.link, fontSize: "13px", fontWeight: 700, cursor: 'pointer' }}
                       on={{ background: 'rgba(32,181,223,0.15)', transform: 'translateY(-1px)' }}
                     >
-                      Preview {record.fileType ? `(${record.fileType})` : ''}
+                      {record.fileType ? t('previewType', { type: record.fileType }) : t('preview')}
                     </HoverBtn>
                   )}
                   {record.canDownload && (

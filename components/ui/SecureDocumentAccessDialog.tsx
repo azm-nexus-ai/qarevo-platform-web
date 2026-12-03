@@ -146,7 +146,7 @@ function DocumentAccessDialogContent({ documentTitle, documentKind = 'Document',
             const action = originAction.current
             if (!action?.isCurrent()) { event.preventDefault(); close() }
             else if (Date.now() >= state.access.expiresAt) { event.preventDefault(); setState({ status: 'expired' }) }
-          }}>Download {documentKind.toLowerCase()}</a>
+          }}>{t('download', { kind: german ? documentKind : documentKind.toLowerCase() })}</a>
       </>}
     </div>
   </dialog>

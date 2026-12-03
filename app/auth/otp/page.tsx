@@ -641,7 +641,7 @@ function OtpPageContent() {
             }}
           >
             {mode !== 'email' ? t('otp.smsDeliveryUnavailable') : resending ? t('otp.requestingVerificationEmail') : !expired
-              ? <><span style={{ width: '12px', height: '12px', border: `1.5px solid ${T.slate2}`, borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.9s linear infinite', display: 'inline-block' }} />Resend in {secs}s</>
+              ? <><span style={{ width: '12px', height: '12px', border: `1.5px solid ${T.slate2}`, borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.9s linear infinite', display: 'inline-block' }} />{t('otp.resendIn', { seconds: secs })}</>
               : <><Ico p={ICONS.arrowFwd} size={13} sw={2} />{t('otp.resendCode')}</>}
           </button>
         </div>

@@ -53,7 +53,7 @@ function AuditLogCard({ log }: { log: AdminAuditLog }) {
           {log.admin_user_name || log.admin_user_id}
         </p>
         <p style={{ margin: '4px 0 0', fontSize: '13px', color: T.slate2 }}>
-          Target: {log.target_type} {log.target_id && `#${log.target_id.slice(-8)}`}
+          {t('targetLine', { target: `${log.target_type}${log.target_id ? ` #${log.target_id.slice(-8)}` : ''}` })}
         </p>
         {log.ip_address && (
           <p style={{ margin: '4px 0 0', fontSize: "13px", color: T.slate }}>

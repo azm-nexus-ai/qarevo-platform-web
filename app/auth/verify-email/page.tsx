@@ -556,7 +556,7 @@ export default function VerifyEmailPage() {
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
               }}>
                 {resendPending ? t('requestingVerificationEmail') : !canResend
-                  ? <><span style={{ width: '11px', height: '11px', border: `1.5px solid ${T.slate2}`, borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.9s linear infinite', display: 'inline-block', flexShrink: 0 }} />Resend in {secs}s</>
+                  ? <><span style={{ width: '11px', height: '11px', border: `1.5px solid ${T.slate2}`, borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.9s linear infinite', display: 'inline-block', flexShrink: 0 }} />{t('resendIn', { seconds: secs })}</>
                   : <><Ico p={ICONS.arrowFwd} size={12} sw={2} />{t('resendEmail')}</>}
               </button>
               <Link href="/auth/sign-up" style={{

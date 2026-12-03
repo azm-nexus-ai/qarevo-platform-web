@@ -2,7 +2,8 @@
 
 import PagerText from '@/components/ui/PagerText'
 import { useEffect, useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { TIME_ZONE } from '@/i18n/locale'
 import { T, Sh } from '@/lib/tokens'
 import { ICONS } from '@/constants/icons'
 import Ico from '@/components/ui/Ico'
@@ -18,7 +19,11 @@ import {
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 export default function PatientsPage() {
-  const t = useTranslations('doctorPatients')
+  const t = useTranslations('doctorPatients'), locale = useLocale()
+  const genderLabel = (gender?: string | null) => {
+    const known: Record<string, string> = { female: t('genderFemale'), male: t('genderMale'), other: t('genderOther') }
+    return gender ? known[gender.toLowerCase()] ?? gender : t('unknownGender')
+  }
   const router = useRouter()
   const [patientsData, setPatientsData] = useState<DoctorPatientsResponse | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
@@ -81,10 +86,11 @@ export default function PatientsPage() {
   const visiblePatients = patientsData.patients
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+    return new Date(dateString).toLocaleDateString(locale, {
       month: 'short',
       day: 'numeric',
-      year: 'numeric'
+      year: 'numeric',
+      timeZone: TIME_ZONE,
     })
   }
 
@@ -207,7 +213,7 @@ export default function PatientsPage() {
                     <p style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: T.navy, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{patient.name}</p>
                     <p style={{ margin: '2px 0 0', fontSize: "13px", color: T.slate2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{patient.email || t('noEmail')} · {patient.phone || t('noPhone')}</p>
                     <p style={{ margin: '2px 0 0', fontSize: "13px", color: T.slate }}>
-                      {patient.gender || t('unknownGender')}, {patient.age ?? t('unknown')} years · Last visit: {patient.last_visit ? formatDate(patient.last_visit) : t('noVisits')}
+                      {genderLabel(patient.gender)}, {typeof patient.age === 'number' ? t('ageYears', { age: patient.age }) : t('unknown')} · {patient.last_visit ? t('lastVisit', { date: formatDate(patient.last_visit) }) : t('noVisits')}
                     </p>
                   </div>
                 </div>

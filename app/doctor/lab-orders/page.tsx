@@ -485,11 +485,11 @@ function DoctorLabOrdersPageContent() {
                 </select>
               </div>
               <div className='dl-meta'>
-                <span>Category: {test.category || t('diagnosticTest')}</span>
+                <span>{t('categoryLine', { category: test.category || t('diagnosticTest') })}</span>
                 <span>{t('priorityLine', { priority: priorityLabel(test.priority || 'Routine') })}</span>
-                <span>Recommended: {test.completionDate || test.recommended_date || t('notSet')}</span>
-                <span>Recommended lab: {test.recommended_lab_name || t('anyLabShort')}</span>
-                {test.result_filename && <span>Result: {test.result_filename}</span>}
+                <span>{t('recommendedDateLine', { date: test.completionDate || test.recommended_date || t('notSet') })}</span>
+                <span>{t('recommendedLabLine', { lab: test.recommended_lab_name || t('anyLabShort') })}</span>
+                {test.result_filename && <span>{t('resultLine', { file: test.result_filename })}</span>}
               </div>
               <div style={{ display: 'grid', gap: '8px', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))' }}>
                 <div style={{ padding: '10px 12px', borderRadius: '12px', background: "var(--surface-glass)", border: "1px solid var(--border)" }}>
@@ -504,7 +504,7 @@ function DoctorLabOrdersPageContent() {
                   {test.selected_lab_address && <div style={{ marginTop: '2px', color: T.slate, fontSize: "13px" }}>{test.selected_lab_address}</div>}
                 </div>
               </div>
-              {test.reason && <p style={{ margin: 0, fontSize: '13px', color: T.slate }}>Reason: {test.reason}</p>}
+              {test.reason && <p style={{ margin: 0, fontSize: '13px', color: T.slate }}>{t('reasonLine', { reason: test.reason })}</p>}
               <LabResultReviewStatus review={test.result_review} fileId={test.result_file_id} />
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                 <button className='dl-btn' type='button' aria-haspopup='dialog' disabled={saving || showAddForm || test.can_review_result !== true || !labReference(test.result_file_id)} onClick={() => { if (!isRenderedContext() || !labReference(test.result_file_id) || !labReference(test.id) || !labReference(patientScope.current) || test.can_review_result !== true) return; setDocumentAccess(null); setReviewSelection({ patientId: patientScope.current, orderId: test.id, fileId: test.result_file_id!, title: test.title }) }}>{t('recordResultReview')}</button>
