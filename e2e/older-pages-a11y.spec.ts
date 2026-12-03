@@ -7,11 +7,12 @@ import { expectNoSeriousA11yIssues, presetTheme } from './helpers/axe'
  * theme, and no sideways scrolling on a 320px phone. Synthetic data only.
  */
 const NOW = '2030-07-10T08:00:00Z'
-const message = (id: string, senderId: string, text: string, isRead: boolean) => ({ id, senderId, type: 'text', text, timestamp: NOW, isRead })
+// The API formats message times itself ("9:00 AM", "Jul 10"), so the fixture does too.
+const message = (id: string, senderId: string, text: string, isRead: boolean) => ({ id, senderId, type: 'text', text, timestamp: '9:00 AM', isRead })
 const CONVERSATIONS = { conversations: [{
   id: 'synthetic-conversation', contactId: 'synthetic-patient', contactName: 'Synthetic Patient', contactRole: 'Patient', contactType: 'Patient',
   isOnline: false, presence: 'offline', lastSeenLabel: null, isPinned: false, lastMessage: 'Synthetic question about the follow-up.',
-  lastMessageTime: NOW, unreadCount: 1, context: null,
+  lastMessageTime: '9:00 AM', unreadCount: 1, context: null,
   messages: [message('m1', 'synthetic-patient', 'Synthetic question about the follow-up.', false), message('m2', 'synthetic-clinician', 'Synthetic answer.', true)],
 }], total_count: 1, page: 1, page_size: 20, has_next: false, has_previous: false }
 const SETTINGS = {

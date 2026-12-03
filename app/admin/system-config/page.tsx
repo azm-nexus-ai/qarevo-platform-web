@@ -40,13 +40,14 @@ function ConfigCard({ config, onEdit, onDelete }: {
       boxShadow: Sh.card,
       padding: '20px',
       display: 'flex',
+      flexWrap: 'wrap',
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: '16px',
     }}>
-      <div style={{ flex: 1 }}>
+      <div style={{ flex: '1 1 220px', minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-          <p style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: T.navy }}>{config.key}</p>
+          <p style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: T.navy, overflowWrap: 'anywhere' }}>{config.key}</p>
           {config.is_sensitive && (
             <span style={{ padding: '2px 8px', borderRadius: '999px', fontSize: "13px", fontWeight: 700, background: 'rgba(220,38,38,0.12)', color: T.red }}>
               {t('sensitive')}

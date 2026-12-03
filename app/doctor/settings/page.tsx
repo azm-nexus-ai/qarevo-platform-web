@@ -125,7 +125,7 @@ export default function DoctorSettingsPage() {
       </div>
 
       {/* Settings Sections */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))', gap: '20px' }}>
         {/* Account Settings */}
         <div style={{
           background: "var(--surface-glass)",
