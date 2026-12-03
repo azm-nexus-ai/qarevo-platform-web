@@ -136,10 +136,12 @@ export default function SystemConfigPage() {
       }
     }
 
-    fetchData()
+    // Typing a search waits for a short pause instead of asking the API on every key.
+    const timer = window.setTimeout(() => { void fetchData() }, searchQuery ? 250 : 0)
 
     return () => {
       cancelled = true
+      window.clearTimeout(timer)
     }
   }, [router, categoryFilter, searchQuery, t])
 
