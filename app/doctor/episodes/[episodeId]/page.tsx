@@ -137,7 +137,7 @@ export default function DoctorEpisodeDetailPage() {
       } catch (err) {
         if (isAuthError(err)) {
           clearPortalSession()
-          router.replace('/auth/sign-in')
+          router.replace('/auth/doctor/login')
           return
         }
         setError((err instanceof ApiError ? getApiErrorDetail(err) : null) || t('loadFailed'))

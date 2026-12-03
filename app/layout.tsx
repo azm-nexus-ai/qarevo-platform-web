@@ -8,6 +8,7 @@ import { ThemeProvider } from '@/components/ui/ThemeProvider'
 import { PortalSessionBoundary } from '@/components/ui/PortalSessionBoundary'
 import { NavigationGuards } from '@/components/ui/NavigationGuards'
 import ScopedMessages from '@/i18n/ScopedMessages'
+import ErrorTranslator from '@/components/i18n/ErrorTranslator'
 import { getLocale, getTranslations } from 'next-intl/server'
 
 const publicSans = localFont({
@@ -53,7 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} /></head>
       <body>
         {/* Shared messages only; each portal's layout adds its own (i18n/ScopedMessages). */}
-        <ScopedMessages scope='root'><NavigationGuards><ThemeProvider><PortalSessionBoundary>{children}<Footer /></PortalSessionBoundary></ThemeProvider></NavigationGuards></ScopedMessages>
+        <ScopedMessages scope='root'><ErrorTranslator /><NavigationGuards><ThemeProvider><PortalSessionBoundary>{children}<Footer /></PortalSessionBoundary></ThemeProvider></NavigationGuards></ScopedMessages>
       </body>
     </html>
   )

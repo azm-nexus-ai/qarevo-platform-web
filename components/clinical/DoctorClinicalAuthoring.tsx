@@ -16,6 +16,7 @@ import { usePortalAction } from '@/lib/portal-action'
 import { usePortalResource } from '@/lib/use-portal-resource'
 import { MEDICATION_FIELDS, DAYPARTS, clinicalValidationErrors, instructionList, medicationInstruction, careInstruction, instructionIdentifier, instructionActionsAllowed } from '@/lib/clinical-instructions'
 import { clinicalWriteHeaders, recordWriteVersion, clinicalRecordChanged, MISSING_CLINICAL_VERSION } from '@/lib/clinical-write-version'
+import { translateClientMessage } from '@/lib/client-errors'
 import { clinicalCreateIntent, sameClinicalCreateIntent, clinicalCreationReceipt, type ClinicalCreateIntent } from '@/lib/clinical-create-intent'
 import { authoringChanges, emptyAuthoringForm, savedAuthoringForm, type AuthoringKind, type AuthoringForm } from '@/lib/clinical-authoring'
 
@@ -87,7 +88,7 @@ function ClinicalAuthoring({ kind, scope, path, query }: { kind: AuthoringKind; 
   async function save() {
     if (!validPage() || patientRef.current !== patientId) return
     if (editingId && editorConflict) { setError(t('reloadReopen')); return }
-    if (editingId && !editorVersion.current) { setError(MISSING_CLINICAL_VERSION); return }
+    if (editingId && !editorVersion.current) { setError(translateClientMessage(MISSING_CLINICAL_VERSION)); return }
     if (editingId && !eligibleIdentifier(editingId)) { setError(t('idBroken')); return }
     const validation = authoringChanges(kind, form, baseline, Boolean(editingId)); setErrors(validation.errors)
     if (Object.keys(validation.errors).length) { setError(t('fixFields')); document.getElementById(`instruction-${Object.keys(validation.errors)[0]}`)?.focus(); return }
@@ -134,7 +135,7 @@ function ClinicalAuthoring({ kind, scope, path, query }: { kind: AuthoringKind; 
     const original = deleteAttempts.current.get(id)
     if (original?.conflicted) { setError(t('discardStaleDelete')); return }
     const version = original?.version || recordWriteVersion(value)
-    if (!version) { setError(MISSING_CLINICAL_VERSION); return }
+    if (!version) { setError(translateClientMessage(MISSING_CLINICAL_VERSION)); return }
     const operation = begin('delete'); if (!operation) return
     const attempt = original || { version, base: resource.data, conflicted: false, label: (kind === 'medication' ? medicationInstruction(value).name : careInstruction(value).title) || t('clinicalRecord') }; deleteAttempts.current.set(id, attempt)
     try { const data = await apiDelete<Record<string, unknown>>(`${endpoint}/${encodeURIComponent(patientId)}/${encodeURIComponent(id)}`, clinicalWriteHeaders(version), operation.controller.signal); if (operation.isCurrent()) { deleteAttempts.current.delete(id); setDeleteRecovery(previous => previous.filter(value => value !== id)); apply(data); if (editingId === id) reset(); setNotice(t('removed')) } }
@@ -154,7 +155,7 @@ function ClinicalAuthoring({ kind, scope, path, query }: { kind: AuthoringKind; 
     if (dirty) { setError(t('saveBeforeOpen')); return }
     if (deleteAttempts.current.has(record.id)) { setDeleteRecovery(previous => previous.includes(record.id!) ? previous : [...previous, record.id!]); setError(t('discardDeleteBeforeOpen')); return }
     const version = recordWriteVersion(value)
-    if (!version) { setError(MISSING_CLINICAL_VERSION); return }
+    if (!version) { setError(translateClientMessage(MISSING_CLINICAL_VERSION)); return }
     editorVersion.current = version; setEditorConflict(false)
     const next = savedAuthoringForm(kind, value); setForm(next); setBaseline(next); setEditingId(record.id); setErrors({}); setError(''); setNotice(''); setShowForm(true)
   }

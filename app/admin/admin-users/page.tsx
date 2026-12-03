@@ -110,7 +110,7 @@ export default function AdminUsersPage() {
     </div>
     {notice && <p role='status' className='management-guide'>{notice}</p>}
     {error ? <div role='alert'><p>{error}</p><button onClick={() => setRevision(n => n + 1)}>{t('retry')}</button></div> : loading ? <LoadingSkeleton label={t('loadingAdministrators')} rows={4} /> : <>
-      {!users.length && <p>{t('noAdministratorsMatchTheseFilters')}</p>}
+      {!users.length && <div><p>{t('noAdministratorsMatchTheseFilters')}</p>{(search || role || status) && <button type='button' onClick={() => { setSearch(''); setRole(''); setStatus(''); setOffset(0) }}>{t('clearFilters')}</button>}</div>}
       {users.map(user => <article className='management-card' key={user.id}>
         <div><h2>{user.full_name}{user.id === currentId ? ` ${t('youSuffix')}` : ''}</h2><p>{user.email}</p><p>{t(ROLES[user.role])} · <strong>{t(STATUS_KEYS[user.status])}</strong></p></div>
         {canManage && <div className='management-actions'>

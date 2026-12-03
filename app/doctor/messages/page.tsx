@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { messageTime } from '@/lib/messageTime'
 import { useRouter } from 'next/navigation'
 import HoverBtn from '@/components/buttons/HoverBtn'
+import { PortalButton, PortalEmptyState } from '@/components/patient/PatientPortalPrimitives'
 import Ico from '@/components/ui/Ico'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { ICONS } from '@/constants/icons'
@@ -267,7 +268,9 @@ export default function DoctorMessagesPage() {
             {loading ? (
               <LoadingSkeleton label={t('loading')} rows={5} />
             ) : filteredConversations.length === 0 ? (
-              <p style={{ margin: 0, padding: '30px', textAlign: 'center', color: T.slate2 }}>{t('noConversations')}</p>
+              conversations.length === 0
+                ? <PortalEmptyState title={t('noConversations')} description={t('noneSelectedText')} />
+                : <PortalEmptyState title={t('noMatch')} action={<PortalButton type='button' onClick={() => { setSearch(''); setFilter('All') }}>{t('showAll')}</PortalButton>} />
             ) : (
               <div style={{ display: 'grid', gap: '6px' }}>
                 {filteredConversations.map((conversation) => {

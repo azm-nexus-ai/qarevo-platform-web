@@ -1,5 +1,6 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useTranslations } from 'next-intl'
 import { ApiError, apiGet, apiReadPost, getApiErrorDetail, getApiErrorRequestId } from '@/lib/api'
 import { ACCOUNT_CHANGED, readAccountScope } from '@/lib/account-storage'
 
@@ -41,7 +42,7 @@ export function usePatientResource<T>(path: string | null, missingIsEmpty = fals
       if (current) setState({ request, data, error: false, errorMessage: '', errorStatus: null, errorRequestId: null })
     }).catch(error => {
       const empty = missingIsEmpty && error instanceof ApiError && error.status === 404
-      if (current) setState({ request, data: null, error: !empty, errorMessage: empty ? '' : getApiErrorDetail(error) || 'This information could not be loaded. Please retry.', errorStatus: error instanceof ApiError ? error.status : null, errorRequestId: empty ? null : getApiErrorRequestId(error) })
+      if (current) setState({ request, data: null, error: !empty, errorMessage: empty ? '' : getApiErrorDetail(error) || '', errorStatus: error instanceof ApiError ? error.status : null, errorRequestId: empty ? null : getApiErrorRequestId(error) })
     }).finally(() => {
       if (inFlight.current === operation) inFlight.current = null
       if (current) {
@@ -76,6 +77,8 @@ export function usePatientResource<T>(path: string | null, missingIsEmpty = fals
     }
   }, [path, scope, onFocus, interval, retry])
   const matched = state?.request === request ? state : null
+  // Without a readable explanation the reader gets a translated one, never an empty or English line.
+  const tCommon = useTranslations('common')
   const refreshing = Boolean(path && scope && settled !== operation)
-  return { data: matched?.data ?? null, loading: Boolean(path && scope && (!matched || (refreshing && matched.error))), refreshing, error: matched?.error ?? false, errorMessage: matched?.errorMessage ?? '', errorStatus: matched?.errorStatus ?? null, errorRequestId: refreshing ? null : matched?.errorRequestId ?? null, retry }
+  return { data: matched?.data ?? null, loading: Boolean(path && scope && (!matched || (refreshing && matched.error))), refreshing, error: matched?.error ?? false, errorMessage: matched?.error ? matched.errorMessage || tCommon('loadFailedRetry') : '', errorStatus: matched?.errorStatus ?? null, errorRequestId: refreshing ? null : matched?.errorRequestId ?? null, retry }
 }

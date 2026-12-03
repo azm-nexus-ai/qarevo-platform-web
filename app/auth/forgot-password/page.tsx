@@ -9,7 +9,7 @@ import RecoverySignInLinks from '@/components/auth/RecoverySignInLinks'
 import { T, PAGE_BG } from '@/lib/tokens'
 import { ICONS } from '@/constants/icons'
 import Ico from '@/components/ui/Ico'
-import { requestPasswordReset, ApiError, getApiErrorDetail } from '@/lib/api'
+import { requestPasswordReset, ApiError, getApiErrorText } from '@/lib/api'
 
 type ErrorKind = 'empty' | 'invalid' | 'network' | 'server' | 'rate' | 'expired' | null
 
@@ -445,7 +445,7 @@ export default function ForgotPasswordPage() {
       setErrorKind(null)
     } catch (error) {
       setLoading(false)
-      const detail = getApiErrorDetail(error)?.toLowerCase() ?? ''
+      const detail = getApiErrorText(error)?.toLowerCase() ?? ''
 
       if (error instanceof ApiError && error.status === 429) {
         setErrorKind('rate')
@@ -476,7 +476,7 @@ export default function ForgotPasswordPage() {
       setErrorKind(null)
     } catch (error) {
       setLoading(false)
-      const detail = getApiErrorDetail(error)?.toLowerCase() ?? ''
+      const detail = getApiErrorText(error)?.toLowerCase() ?? ''
 
       if (error instanceof ApiError && error.status === 429) {
         setErrorKind('rate')

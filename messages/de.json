@@ -19,7 +19,10 @@
       "upToVersions": "Seite {page} · bis zu {size} Versionen pro Seite",
       "upToPatients": "Seite {page} · bis zu {size} Patientinnen und Patienten pro Seite",
       "upToUpdates": "Seite {page} · bis zu {size} Meldungen pro Seite"
-    }
+    },
+    "loadFailedRetry": "Diese Angaben konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+    "readStatusFailed": "Der Lesestatus konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+    "notificationsUnconfirmed": "Die Benachrichtigungen konnten nicht bestätigt werden. Bitte versuchen Sie es erneut."
   },
   "nav": {
     "patient": {
@@ -306,7 +309,8 @@
         "verify": "Bitte bestätigen Sie Ihr Konto, bevor Sie sich anmelden.",
         "check": "Bitte prüfen Sie E-Mail-Adresse und Passwort und versuchen Sie es erneut.",
         "unavailable": "Die Anmeldung ist vorübergehend nicht verfügbar. Bitte versuchen Sie es in Kürze erneut.",
-        "generic": "Wir konnten Sie gerade nicht anmelden. Bitte versuchen Sie es erneut."
+        "generic": "Wir konnten Sie gerade nicht anmelden. Bitte versuchen Sie es erneut.",
+        "tooMany": "Zu viele Anmeldeversuche. Bitte warten Sie, bevor Sie es erneut versuchen, oder setzen Sie Ihr Passwort zurück."
       },
       "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein",
       "passwordRequired": "Passwort ist erforderlich",
@@ -387,7 +391,8 @@
         "incorrect": "E-Mail-Adresse oder Passwort ist falsch.",
         "notAdmin": "Dieses Konto ist nicht für die Administration freigegeben.",
         "unavailable": "Die Anmeldung zur Administration ist vorübergehend nicht verfügbar. Bitte versuchen Sie es in Kürze erneut.",
-        "generic": "Wir konnten Sie gerade nicht anmelden. Bitte versuchen Sie es erneut."
+        "generic": "Wir konnten Sie gerade nicht anmelden. Bitte versuchen Sie es erneut.",
+        "tooMany": "Zu viele Anmeldeversuche. Bitte warten Sie, bevor Sie es erneut versuchen, oder setzen Sie Ihr Passwort zurück."
       },
       "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein",
       "passwordRequired": "Passwort ist erforderlich",
@@ -2409,13 +2414,15 @@
     "unableToLoadConversations": "Unterhaltungen konnten nicht geladen werden.",
     "unableToSendMessage": "Nachricht konnte nicht gesendet werden.",
     "unableToDownloadAttachment": "Anhang konnte nicht heruntergeladen werden.",
-    "noConversationsYet": "Noch keine Unterhaltungen.",
-    "noConversationsFound": "Keine Unterhaltungen gefunden.",
+    "noConversationsYet": "Noch keine Unterhaltungen",
+    "noConversationsFound": "Keine Unterhaltung passt zu dieser Suche oder diesem Filter.",
     "patient": "Patient/in",
     "doctor": "Ärztin/Arzt",
     "file": "Datei",
     "lastSeenRelative": "Zuletzt aktiv {relative}",
-    "lastSeenDate": "Zuletzt aktiv am {date}"
+    "lastSeenDate": "Zuletzt aktiv am {date}",
+    "findADoctor": "Ärztin oder Arzt finden",
+    "showAllConversations": "Alle Unterhaltungen anzeigen"
   },
   "patientAppointmentDetails": {
     "loadingYourAppointment": "Ihr Termin wird geladen…",
@@ -3312,7 +3319,7 @@
         "SATURDAY": "Samstag",
         "SUNDAY": "Sonntag"
       },
-      "noConsultationServicesConfiguredYet": "Noch keine Sprechstundenleistungen eingerichtet. Klicken Sie auf „Leistung hinzufügen“, um eine anzulegen."
+      "noConsultationServicesConfiguredYet": "Noch keine Sprechstundenleistungen eingerichtet. Wählen Sie „Leistung hinzufügen“, um eine anzulegen."
     },
     "billingHelpTopic": "Honorar",
     "billingHelp": "So funktioniert die Abrechnung für Ärztinnen und Ärzte (öffnet in neuem Tab)"
@@ -3517,7 +3524,8 @@
     "saving": "Wird gespeichert…",
     "sendInvitation": "Einladung senden",
     "saveChanges": "Änderungen speichern",
-    "unableToLoadAdministratorsPlease": "Administratoren können nicht geladen werden. Bitte erneut versuchen."
+    "unableToLoadAdministratorsPlease": "Administratoren können nicht geladen werden. Bitte erneut versuchen.",
+    "clearFilters": "Filter zurücksetzen"
   },
   "adminExceptions": {
     "resolution": "Lösung:",
@@ -4954,7 +4962,7 @@
     "title": "Nachrichten",
     "intro": "Unterhaltungen mit Patientinnen und Patienten Ihres Behandlungsteams lesen und beantworten.",
     "loading": "Unterhaltungen werden geladen…",
-    "noConversations": "Noch keine Unterhaltungen mit Patientinnen und Patienten.",
+    "noConversations": "Noch keine Unterhaltungen mit Patientinnen und Patienten",
     "noMessages": "Noch keine Nachrichten",
     "activeNow": "Gerade aktiv",
     "offline": "Offline",
@@ -4972,7 +4980,9 @@
     "addAttachment": "Anhang hinzufügen",
     "typeYourReply": "Antwort schreiben…",
     "sendReply": "Antwort senden",
-    "removeAttachment": "Anhang entfernen"
+    "removeAttachment": "Anhang entfernen",
+    "noMatch": "Keine Unterhaltung passt zu dieser Suche oder diesem Filter.",
+    "showAll": "Alle Unterhaltungen anzeigen"
   },
   "doctorConsultation": {
     "loadFailed": "Die Sprechstunde konnte nicht geladen werden. Gehen Sie zurück zum Arbeitsbereich und öffnen Sie sie erneut.",
@@ -5069,7 +5079,13 @@
     "genderMale": "Männlich",
     "genderOther": "Divers",
     "ageYears": "{age, plural, one {# Jahr} other {# Jahre}}",
-    "lastVisit": "Letzter Besuch: {date}"
+    "lastVisit": "Letzter Besuch: {date}",
+    "noMatch": "Keine Patientin und kein Patient passt zu dieser Suche.",
+    "clearSearch": "Suche zurücksetzen",
+    "noneYetTitle": "Noch keine Patientinnen und Patienten",
+    "noneYetBody": "Patientinnen und Patienten erscheinen hier, sobald sie einen Termin bei Ihnen buchen. Prüfen Sie im Dashboard, ob Sie gebucht werden können.",
+    "checkBookability": "Buchbarkeit prüfen",
+    "retry": "Erneut versuchen"
   },
   "patientDirectory": {
     "selectPatient": "Patient/in auswählen",
@@ -6944,5 +6960,66 @@
   },
   "bookingHelp": {
     "contact": "Wenn das weiterhin passiert, schreiben Sie an <mail>{email}</mail> und nennen Sie die unten angezeigte Referenz, falls vorhanden. Bitte senden Sie keine Gesundheitsdaten per E-Mail."
+  },
+  "clientErrors": {
+    "sessionWrongPortal": "Diese Sitzung gehört nicht zu diesem Portal.",
+    "accountChangedOtherTab": "Ihr Konto wurde in einem anderen Tab gewechselt. Bitte laden Sie diese Seite neu.",
+    "sessionChangedSignIn": "Ihre Sitzung hat sich geändert. Bitte melden Sie sich vor dem Speichern erneut an.",
+    "passkeyRegistrationCancelled": "Die Einrichtung des Passkeys wurde abgebrochen.",
+    "passkeySignInCancelled": "Die Anmeldung mit Passkey wurde abgebrochen.",
+    "passkeyUnsupported": "Dieser Browser unterstützt keine Passkeys.",
+    "secureSessionFailed": "Der Server konnte keine sichere Sitzung herstellen. Bitte melden Sie sich erneut an.",
+    "pageChanged": "Ihre Seite hat sich geändert. Kehren Sie zum ursprünglichen Portal zurück und versuchen Sie es erneut.",
+    "sessionChangedOtherTab": "Ihre Sitzung wurde in einem anderen Tab geändert. Bitte laden Sie diese Seite neu.",
+    "sessionChanged": "Ihre Sitzung hat sich geändert. Bitte laden Sie diese Seite neu.",
+    "sessionRenewalFailed": "Ihre Sitzung konnte gerade nicht verlängert werden. Bitte versuchen Sie es gleich erneut.",
+    "sessionRenewalUnsupported": "Die automatische Verlängerung der Sitzung braucht einen aktuellen Browser und eine sichere Verbindung (HTTPS). Ihr Entwurf bleibt erhalten.",
+    "requestVerificationUnavailable": "Die Sicherheitsprüfung der Anfrage ist gerade nicht verfügbar. Bitte versuchen Sie es erneut.",
+    "secureSessionUnsupported": "Sichere Sitzungen brauchen einen aktuellen Browser und eine sichere Verbindung (HTTPS). Bitte aktualisieren Sie Ihren Browser.",
+    "slotUnverified": "Die Terminzeit konnte nicht bestätigt werden. Bitte wählen Sie eine andere Zeit.",
+    "slotGone": "Diese Terminzeit ist nicht mehr frei. Gehen Sie zurück und wählen Sie eine andere Zeit.",
+    "invalidAppointmentTime": "Ungültige Terminzeit.",
+    "clinicalSessionUnconfirmed": "Bitte bestätigen Sie Ihre klinische Sitzung, bevor Sie diesen Eintrag anlegen.",
+    "creationNotPrepared": "Die Angaben konnten nicht vorbereitet werden. Bitte prüfen Sie das Formular und versuchen Sie es erneut.",
+    "localTimeInvalid": "Bitte geben Sie ein gültiges Datum mit Uhrzeit ein. Diese Uhrzeit gibt es wegen der Zeitumstellung möglicherweise nicht.",
+    "localTimeAmbiguous": "Diese Uhrzeit kommt wegen der Zeitumstellung zweimal vor. Bitte wählen Sie eine eindeutige Uhrzeit oder lassen Sie die geplante Zeit unverändert.",
+    "absenceReferenceInvalid": "Diese Abwesenheit oder Seite ist ungültig.",
+    "reloadBeforeSaving": "Bitte laden Sie den aktuellen Stand, bevor Sie speichern.",
+    "photoTooSmall": "Bitte wählen Sie ein Foto mit mindestens 16 × 16 Pixeln.",
+    "photoUnreadable": "Dieses Foto konnte nicht gelesen werden. Bitte wählen Sie eine andere Datei.",
+    "photoTooDetailed": "Dieses Foto ist zu detailreich für den Upload. Bitte wählen Sie ein anderes.",
+    "photoBrowserFailed": "Ihr Browser konnte dieses Foto nicht vorbereiten. Bitte versuchen Sie einen anderen Browser.",
+    "photoType": "Bitte wählen Sie ein Foto im Format JPEG, PNG, WebP oder HEIC.",
+    "photoEmpty": "Diese Datei ist leer. Bitte wählen Sie ein anderes Foto.",
+    "photoTooLarge": "Bitte wählen Sie ein Foto unter 20 MB.",
+    "photoHeic": "Dieser Browser kann keine HEIC-Fotos lesen. Wählen Sie ein JPEG- oder PNG-Foto oder stellen Sie Ihre Kamera auf „Maximale Kompatibilität“.",
+    "documentLinkExpired": "Dieser Dokumentlink ist abgelaufen. Bitte fordern Sie einen neuen Zugang an.",
+    "documentAccessUnverified": "Der Dokumentzugang konnte nicht bestätigt werden. Schließen Sie diesen Dialog, aktualisieren Sie die Anfragen und versuchen Sie es erneut.",
+    "sessionStatusUnavailable": "Der Sitzungsstatus ist gerade nicht verfügbar. Bitte versuchen Sie es erneut.",
+    "verificationEmailInvalid": "Bitte geben Sie eine gültige E-Mail-Adresse für die Bestätigung ein.",
+    "socialAvailabilityUnverified": "Die Verfügbarkeit des Anmeldeanbieters konnte nicht geprüft werden.",
+    "socialPortalMismatch": "Das Anmeldeportal passt nicht zu diesem Konto.",
+    "socialCallbackInvalid": "Der Anmeldeanbieter hat eine ungültige Rücksprungadresse geliefert. Bitten Sie die Administration, die Anbieterkonfiguration dieser Umgebung zu korrigieren.",
+    "socialWrongEnvironment": "Dieser Anmeldeanbieter ist für eine andere Umgebung eingerichtet. Nutzen Sie die passende Website und API oder bitten Sie die Administration, die Rücksprungadresse zu korrigieren.",
+    "socialRequestExpired": "Diese Anmeldeanfrage ist abgelaufen oder gehört nicht zu diesem Browser-Tab. Bitte beginnen Sie erneut.",
+    "socialRequestMissing": "Diese Anmeldeanfrage fehlt. Bitte beginnen Sie in diesem Browser-Tab erneut.",
+    "socialDestinationUnexpected": "Unerwartetes Ziel des Anmeldeanbieters.",
+    "noCamera": "Es wurde keine Kamera gefunden. Sie können mit Audio fortfahren.",
+    "noMicrophone": "Es wurde kein Mikrofon gefunden. Bitte schließen Sie ein Mikrofon an und versuchen Sie es erneut.",
+    "bookingTimePast": "Bitte wählen Sie einen Termin in der Zukunft.",
+    "bookingTimeTaken": "Diese Zeit überschneidet sich mit einem bestehenden Termin. Bitte wählen Sie eine andere freie Zeit.",
+    "bookingConflictsExisting": "Zu dieser Zeit besteht bereits ein Termin mit anderen Angaben. Öffnen Sie Ihre Termine, um ihn zu prüfen.",
+    "episodeAlreadyBooked": "Für diesen Behandlungsfall besteht bereits ein Termin. Bitte verschieben Sie den bestehenden Termin.",
+    "bookingChanged": "Diese Buchung hat sich inzwischen geändert. Bitte prüfen Sie Ihre Termine, bevor Sie erneut buchen.",
+    "bookingServiceUnavailable": "Ihr Termin konnte nicht bestätigt werden, weil der klinische Dienst gerade nicht erreichbar ist. Bitte versuchen Sie es erneut.",
+    "treatingEntityNotBookable": "Diese Buchung ist derzeit nicht möglich. Wählen Sie eine andere Ärztin oder einen anderen Arzt, prüfen Sie Ihre Versicherungsangaben oder wenden Sie sich an den Support.",
+    "treatingEntityRequired": "Bitte wählen Sie die Praxis, von der Sie behandelt werden möchten.",
+    "selfPayPriceConfirmationRequired": "Bitte bestätigen Sie den Selbstzahlerpreis vor der Buchung.",
+    "sessionExpired": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+    "unexpectedResponse": "Der Dienst hat eine unerwartete Antwort gesendet. Bitte versuchen Sie es erneut.",
+    "medicalDocumentEmpty": "Wählen Sie ein medizinisches Dokument, das nicht leer ist.",
+    "medicalDocumentTooLarge": "Wählen Sie eine Datei bis 3 MB. Größere Uploads werden in dieser Entwicklungsumgebung nicht unterstützt.",
+    "recordVersionMissing": "Dieser Eintrag hat keine verwendbare Version. Laden Sie die gespeicherten Einträge neu und öffnen Sie ihn erneut, bevor Sie speichern oder löschen.",
+    "readStatusUnconfirmed": "Der Lesestatus konnte nicht bestätigt werden. Bitte versuchen Sie es erneut."
   }
 }

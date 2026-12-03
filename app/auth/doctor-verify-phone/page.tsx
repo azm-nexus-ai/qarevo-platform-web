@@ -10,7 +10,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { T } from '@/lib/tokens'
 import { ICONS } from '@/constants/icons'
 import Ico from '@/components/ui/Ico'
-import { ApiError, apiPost, getApiErrorDetail } from '@/lib/api'
+import { ApiError, apiPost, getApiErrorText } from '@/lib/api'
 import { usePortalAction } from '@/lib/portal-action'
 
 // Page background
@@ -31,7 +31,7 @@ const LEFT_BG = [
 ].join(', ')
 
 function getFriendlyDoctorPhoneVerificationError(error: unknown, t: Translate) {
-  const detail = getApiErrorDetail(error)?.toLowerCase() ?? ''
+  const detail = getApiErrorText(error)?.toLowerCase() ?? ''
 
   if (detail.includes('invalid verification code')) {
     return t('doctorPhone.theVerificationCodeYouEntered')
