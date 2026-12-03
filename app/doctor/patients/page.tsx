@@ -31,6 +31,7 @@ export default function PatientsPage() {
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [reload, setReload] = useState(0)
   const pageSize = 10
 
   useEffect(() => {
@@ -47,6 +48,7 @@ export default function PatientsPage() {
 
     const fetchPatients = async () => {
       setLoading(true)
+      setError(null)
       try {
         const data = await getDoctorPatients(undefined, { page, page_size: pageSize }, searchQuery)
         if (!cancelled) {
@@ -56,7 +58,7 @@ export default function PatientsPage() {
       } catch (err) {
         if (isAuthError(err)) {
           clearPortalSession()
-          router.replace('/auth/sign-in')
+          router.replace('/auth/doctor/login')
           return
         }
         console.error(t('loadFailedTech'), err)
@@ -70,19 +72,14 @@ export default function PatientsPage() {
       cancelled = true
       window.clearTimeout(timer)
     }
-  }, [router, searchQuery, page, t])
+  }, [router, searchQuery, page, reload, t])
 
-  if (loading) {
-    return (
-      <LoadingSkeleton label={t('loading')} rows={6} />
-    )
-  }
-
-  if (error) {
-    return <div style={{ background: "var(--surface-glass)", border: '1px solid rgba(220,38,38,0.18)', borderRadius: '16px', padding: '24px', color: T.red }}>{error}</div>
-  }
-
-  if (!patientsData) return null
+  // A refresh (search, page, retry) keeps the page and the search box; only the list waits.
+  const failure = error && <div role='alert' style={{ background: "var(--surface-glass)", border: '1px solid rgba(220,38,38,0.18)', borderRadius: '16px', padding: '20px', color: T.red }}>
+    <p style={{ margin: 0 }}>{error}</p>
+    <PortalButton type='button' onClick={() => setReload(n => n + 1)} style={{ marginTop: '12px' }}>{t('retry')}</PortalButton>
+  </div>
+  if (!patientsData) return failure || <LoadingSkeleton label={t('loading')} rows={6} />
 
   const visiblePatients = patientsData.patients
 
@@ -190,7 +187,7 @@ export default function PatientsPage() {
         </div>
         <div style={{ padding: '16px 24px 24px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {visiblePatients.length === 0 ? (
+            {loading ? <LoadingSkeleton label={t('loading')} rows={3} /> : failure ? failure : visiblePatients.length === 0 ? (
               searchQuery.trim()
                 ? <PortalEmptyState title={t('noMatch')} action={<PortalButton type='button' onClick={() => { setSearchQuery(''); setPage(1) }}>{t('clearSearch')}</PortalButton>} />
                 : <PortalEmptyState title={t('noneYetTitle')} description={t('noneYetBody')} action={<PortalLinkButton href='/doctor/dashboard#bookability-title'>{t('checkBookability')}</PortalLinkButton>} />

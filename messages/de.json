@@ -5084,7 +5084,8 @@
     "clearSearch": "Suche zurücksetzen",
     "noneYetTitle": "Noch keine Patientinnen und Patienten",
     "noneYetBody": "Patientinnen und Patienten erscheinen hier, sobald sie einen Termin bei Ihnen buchen. Prüfen Sie im Dashboard, ob Sie gebucht werden können.",
-    "checkBookability": "Buchbarkeit prüfen"
+    "checkBookability": "Buchbarkeit prüfen",
+    "retry": "Erneut versuchen"
   },
   "patientDirectory": {
     "selectPatient": "Patient/in auswählen",

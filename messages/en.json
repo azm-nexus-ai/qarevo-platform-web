@@ -5084,7 +5084,8 @@
     "clearSearch": "Clear search",
     "noneYetTitle": "No patients yet",
     "noneYetBody": "Patients appear here once they book an appointment with you. Check on your dashboard whether patients can book you.",
-    "checkBookability": "Check bookability"
+    "checkBookability": "Check bookability",
+    "retry": "Try again"
   },
   "patientDirectory": {
     "selectPatient": "Select Patient",

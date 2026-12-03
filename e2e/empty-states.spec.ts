@@ -101,3 +101,32 @@ test('an administrator whose filters hide everyone can clear them', async ({ pag
   await page.getByRole('button', { name: 'Clear filters' }).click()
   await expect(page.getByRole('heading', { name: 'Synthetic Owner (you)' })).toBeVisible()
 })
+
+test('the patient directory keeps its search box while results load, and an outage can be retried', async ({ page, context }) => {
+  const empty = { patients: [], total_count: 0, page: 1, page_size: 10, has_next: false, has_previous: false }
+  const identity = await seedPortalSession(context, 'doctor')
+  let listCalls = 0
+  let release!: () => void
+  const held = new Promise<void>(resolve => { release = resolve })
+  await context.route('**/api/v1/**', async route => {
+    const path = new URL(route.request().url()).pathname
+    if (path.endsWith('/browser-csrf')) return route.fulfill({ json: { csrf_token: 'synthetic-csrf' } })
+    if (path.startsWith('/api/v1/session')) return route.fulfill({ json: testSessionTiming(identity) })
+    if (path === '/api/v1/doctor/patients') return ++listCalls === 1 ? route.fulfill({ status: 503, json: { detail: 'Synthetic outage.' } }) : route.fulfill({ json: empty })
+    if (path === '/api/v1/doctor/patients/search') { await held; return route.fulfill({ json: empty }) }
+    return route.fulfill({ status: 404, json: { detail: 'No synthetic fixture.' } })
+  })
+  await page.goto('/doctor/patients')
+  await expect(page.getByRole('alert').filter({ hasText: 'Unable to load patients right now.' })).toBeVisible()
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByText('No patients yet', { exact: true })).toBeVisible()
+  const search = page.getByPlaceholder('Search patients…')
+  await search.pressSequentially('Syn')
+  try {
+    await expect(page.getByRole('status').filter({ hasText: 'Loading patients…' })).toHaveCount(1)
+    await expect(search).toBeFocused()
+  } finally { release() }
+  await expect(page.getByText('No patients match this search.')).toBeVisible()
+  await expect(search).toBeFocused()
+  await expect(search).toHaveValue('Syn')
+})
