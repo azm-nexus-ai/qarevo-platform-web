@@ -94,12 +94,12 @@ test('a booking the server cannot save offers the support address and the reques
     { appointmentStatus: 503, appointmentBody: { detail: 'Synthetic booking service unavailable.' }, appointmentReference: reference })
   await page.goto(review)
   await page.getByRole('button', { name: 'Confirm Appointment', exact: true }).click()
-  // A step the patient can fix themselves gets no support detour.
-  await expect(page.getByText('support@qarevohealth.com')).toHaveCount(0)
+  // A step the patient can fix themselves gets no support detour (the footer always names the address).
+  await expect(page.getByRole('main').getByText('support@qarevohealth.com')).toHaveCount(0)
   await page.getByLabel('I have reviewed my synthetic booking information').check()
   await page.getByRole('button', { name: 'Confirm Appointment', exact: true }).click()
   await expect(page.getByRole('alert').filter({ hasText: 'Synthetic booking service unavailable.' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'support@qarevohealth.com' })).toHaveAttribute('href', 'mailto:support@qarevohealth.com')
+  await expect(page.getByRole('main').getByRole('link', { name: 'support@qarevohealth.com' })).toHaveAttribute('href', 'mailto:support@qarevohealth.com')
   await expect(page.getByText('Please do not send health details by email.')).toBeVisible()
   await expect(page.getByRole('textbox', { name: 'Support reference', exact: true })).toHaveValue(reference)
   await expect(page).toHaveURL(/consultation-booking\/review\?/)
