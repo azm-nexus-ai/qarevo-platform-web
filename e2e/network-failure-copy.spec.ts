@@ -25,3 +25,18 @@ for (const { portal, path, endpoint, message } of CASES) {
     await expect(page.getByText(/Failed to fetch|NetworkError|Load failed/)).toHaveCount(0)
   })
 }
+
+test('the German interface shows its own message instead of the API\'s English explanation', async ({ page, context, baseURL }) => {
+  const identity = await seedPortalSession(context, 'admin')
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
+  await context.route('**/api/v1/**', route => {
+    const url = new URL(route.request().url()).pathname
+    if (url.endsWith('/browser-csrf')) return route.fulfill({ json: { csrf_token: 'synthetic-csrf' } })
+    if (url.startsWith('/api/v1/session')) return route.fulfill({ json: testSessionTiming(identity) })
+    if (url === '/api/v1/admin/accounts') return route.fulfill({ status: 409, json: { detail: 'Synthetic English refusal from the service.' } })
+    return route.fulfill({ status: 404, json: { detail: 'No synthetic fixture.' } })
+  })
+  await page.goto('/admin/accounts')
+  await expect(page.getByText('Konten konnten nicht geladen werden.').first()).toBeVisible()
+  await expect(page.getByText('Synthetic English refusal from the service.')).toHaveCount(0)
+})

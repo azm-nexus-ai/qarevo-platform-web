@@ -13,7 +13,7 @@ import { getOnboarding, onboardingPath } from '@/lib/patient-onboarding'
 import { useRouter } from 'next/navigation'
 import { T } from '@/lib/tokens'
 import { setAuthenticatedOnboardingStage } from '@/lib/auth-flow'
-import { ApiError, getApiErrorDetail, getLoginThrottleMessage, loginPatient, loginPatientWithPasskey, type AuthTokenResponse } from '@/lib/api'
+import { ApiError, getLoginThrottleMessage, loginPatient, loginPatientWithPasskey, type AuthTokenResponse, getApiErrorText } from '@/lib/api'
 import { usePortalAction } from '@/lib/portal-action'
 import { apiErrorInfo, useAuthErrorMessage } from '@/lib/auth-errors'
 import { storeSignupEmail } from '@/lib/signup-context'
@@ -178,8 +178,9 @@ const serverPasskeySupport = () => false
 function getFriendlySignInError(error: unknown, t: (key: string) => string) {
   const throttle = getLoginThrottleMessage(error)
   if (throttle) return throttle
+  if (error instanceof ApiError && error.status === 429) return t('errors.tooMany')
 
-  const detail = getApiErrorDetail(error)?.toLowerCase() ?? ''
+  const detail = getApiErrorText(error)?.toLowerCase() ?? ''
 
   if (error instanceof ApiError && error.status === 422 && (detail.includes('email') || detail.includes('e-mail'))) {
     return t('errors.emailDoctor')

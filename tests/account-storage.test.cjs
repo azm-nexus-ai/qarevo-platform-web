@@ -732,6 +732,21 @@ test('browser failures never reach the page as text, while messages the app wrot
   assert.equal(t.api.getApiErrorDetail('Failed to fetch'), null)
 })
 
+test('the German interface never shows the API\'s English explanation, but logic can still read it', async () => {
+  const detail = 'An appointment already exists at this time with different details. Open your appointments to review it.'
+  for (const [lang, shown] of [['de', null], ['en', detail], ['en-GB', detail]]) {
+    const document = { cookie: '', documentElement: { lang } }
+    const t = tab(undefined, async () => Response.json({ detail }, { status: 409 }), { document }); login(t, 'A')
+    await assert.rejects(t.api.apiPost('/api/v1/patient/appointments', {}), error => {
+      assert.equal(t.api.getApiErrorDetail(error), shown)
+      assert.equal(t.api.getApiErrorText(error), detail)
+      return true
+    })
+  }
+  const german = tab(undefined, async () => Response.json({ detail: 'Too many attempts.' }, { status: 429 }), { document: { cookie: '', documentElement: { lang: 'de' } } }); login(german, 'A')
+  await assert.rejects(german.api.apiPost('/api/v1/auth/login', {}), error => { assert.equal(german.api.getLoginThrottleMessage(error), null); return true })
+})
+
 test('malformed and non-JSON conflicts retain internal bodies and sessions while UI copy stays safe', async () => {
   for (const body of ['{"detail":', 'The requested appointment slot is no longer available.']) {
     let calls = 0

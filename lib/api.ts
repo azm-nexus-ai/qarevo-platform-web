@@ -69,14 +69,39 @@ export function getApiErrorRequestId(error: unknown): string | null {
     return error instanceof ApiError ? error.requestId : null;
 }
 
+/** True when the page is shown in English (`<html lang>`), or when there is no page (tests). */
+function interfaceIsEnglish(): boolean {
+    if (typeof document === "undefined" || !document.documentElement) return true;
+    const lang = document.documentElement.lang.toLowerCase();
+    return !lang || lang.startsWith("en");
+}
+
+/**
+ * Text for a person to read, or null so the caller shows its own translated message.
+ *
+ * - Messages this app wrote for people (plain errors, session renewal) are shown.
+ * - Built-in failures ("Failed to fetch", JSON syntax errors, aborted requests, programming errors)
+ *   are browser text that explains nothing, so they are never shown.
+ * - The API writes its explanations in English. They are shown in the English interface only; the
+ *   German interface shows the page's own message, so a reader never meets untranslated text.
+ *   Known API error codes are translated by `useApiErrorMessage` (lib/auth-errors).
+ */
 export function getApiErrorDetail(error: unknown): string | null {
     if (!(error instanceof ApiError)) {
-        // Messages this app wrote for people are shown. Built-in failures ("Failed to fetch", JSON
-        // syntax errors, aborted requests, programming errors) are browser text that explains
-        // nothing, so callers fall back to their own translated message instead.
         if (!error || typeof error !== "object") return null;
         const { name, message } = error as { name?: unknown; message?: unknown };
         return (name === "Error" || name === "SessionRefreshError") && typeof message === "string" ? message || null : null;
+    }
+    return interfaceIsEnglish() ? getApiErrorText(error) : null;
+}
+
+/**
+ * The error's own wording, in whatever language it came: for matching on (a status the API only
+ * states in words), never for display. Use `getApiErrorDetail` for anything a person reads.
+ */
+export function getApiErrorText(error: unknown): string | null {
+    if (!(error instanceof ApiError)) {
+        return error instanceof Error ? error.message : null;
     }
 
     const body = error.body.trim();
@@ -123,7 +148,7 @@ export function getApiErrorDetail(error: unknown): string | null {
 
 export function getLoginThrottleMessage(error: unknown): string | null {
     if (!(error instanceof ApiError) || error.status !== 429) return null;
-    return getApiErrorDetail(error) || 'Too many sign-in attempts. Please wait before trying again, or use password recovery.';
+    return getApiErrorDetail(error) || (interfaceIsEnglish() ? 'Too many sign-in attempts. Please wait before trying again, or use password recovery.' : null);
 }
 
 export function isAuthError(error: unknown): boolean {

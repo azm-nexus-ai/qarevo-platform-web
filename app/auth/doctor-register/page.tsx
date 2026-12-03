@@ -8,7 +8,7 @@ import { focusValidation } from '@/components/ui/ValidationFeedback'
 import { T } from '@/lib/tokens'
 import { ICONS } from '@/constants/icons'
 import Ico from '@/components/ui/Ico'
-import { ApiError, checkDoctorUsernameAvailability, getApiErrorDetail, registerDoctor } from '@/lib/api'
+import { ApiError, checkDoctorUsernameAvailability, registerDoctor, getApiErrorText } from '@/lib/api'
 import { cancelSocialRegistration, clearSocialProfile, readSocialProfile, type SocialProfile } from '@/lib/social-auth'
 import PortalSwitch from '@/components/marketing/PortalSwitch'
 import RegistrationPanel from '@/components/marketing/RegistrationPanel'
@@ -41,7 +41,7 @@ function getStrength(pw: string) {
 }
 
 function getFriendlyDoctorRegisterError(error: unknown, t: (key: string) => string) {
-  const detail = getApiErrorDetail(error)?.toLowerCase() ?? ''
+  const detail = getApiErrorText(error)?.toLowerCase() ?? ''
   if (error instanceof ApiError && /"error_code":"SOCIAL_/.test(error.body.replace(/\s/g, ''))) return t('errSocial')
 
   if (detail.includes('email already registered')) {
@@ -335,7 +335,7 @@ export default function DoctorRegisterPage() {
       router.push(`/auth/doctor-verify-email?email=${encodeURIComponent(payload.email)}${resumed}${unsent}`)
     } catch (error) {
       const code = apiErrorInfo(error).code
-      const detail = getApiErrorDetail(error) ?? ''
+      const detail = getApiErrorText(error) ?? ''
       setAccountExists(code === 'ACCOUNT_EXISTS')
       setAuthError(code && code !== 'PASSWORD_POLICY' ? describeError(error) : getFriendlyDoctorRegisterError(error, t))
       // Take the person to the step that holds what was refused.

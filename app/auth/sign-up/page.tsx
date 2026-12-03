@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation'
 import { T } from '@/lib/tokens'
 import { ICONS } from '@/constants/icons'
 import Ico from '@/components/ui/Ico'
-import { clearPortalSession, getApiErrorDetail, registerPatient } from '@/lib/api'
+import { clearPortalSession, registerPatient, getApiErrorText } from '@/lib/api'
 import AccountExistsActions from '@/components/auth/AccountExistsActions'
 import { cancelSocialRegistration, clearSocialProfile, readSocialProfile, type SocialProfile } from '@/lib/social-auth'
 import { getOnboarding, onboardingPath } from '@/lib/patient-onboarding'
@@ -328,7 +328,7 @@ export default function SignUpPage() {
   function errorMessageFor(error: unknown) {
     const info = apiErrorInfo(error)
     if (info.code) return errorMessage(error)
-    if (/email already registered/i.test(getApiErrorDetail(error) || '')) return t('emailRegistered')
+    if (/email already registered/i.test(getApiErrorText(error) || '')) return t('emailRegistered')
     if (info.status === 422) return t('completeRequired')
     return errorMessage(error) || t('createFailed')
   }

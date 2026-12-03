@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { usePathname } from 'next/navigation'
-import { apiPatch, getApiErrorDetail } from './api'
+import { useTranslations } from 'next-intl'
+import { apiPatch, getApiErrorDetail, IncompleteResponseError } from './api'
 import { ACCOUNT_CHANGED, readAccountScope } from './account-storage'
 import { currentPortal } from './portal-scope'
 import { usePortalAction } from './portal-action'
@@ -23,6 +24,7 @@ type Mutation = { page: PageContext; confirmed: string[]; pendingId: string | nu
 export function usePatientNotifications() {
   const scope = useSyncExternalStore(subscribe, readScope, () => null), pathname = usePathname()
   const captureAction = usePortalAction()
+  const tCommon = useTranslations('common')
   const [pagination, setPagination] = useState<Pagination | null>(null)
   // Discard an old account's cursor stack, including a later switch back.
   if (pagination && (pagination.scope !== scope || pagination.pathname !== pathname)) setPagination(null)
@@ -73,7 +75,7 @@ export function usePatientNotifications() {
     try {
       const saved = patientNotice(await apiPatch<unknown>(`${PATIENT_NOTIFICATIONS_PATH}/${id}/read`, undefined, undefined, controller.signal))
       if (!action.isCurrent() || currentPage.current !== page || controller.signal.aborted) return
-      if (!saved || saved.id !== id || !saved.isRead || saved.source !== notice.source || saved.eventType !== notice.eventType || saved.sourceId !== notice.sourceId || saved.href !== notice.href) throw new Error('The read status could not be confirmed. Please retry.')
+      if (!saved || saved.id !== id || !saved.isRead || saved.source !== notice.source || saved.eventType !== notice.eventType || saved.sourceId !== notice.sourceId || saved.href !== notice.href) throw new IncompleteResponseError()
       const visibleIds = new Set(parsed?.items.map(item => item.id))
       setMutation(previous => ({ page, confirmed: [...new Set([...(previous?.page === page ? previous.confirmed.filter(value => visibleIds.has(value)) : []), id])], pendingId: null, errorId: null, error: '' }))
       refresh()
@@ -81,13 +83,13 @@ export function usePatientNotifications() {
       window.dispatchEvent(new CustomEvent(NOTIFICATIONS_CHANGED, { detail: { source: 'patient-panel' } }))
     } catch (error) {
       if (!action.isCurrent() || currentPage.current !== page || controller.signal.aborted) return
-      setMutation(previous => ({ page, confirmed: previous?.page === page ? previous.confirmed : [], pendingId: null, errorId: id, error: getApiErrorDetail(error) || 'The read status could not be saved. Please retry.' }))
+      setMutation(previous => ({ page, confirmed: previous?.page === page ? previous.confirmed : [], pendingId: null, errorId: id, error: getApiErrorDetail(error) || tCommon('readStatusFailed') }))
     } finally { if (inFlight.current === controller) inFlight.current = null }
-  }, [scope, isCurrentPage, resource.refreshing, pageError, parsed, active, captureAction, page, refresh])
+  }, [scope, isCurrentPage, resource.refreshing, pageError, parsed, active, captureAction, page, refresh, tCommon])
   return {
     scope, items: pageError ? [] : parsed?.items.map(item => ({ ...item, isRead: item.isRead || Boolean(active?.confirmed.includes(item.id)) })) ?? [],
     invalidCount: parsed?.invalidCount ?? 0, loading: resource.loading, refreshing: resource.refreshing,
-    error: resource.error || pageError, errorMessage: resource.errorMessage || 'Notifications could not be confirmed. Please retry.',
+    error: resource.error || pageError, errorMessage: resource.errorMessage || tCommon('notificationsUnconfirmed'),
     refresh: () => { if (isCurrentPage() && !inFlight.current && !changingPage.current) refresh() },
     pendingId: active?.pendingId ?? null, errorId: active?.errorId ?? null, mutationError: active?.error ?? '', markRead,
     paginated: parsed?.paginated ?? Boolean(cursors), unreadCount: pageError ? null : parsed?.unreadCount ?? null,

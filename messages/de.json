@@ -19,7 +19,10 @@
       "upToVersions": "Seite {page} · bis zu {size} Versionen pro Seite",
       "upToPatients": "Seite {page} · bis zu {size} Patientinnen und Patienten pro Seite",
       "upToUpdates": "Seite {page} · bis zu {size} Meldungen pro Seite"
-    }
+    },
+    "loadFailedRetry": "Diese Angaben konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+    "readStatusFailed": "Der Lesestatus konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+    "notificationsUnconfirmed": "Die Benachrichtigungen konnten nicht bestätigt werden. Bitte versuchen Sie es erneut."
   },
   "nav": {
     "patient": {
@@ -306,7 +309,8 @@
         "verify": "Bitte bestätigen Sie Ihr Konto, bevor Sie sich anmelden.",
         "check": "Bitte prüfen Sie E-Mail-Adresse und Passwort und versuchen Sie es erneut.",
         "unavailable": "Die Anmeldung ist vorübergehend nicht verfügbar. Bitte versuchen Sie es in Kürze erneut.",
-        "generic": "Wir konnten Sie gerade nicht anmelden. Bitte versuchen Sie es erneut."
+        "generic": "Wir konnten Sie gerade nicht anmelden. Bitte versuchen Sie es erneut.",
+        "tooMany": "Zu viele Anmeldeversuche. Bitte warten Sie, bevor Sie es erneut versuchen, oder setzen Sie Ihr Passwort zurück."
       },
       "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein",
       "passwordRequired": "Passwort ist erforderlich",
@@ -387,7 +391,8 @@
         "incorrect": "E-Mail-Adresse oder Passwort ist falsch.",
         "notAdmin": "Dieses Konto ist nicht für die Administration freigegeben.",
         "unavailable": "Die Anmeldung zur Administration ist vorübergehend nicht verfügbar. Bitte versuchen Sie es in Kürze erneut.",
-        "generic": "Wir konnten Sie gerade nicht anmelden. Bitte versuchen Sie es erneut."
+        "generic": "Wir konnten Sie gerade nicht anmelden. Bitte versuchen Sie es erneut.",
+        "tooMany": "Zu viele Anmeldeversuche. Bitte warten Sie, bevor Sie es erneut versuchen, oder setzen Sie Ihr Passwort zurück."
       },
       "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein",
       "passwordRequired": "Passwort ist erforderlich",
