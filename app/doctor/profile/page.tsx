@@ -263,7 +263,7 @@ function ConsultationServiceForm({ service, onSave, onCancel }: ConsultationServ
 
 export default function DoctorProfilePage() {
   const t = useTranslations('doctorProfile');
-  const euro = new Intl.NumberFormat(useLocale() === "de" ? "de-DE" : "en-GB", { style: "currency", currency: "EUR" })
+  const euro = new Intl.NumberFormat(useLocale(), { style: "currency", currency: "EUR" })
   const router = useRouter()
   const [profileData, setProfileData] = useState<DoctorProfileResponse | null>(null)
   const [profileOwner, setProfileOwner] = useState<string | null>(null)

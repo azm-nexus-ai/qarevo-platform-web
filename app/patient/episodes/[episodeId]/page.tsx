@@ -168,7 +168,7 @@ export default function PatientEpisodeDetailPage() {
                 {t('created')}
               </div>
               <div style={{ fontSize: '13px', color: T.navy, fontWeight: 700 }}>
-                {new Date(episode.created_at).toLocaleDateString()}
+                {new Date(episode.created_at).toLocaleDateString(locale, { dateStyle: 'medium', timeZone: TIME_ZONE })}
               </div>
             </div>
           </div>
@@ -299,7 +299,7 @@ export default function PatientEpisodeDetailPage() {
                   <div className="timeline-dot" />
                   <div style={{ marginBottom: '4px' }}>
                     <span style={{ fontSize: "13px", color: T.slate2, fontWeight: 600 }}>
-                      {new Date(event.timestamp).toLocaleString()}
+                      {new Date(event.timestamp).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE })}
                     </span>
                     {event.actor_role && (
                       <span style={{ fontSize: "13px", color: T.link, fontWeight: 700, marginLeft: '8px', textTransform: 'uppercase' }}>

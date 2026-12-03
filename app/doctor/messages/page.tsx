@@ -4,7 +4,8 @@ import PagerText from '@/components/ui/PagerText'
 import { getApiErrorDetail } from '@/lib/api'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { messageTime } from '@/lib/messageTime'
 import { useRouter } from 'next/navigation'
 import HoverBtn from '@/components/buttons/HoverBtn'
 import Ico from '@/components/ui/Ico'
@@ -73,7 +74,7 @@ function saveBlob(blob: Blob, filename: string) {
 }
 
 export default function DoctorMessagesPage() {
-  const t = useTranslations('doctorMessages')
+  const t = useTranslations('doctorMessages'), locale = useLocale()
   const router = useRouter()
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const [conversations, setConversations] = useState<PortalConversation[]>([])
@@ -276,7 +277,7 @@ export default function DoctorMessagesPage() {
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <div style={{ display: 'flex', gap: '8px', justifyContent: 'space-between' }}>
                           <strong style={{ color: T.navy, fontSize: '14px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{conversation.contactName}</strong>
-                          <span style={{ color: conversation.unreadCount ? T.link : T.slate2, fontSize: "13px", fontWeight: 700 }}>{conversation.lastMessageTime}</span>
+                          <span style={{ color: conversation.unreadCount ? T.link : T.slate2, fontSize: "13px", fontWeight: 700 }}>{messageTime(conversation.lastMessageAt, conversation.lastMessageTime, locale)}</span>
                         </div>
                         <p style={{ margin: '3px 0 0', color: T.slate, fontSize: '13px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{conversation.lastMessage || t('noMessages')}</p>
                       </div>
@@ -342,7 +343,7 @@ export default function DoctorMessagesPage() {
                         ) : message.text}
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: isDoctor ? 'flex-end' : 'flex-start', margin: '4px 4px 0' }}>
-                        <span style={{ color: T.slate2, fontSize: "13px" }}>{message.timestamp}</span>
+                        <span style={{ color: T.slate2, fontSize: "13px" }}>{messageTime(message.sentAt, message.timestamp, locale)}</span>
                         <button type="button" onClick={() => setReplyToMessage(message)} style={{ border: 'none', background: 'transparent', color: T.link, fontSize: "13px", fontWeight: 800, cursor: 'pointer', padding: '2px 4px' }}>
                           {t('reply')}
                         </button>

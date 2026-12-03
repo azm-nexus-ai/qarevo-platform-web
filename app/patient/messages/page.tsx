@@ -2,7 +2,8 @@
 
 import TileStack3D from '@/components/brand/TileStack3D'
 import PagerText from '@/components/ui/PagerText'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { lastSeenAgo, messageTime } from '@/lib/messageTime'
 import Link from 'next/link'
 import { getApiErrorDetail } from '@/lib/api'
 
@@ -74,6 +75,17 @@ function ReplyPreview({ message, onClear }: { message: PortalMessage; onClear: (
   )
 }
 
+/** Online, last seen on the reader's clock and in their language, or the server's label from an older API. */
+function usePresence() {
+  const t = useTranslations('patientMessages'), locale = useLocale()
+  return (conversation: PortalConversation) => {
+    if (conversation.isOnline) return t('activeNow')
+    const seen = lastSeenAgo(conversation.lastSeenAt, locale)
+    if (seen) return 'relative' in seen ? t('lastSeenRelative', { relative: seen.relative }) : t('lastSeenDate', { date: seen.date })
+    return conversation.lastSeenLabel || t('offline')
+  }
+}
+
 function saveBlob(blob: Blob, filename: string) {
   const url = window.URL.createObjectURL(blob)
   const anchor = document.createElement('a')
@@ -113,6 +125,7 @@ function ContactDetailsDialog({
   onViewProfile: () => void
 }) {
   const t = useTranslations('patientMessages')
+  const presence = usePresence()
   return (
     <div className="msg-contact-details-modal" role="dialog" aria-modal="true" aria-labelledby="contact-details-title" style={{ position: 'fixed', inset: 0, zIndex: 'var(--layer-modal)', placeItems: 'center', padding: '20px' }}>
       <button type="button" aria-label={t('closeContactDetails')} onClick={onClose} style={{ position: 'absolute', inset: 0, border: 'none', background: "var(--surface-hover)", backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)', cursor: 'default' }} />
@@ -127,7 +140,7 @@ function ContactDetailsDialog({
             <p style={{ margin: 0, color: T.slate, fontSize: '14px' }}>{conversation.contactRole}</p>
           </div>
           <span style={{ borderRadius: '999px', padding: '7px 12px', background: conversation.isOnline ? 'rgba(16,185,129,0.1)' : 'rgba(245,158,11,0.12)', color: conversation.isOnline ? T.green : T.amber, fontSize: "13px", fontWeight: 800 }}>
-            {conversation.lastSeenLabel || (conversation.isOnline ? t('activeNow') : t('offline'))}
+            {presence(conversation)}
           </span>
         </div>
         <div style={{ display: 'grid', gap: '12px', paddingTop: '18px' }}>
@@ -242,6 +255,7 @@ function NewMessageModal({
 
 function MessagesPageInner() {
   const t = useTranslations('patientMessages')
+  const locale = useLocale(), presence = usePresence()
   const router = useRouter()
   const searchParams = useSearchParams()
   const initialContactId = searchParams.get('contactId')
@@ -694,7 +708,7 @@ function MessagesPageInner() {
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '2px' }}>
                           <span style={{ fontSize: '14px', fontWeight: 700, color: T.navy, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{conv.contactName}</span>
-                          <span style={{ fontSize: "13px", color: conv.unreadCount > 0 ? T.link : T.slate2, fontWeight: conv.unreadCount > 0 ? 700 : 500, flexShrink: 0 }}>{conv.lastMessageTime}</span>
+                          <span style={{ fontSize: "13px", color: conv.unreadCount > 0 ? T.link : T.slate2, fontWeight: conv.unreadCount > 0 ? 700 : 500, flexShrink: 0 }}>{messageTime(conv.lastMessageAt, conv.lastMessageTime, locale)}</span>
                         </div>
                         <div style={{ fontSize: "13px", color: T.slate2, marginBottom: '2px' }}>{conv.contactRole}</div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -774,7 +788,7 @@ function MessagesPageInner() {
                     return (
                       <div key={msg.id} style={{ display: 'flex', justifyContent: 'center', margin: '8px 0' }}>
                         <span style={{ padding: '4px 12px', borderRadius: '999px', background: "var(--surface-hover)", fontSize: "13px", fontWeight: 600, color: T.slate2 }}>
-                          {msg.text} • {msg.timestamp}
+                          {msg.text} • {messageTime(msg.sentAt, msg.timestamp, locale)}
                         </span>
                       </div>
                     )
@@ -837,7 +851,7 @@ function MessagesPageInner() {
                       )}
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px', padding: '0 4px' }}>
-                        <span style={{ fontSize: "13px", color: T.slate2 }}>{msg.timestamp}</span>
+                        <span style={{ fontSize: "13px", color: T.slate2 }}>{messageTime(msg.sentAt, msg.timestamp, locale)}</span>
                         <button type="button" onClick={() => setReplyToMessage(msg)} style={{ border: 'none', background: 'transparent', color: T.link, fontSize: "13px", fontWeight: 800, cursor: 'pointer', padding: '2px 4px' }}>
                           {t('reply')}
                         </button>
@@ -939,7 +953,7 @@ function MessagesPageInner() {
                 <p style={{ margin: 0, color: T.slate, fontSize: '13px' }}>{activeConversation.contactRole}</p>
               </div>
               <span style={{ borderRadius: '999px', padding: '6px 10px', background: activeConversation.isOnline ? 'rgba(16,185,129,0.1)' : 'rgba(245,158,11,0.12)', color: activeConversation.isOnline ? T.green : T.amber, fontSize: "13px", fontWeight: 800 }}>
-                {activeConversation.lastSeenLabel || (activeConversation.isOnline ? t('activeNow') : t('offline'))}
+                {presence(activeConversation)}
               </span>
             </div>
             <div style={{ display: 'grid', gap: '12px', paddingTop: '16px' }}>

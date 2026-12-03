@@ -2412,7 +2412,9 @@
     "noConversationsFound": "Keine Unterhaltungen gefunden.",
     "patient": "Patient/in",
     "doctor": "Ärztin/Arzt",
-    "file": "Datei"
+    "file": "Datei",
+    "lastSeenRelative": "Zuletzt aktiv {relative}",
+    "lastSeenDate": "Zuletzt aktiv am {date}"
   },
   "patientAppointmentDetails": {
     "loadingYourAppointment": "Ihr Termin wird geladen…",

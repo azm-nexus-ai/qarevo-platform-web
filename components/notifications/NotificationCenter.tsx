@@ -27,7 +27,7 @@ function useTitle() {
   const t = useTranslations('notifications.events'), locale = useLocale()
   return (item: PortalNotification) => {
     if (KNOWN_EVENTS.has(item.event_type)) return t(eventKey(item.event_type), { actor: item.actor ?? 'Qarevo Health' })
-    return locale === 'en' && item.title_en ? item.title_en : item.title
+    return locale.startsWith('en') && item.title_en ? item.title_en : item.title
   }
 }
 

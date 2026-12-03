@@ -1,6 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { TIME_ZONE } from '@/i18n/locale'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { T, Sh } from '@/lib/tokens'
@@ -20,7 +21,7 @@ import {
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 function AuditLogCard({ log }: { log: AdminAuditLog }) {
-  const t = useTranslations('adminAudit');
+  const t = useTranslations('adminAudit'), locale = useLocale();
   return (
     <div style={{
       background: "var(--surface-glass)",
@@ -37,7 +38,7 @@ function AuditLogCard({ log }: { log: AdminAuditLog }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <span style={{ fontSize: "13px", color: T.slate2 }}>
-            {new Date(log.created_at).toLocaleString()}
+            {new Date(log.created_at).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE })}
           </span>
           <span style={{ fontSize: "13px", color: T.slate }}>
             #{log.id.slice(-8)}

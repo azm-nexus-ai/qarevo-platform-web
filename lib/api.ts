@@ -571,6 +571,8 @@ export type PortalMessage = {
     attachmentSize?: string | null;
     attachmentContentType?: string | null;
     timestamp: string;
+    /** ISO 8601 UTC; `timestamp` is the server's English label, kept for older API versions. */
+    sentAt?: string | null;
     isRead: boolean;
     replyToMessageId?: string | null;
     replyToText?: string | null;
@@ -587,9 +589,11 @@ export type PortalConversation = {
     isOnline: boolean;
     presence?: "active" | "offline" | string;
     lastSeenLabel?: string | null;
+    lastSeenAt?: string | null;
     isPinned: boolean;
     lastMessage: string;
     lastMessageTime: string;
+    lastMessageAt?: string | null;
     unreadCount: number;
     context?: string | null;
     messages: PortalMessage[];

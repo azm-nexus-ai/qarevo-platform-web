@@ -2412,7 +2412,9 @@
     "noConversationsFound": "No conversations found.",
     "patient": "Patient",
     "doctor": "Doctor",
-    "file": "File"
+    "file": "File",
+    "lastSeenRelative": "Last seen {relative}",
+    "lastSeenDate": "Last seen on {date}"
   },
   "patientAppointmentDetails": {
     "loadingYourAppointment": "Loading your appointment…",

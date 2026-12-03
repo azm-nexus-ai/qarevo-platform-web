@@ -1,6 +1,7 @@
 "use client"
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { TIME_ZONE } from '@/i18n/locale'
 
 import { useState, useEffect } from "react"
 import { getHealthMetrics, createHealthMetric, updateHealthMetric, deleteHealthMetric, type HealthMetric, type HealthMetricCreate } from "@/lib/api"
@@ -16,7 +17,7 @@ const T = {
 }
 
 export default function HealthMetricsPage() {
-  const t = useTranslations('healthMetrics')
+  const t = useTranslations('healthMetrics'), locale = useLocale()
   const [metrics, setMetrics] = useState<HealthMetric[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [showAddModal, setShowAddModal] = useState(false)
@@ -176,7 +177,7 @@ export default function HealthMetricsPage() {
                     {metric.metric_type.replace(/_/g, " ")}
                   </h3>
                   <span style={{ padding: "4px 12px", background: T.lightGray, borderRadius: "20px", fontSize: "13px", fontWeight: 500 }}>
-                    {new Date(metric.recorded_at).toLocaleDateString()}
+                    {new Date(metric.recorded_at).toLocaleDateString(locale, { dateStyle: 'medium', timeZone: TIME_ZONE })}
                   </span>
                 </div>
                 <p style={{ fontSize: "24px", fontWeight: 700, color: T.link, margin: 0 }}>

@@ -505,7 +505,7 @@ function Toast({ message, onDismiss }: { message: string; onDismiss: () => void 
 
 function AppointmentsPageInner() {
   const t = useTranslations('patientAppointments')
-  const dateLocale = useLocale() === 'de' ? 'de-DE' : 'en-GB'
+  const dateLocale = useLocale()
   const router = useRouter()
   const [activeTab, setActiveTab] = useState<Tab>('upcoming')
   const [upcoming, setUpcoming] = useState<Appointment[]>([])
