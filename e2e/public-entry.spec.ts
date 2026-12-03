@@ -184,7 +184,10 @@ test('the welcome page shows the care-network orbit, lights the hovered portal a
 test('physician registration and the practice gate read fully in German', async ({ page, context }) => {
   await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: 'http://127.0.0.1:3100' }])
   await page.goto('/auth/doctor-register')
-  await expect(page.getByPlaceholder('z. B. 5')).toBeVisible()
+  // The form opens on its first step (account); the later steps read in German too (doctor-register-steps.spec).
+  await expect(page.getByText('Schritt 1 von 3')).toBeVisible()
+  await expect(page.getByLabel(/^Vorname/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Weiter' })).toBeVisible()
   await page.goto('/auth/practice/register')
   await expect(page.locator('main')).not.toContainText('could not be reached')
 })
