@@ -4,14 +4,14 @@ import { seedPortalSession, testSessionTiming } from './helpers/portal-session'
 
 const ID = 'cccccccc-3333-4333-8333-333333333333', CONSULTATION = 'dddddddd-4444-4444-8444-444444444444'
 
-async function showAppointment(context: BrowserContext, start: Date, minutes = 30) {
+async function showAppointment(context: BrowserContext, start: Date, minutes = 30, status = 'BOOKED') {
   const identity = await seedPortalSession(context, 'patient')
   const end = new Date(start.getTime() + minutes * 60_000)
   await context.route('**/api/v1/**', route => {
     const path = new URL(route.request().url()).pathname
     if (path.endsWith('/browser-csrf')) return route.fulfill({ json: { csrf_token: 'synthetic-csrf' } })
     if (path.startsWith('/api/v1/session')) return route.fulfill({ json: testSessionTiming(identity) })
-    if (path === `/api/v1/patient/appointments/${ID}`) return route.fulfill({ json: { id: ID, consultation_id: CONSULTATION, provider_id: 'p1', provider_name: 'Dr. Synthetic Doctor', specialty: 'Allgemeinmedizin', start_at: start.toISOString(), end_at: end.toISOString(), time_zone: 'Europe/Berlin', status: 'BOOKED' } })
+    if (path === `/api/v1/patient/appointments/${ID}`) return route.fulfill({ json: { id: ID, consultation_id: CONSULTATION, provider_id: 'p1', provider_name: 'Dr. Synthetic Doctor', specialty: 'Allgemeinmedizin', start_at: start.toISOString(), end_at: end.toISOString(), time_zone: 'Europe/Berlin', status } })
     return route.fulfill({ status: 404, json: { detail: 'No synthetic fixture' } })
   })
 }
@@ -96,4 +96,29 @@ test('inside the joining window the dashboard card joins that consultation', asy
   await expect(card.getByText(/Your video room opens at/)).toHaveCount(0)
   await card.getByRole('button', { name: 'Join Consultation' }).click()
   await expect(page).toHaveURL(new RegExp(`${ROOM.replace(/[?]/g, '\\?')}$`))
+})
+
+test('after a completed visit the page lists what follows and books a follow-up with the same physician', async ({ page, context }) => {
+  await showAppointment(context, new Date(Date.now() - 86_400_000), 30, 'COMPLETED')
+  await page.goto(`/patient/appointment-details?appointmentId=${ID}`)
+  await expect(page.getByRole('heading', { name: 'After your visit', level: 3 })).toBeVisible()
+  const steps = page.getByRole('list').filter({ hasText: 'Follow-up advice' })
+  await expect(steps.getByRole('listitem')).toHaveCount(5)
+  await expect(steps.getByRole('link', { name: 'View care summary' })).toHaveAttribute('href', `/patient/consultation-summary?consultationId=${CONSULTATION}`)
+  await expect(steps.getByRole('link', { name: 'View follow-up' })).toHaveAttribute('href', '/patient/follow-up')
+  await expect(steps.getByRole('link', { name: 'Open prescriptions' })).toHaveAttribute('href', '/patient/prescription-care-plan')
+  await expect(steps.getByText('Choose a new time with Dr. Synthetic Doctor.')).toBeVisible()
+  await expect(steps.getByRole('link', { name: 'Book follow-up' })).toHaveAttribute('href', '/patient/consultation-booking?physicianId=p1&service=follow-up')
+  // Nothing from before the visit is offered any more.
+  await expect(page.getByRole('link', { name: 'Open video room' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Reschedule appointment' })).toHaveCount(0)
+})
+
+test('a cancelled appointment offers a new time with the same physician instead of a dead end', async ({ page, context }) => {
+  await showAppointment(context, new Date(Date.now() + 86_400_000), 30, 'CANCELLED')
+  await page.goto(`/patient/appointment-details?appointmentId=${ID}`)
+  await expect(page.getByRole('heading', { name: 'Need a new appointment?', level: 3 })).toBeVisible()
+  await expect(page.getByText('This appointment did not take place. You can book a new time with Dr. Synthetic Doctor.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Book a new appointment' })).toHaveAttribute('href', '/patient/consultation-booking?physicianId=p1&service=video')
+  await expect(page.getByRole('heading', { name: 'After your visit' })).toHaveCount(0)
 })

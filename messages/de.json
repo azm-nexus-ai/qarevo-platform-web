@@ -2456,6 +2456,24 @@
       "closedText": "Das Zeitfenster zum Beitreten endete um {time} Uhr. Falls die Sprechstunde nicht stattgefunden hat, verschieben Sie den Termin oder wenden Sie sich an den Support.",
       "help": "Hilfe beim Beitreten",
       "helpTopic": "Ich kann meiner Sprechstunde nicht beitreten"
+    },
+    "after": {
+      "title": "Nach Ihrem Termin",
+      "intro": "Was Ihre Ärztin oder Ihr Arzt nach der Sprechstunde veröffentlicht, und die nächsten Schritte.",
+      "followUp": "Hinweise zur Nachsorge",
+      "followUpText": "Anweisungen Ihrer Ärztin oder Ihres Arztes für die Zeit nach dem Termin.",
+      "followUpAction": "Nachsorge ansehen",
+      "prescriptions": "Rezepte und Behandlungsplan",
+      "prescriptionsText": "Medikamente und Behandlungsplan von Ihrer Ärztin oder Ihrem Arzt.",
+      "prescriptionsAction": "Rezepte öffnen",
+      "book": "Folgetermin buchen",
+      "bookText": "Wählen Sie einen neuen Termin bei {doctor}.",
+      "bookAction": "Folgetermin buchen",
+      "questions": "Fragen nach dem Termin",
+      "questionsText": "Schreiben Sie Ihrer Ärztin oder Ihrem Arzt, wenn etwas unklar ist.",
+      "missedTitle": "Brauchen Sie einen neuen Termin?",
+      "missedText": "Dieser Termin hat nicht stattgefunden. Sie können einen neuen Termin bei {doctor} buchen.",
+      "missedAction": "Neuen Termin buchen"
     }
   },
   "patientEpisode": {

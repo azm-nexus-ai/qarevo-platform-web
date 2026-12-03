@@ -2456,6 +2456,24 @@
       "closedText": "The joining window ended at {time}. If the consultation did not take place, reschedule it or contact support.",
       "help": "Help with joining",
       "helpTopic": "I cannot join my consultation"
+    },
+    "after": {
+      "title": "After your visit",
+      "intro": "What your doctor publishes after the consultation, and the next steps.",
+      "followUp": "Follow-up advice",
+      "followUpText": "Instructions your doctor recorded for the time after the visit.",
+      "followUpAction": "View follow-up",
+      "prescriptions": "Prescriptions and care plan",
+      "prescriptionsText": "Medication and care plan items from your doctor.",
+      "prescriptionsAction": "Open prescriptions",
+      "book": "Book a follow-up",
+      "bookText": "Choose a new time with {doctor}.",
+      "bookAction": "Book follow-up",
+      "questions": "Questions after the visit",
+      "questionsText": "Send your doctor a message if something is unclear.",
+      "missedTitle": "Need a new appointment?",
+      "missedText": "This appointment did not take place. You can book a new time with {doctor}.",
+      "missedAction": "Book a new appointment"
     }
   },
   "patientEpisode": {

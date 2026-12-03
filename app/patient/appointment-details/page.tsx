@@ -2,7 +2,7 @@
 
 import { useLocale, useNow, useTranslations } from 'next-intl'
 import { appointmentStatusKey } from '@/lib/appointment-status'
-import { Suspense, useState } from 'react'
+import { Suspense, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import PatientPortalShell from '@/components/patient/PatientPortalShell'
@@ -23,6 +23,24 @@ type Appointment = {
   status: string | null
 }
 
+type Step = { title: string; text: ReactNode; action: ReactNode }
+
+/** Numbered steps with one action each: the preparation before a visit and what follows it. */
+function StepList({ steps }: { steps: Step[] }) {
+  return <ol className="mt-5 grid gap-3">
+    {steps.map((step, index) => <li key={step.title} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-theme bg-surface-subtle p-4">
+      <div className="flex min-w-0 flex-1 items-start gap-3" style={{ minWidth: 'min(100%, 240px)' }}>
+        <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-surface text-sm font-bold text-link border border-theme">{index + 1}</span>
+        <div className="min-w-0"><p className="m-0 font-semibold">{step.title}</p><p className="m-0 mt-1 text-sm text-muted">{step.text}</p></div>
+      </div>
+      {step.action}
+    </li>)}
+  </ol>
+}
+
+const stepLink = (href: string, label: string) => <Link className="inline-flex min-h-11 items-center rounded-xl border border-theme bg-surface px-4 text-link" href={href}>{label}</Link>
+const PROVIDER_ID = /^[a-zA-Z0-9_-]{1,80}$/
+
 function AppointmentDetails() {
   const t = useTranslations('patientAppointmentDetails')
   const tStatus = useTranslations('appointmentStatus')
@@ -34,6 +52,9 @@ function AppointmentDetails() {
   const error = resource.error ? resource.errorMessage || t('yourAppointmentCouldNotBe') : ''
   const [rescheduleFor, setRescheduleFor] = useState<string | null>(null)
   const active = appointment && ['BOOKED', 'SCHEDULED', 'CONFIRMED'].includes(appointment.status || '')
+  const finished = appointment?.status === 'COMPLETED'
+  // A visit that did not take place: offer a new time instead of a dead end.
+  const missed = appointment && ['CANCELLED', 'CANCELED', 'NO_SHOW', 'EXPIRED'].includes(appointment.status || '')
   const locale = useLocale(), dateLocale = locale.startsWith('de') ? 'de-DE' : 'en-GB'
   const now = useNow({ updateInterval: 60_000 })
   const formatTime = (value: string) => new Date(value).toLocaleString(dateLocale, {
@@ -53,6 +74,11 @@ function AppointmentDetails() {
   const room = appointment ? roomWindow(appointment.start_at, appointment.end_at, now) : null
   const roomHref = appointment?.consultation_id ? `/patient/video-consultation/waiting-room?consultationId=${encodeURIComponent(appointment.consultation_id)}` : null
   const joinHelp = `/support?q=${encodeURIComponent(t('room.helpTopic'))}`
+  const doctor = appointment?.provider_name || t('assignedClinician')
+  // Booking again starts with the same physician; a follow-up after a completed visit, otherwise a new video visit.
+  const bookAgainHref = appointment?.provider_id && PROVIDER_ID.test(appointment.provider_id)
+    ? `/patient/consultation-booking?physicianId=${encodeURIComponent(appointment.provider_id)}&service=${finished ? 'follow-up' : 'video'}`
+    : '/patient/find-doctor'
   const joinStep = active && roomHref && room ? {
     title: t('steps.join'),
     text: <>{room.phase === 'before' ? t('room.opensText', { time: clock(room.opensAt) }) : room.phase === 'open' ? t('room.openText', { time: clock(room.closesAt) }) : t('room.closedText', { time: clock(room.closesAt) })}{' '}
@@ -63,7 +89,6 @@ function AppointmentDetails() {
   } : null
   const addToCalendar = () => {
     if (!appointment) return
-    const doctor = appointment.provider_name || t('assignedClinician')
     const url = `${window.location.origin}/patient/appointment-details?appointmentId=${encodeURIComponent(appointment.id)}`
     const body = calendarFile({ uid: appointment.id, start: appointment.start_at, end: appointment.end_at, title: t('calendarTitle', { doctor }), description: t('calendarDescription', { url }), url })
     const link = document.createElement('a'), href = URL.createObjectURL(new Blob([body], { type: 'text/calendar;charset=utf-8' }))
@@ -93,32 +118,35 @@ function AppointmentDetails() {
           <h3 className="text-lg font-semibold">{t('prepareForYourConsultation')}</h3>
           <p className="mt-2 max-w-2xl text-muted">{t('haveYourIdentificationAndMedication')}</p>
           {/* One page per appointment: what to do before, the room itself, and the summary afterwards. */}
-          <ol className="mt-5 grid gap-3">
-            {[
-              ...[
-                { title: t('steps.device'), text: t('steps.deviceText'), href: '/patient/video-consultation/device-check', label: t('checkCameraAndMicrophone') },
-                { title: t('steps.documents'), text: t('steps.documentsText'), href: '/patient/medical-records', label: t('steps.documentsAction') },
-                { title: t('steps.questions'), text: t('steps.questionsText'), href: '/patient/messages', label: t('steps.questionsAction') },
-              ].map(step => ({ title: step.title, text: step.text as React.ReactNode,
-                action: <Link className="inline-flex min-h-11 items-center rounded-xl border border-theme bg-surface px-4 text-link" href={step.href}>{step.label}</Link> })),
-              ...(joinStep ? [joinStep] : []),
-            ].map((step, index) => <li key={step.title} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-theme bg-surface-subtle p-4">
-              <div className="flex min-w-0 flex-1 items-start gap-3" style={{ minWidth: 'min(100%, 240px)' }}>
-                <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-surface text-sm font-bold text-link border border-theme">{index + 1}</span>
-                <div className="min-w-0"><p className="m-0 font-semibold">{step.title}</p><p className="m-0 mt-1 text-sm text-muted">{step.text}</p></div>
-              </div>
-              {step.action}
-            </li>)}
-          </ol>
+          <StepList steps={[
+            ...[
+              { title: t('steps.device'), text: t('steps.deviceText'), href: '/patient/video-consultation/device-check', label: t('checkCameraAndMicrophone') },
+              { title: t('steps.documents'), text: t('steps.documentsText'), href: '/patient/medical-records', label: t('steps.documentsAction') },
+              { title: t('steps.questions'), text: t('steps.questionsText'), href: '/patient/messages', label: t('steps.questionsAction') },
+            ].map(step => ({ title: step.title, text: step.text, action: stepLink(step.href, step.label) })),
+            ...(joinStep ? [joinStep] : []),
+          ]} />
           <div className="mt-5 flex flex-wrap gap-3">
             <button className="min-h-11 rounded-xl border border-theme px-4 text-link" onClick={addToCalendar}>{t('addToCalendar')}</button>
             <button className="min-h-11 rounded-xl border border-theme px-4 text-link" onClick={() => setRescheduleFor(id)}>{t('rescheduleAppointment')}</button>
           </div>
         </div>}
-        {appointment.status === 'COMPLETED' && appointment.consultation_id && <div className="border-t border-theme pt-6">
-          <h3 className="text-lg font-semibold">{t('yourCareSummary')}</h3>
-          <p className="mt-2 text-muted">{t('reviewYourClinicianSPublished')}</p>
-          <Link className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-theme px-4 text-link" href={`/patient/consultation-summary?consultationId=${encodeURIComponent(appointment.consultation_id)}`}>{t('viewCareSummary')}</Link>
+        {finished && <div className="border-t border-theme pt-6">
+          <h3 className="text-lg font-semibold">{t('after.title')}</h3>
+          <p className="mt-2 max-w-2xl text-muted">{t('after.intro')}</p>
+          <StepList steps={[
+            ...(appointment.consultation_id ? [{ title: t('yourCareSummary'), text: t('reviewYourClinicianSPublished'),
+              action: stepLink(`/patient/consultation-summary?consultationId=${encodeURIComponent(appointment.consultation_id)}`, t('viewCareSummary')) }] : []),
+            { title: t('after.followUp'), text: t('after.followUpText'), action: stepLink('/patient/follow-up', t('after.followUpAction')) },
+            { title: t('after.prescriptions'), text: t('after.prescriptionsText'), action: stepLink('/patient/prescription-care-plan', t('after.prescriptionsAction')) },
+            { title: t('after.book'), text: t('after.bookText', { doctor }), action: stepLink(bookAgainHref, t('after.bookAction')) },
+            { title: t('after.questions'), text: t('after.questionsText'), action: stepLink('/patient/messages', t('steps.questionsAction')) },
+          ]} />
+        </div>}
+        {missed && <div className="border-t border-theme pt-6">
+          <h3 className="text-lg font-semibold">{t('after.missedTitle')}</h3>
+          <p className="mt-2 max-w-2xl text-muted">{t('after.missedText', { doctor })}</p>
+          <Link className="mt-4 inline-flex min-h-11 items-center rounded-xl px-5 font-semibold text-white" style={{ background: 'linear-gradient(135deg, var(--brand-cyan, #20B5DF) 0%, var(--primary-end, #348CEA) 100%)' }} href={bookAgainHref}>{t('after.missedAction')}</Link>
         </div>}
         <p className="mt-6 text-sm text-muted">{t('paymentAndInsuranceVerificationAre')}</p>
       </>}
