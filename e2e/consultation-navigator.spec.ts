@@ -10,7 +10,7 @@ const order: Key[] = ['first', 'second', 'third']
 const brief = (key: Key, waiting = false) => ({ consultation_id: ids[key], patient_name: names[key], scheduled_time: times[key], status: 'SCHEDULED',
   queue_state: waiting ? 'WAITING' : 'UPCOMING', waiting_duration_minutes: waiting ? 12 : null })
 
-async function prepare(context: BrowserContext, options: { failQueue?: boolean } = {}) {
+async function prepare(context: BrowserContext, options: { failQueue?: boolean, recordReady?: Promise<void> } = {}) {
   const identity = await seedPortalSession(context, 'doctor', { user_id: 'synthetic-clinician' })
   const state = { saves: [] as Record<string, unknown>[], queueReads: 0, failQueue: options.failQueue ?? false }
   await context.route('**/api/v1/**', async route => {
@@ -37,6 +37,7 @@ async function prepare(context: BrowserContext, options: { failQueue?: boolean }
         return route.fulfill({ headers, json: { ...body, id: '44444444-4444-4444-8444-444444444444', episode_id: '55555555-5555-4555-8555-555555555555', revision: 1, version: state.saves.length,
           authored_by: 'synthetic-clinician', approved_by: null, published_at: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString() } })
       }
+      if (options.recordReady) await options.recordReady
       return route.fulfill({ headers, json: { draft: null, published: null } })
     }
     return route.fulfill({ headers, status: 404, json: { detail: 'No synthetic record' } })
@@ -63,6 +64,17 @@ test('the physician moves to the next, previous and longest-waiting patient with
   await page.locator('body').press('w')
   await expect(page).toHaveURL(new RegExp(`/doctor/workspace/${ids.third}$`))
   await page.locator('body').press('d')
+  await expect(page.locator('#record-language')).toBeFocused()
+})
+
+test('pressing D while the documentation is still loading focuses it once it appears', async ({ page, context }) => {
+  let release = () => {}
+  await prepare(context, { recordReady: new Promise<void>(resolve => { release = resolve }) })
+  await page.goto(`/doctor/workspace/${ids.second}`)
+  await expect(navigator(page).getByRole('heading', { name: 'Patient 2 of 3 today' })).toBeVisible()
+  await expect(page.locator('#record-language')).toHaveCount(0)
+  await page.locator('body').press('d')
+  release()
   await expect(page.locator('#record-language')).toBeFocused()
 })
 

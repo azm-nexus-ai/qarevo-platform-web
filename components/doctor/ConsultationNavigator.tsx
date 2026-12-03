@@ -37,13 +37,33 @@ export default function ConsultationNavigator({ consultationId, onJoinVideo, doc
   }, [consultationId, attempt])
 
   const open = useCallback((neighbour: QueueNeighbour | null) => { if (neighbour) router.push(`/doctor/workspace/${encodeURIComponent(neighbour.id)}`) }, [router])
+  const stopWaiting = useRef<() => void>(() => {})
+  useEffect(() => () => stopWaiting.current(), [])
   const focusDocumentation = useCallback(() => {
-    const region = document.getElementById(documentationId)
-    const field = region?.querySelector<HTMLElement>('select:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type=hidden])')
-    const target = field ?? region
-    if (!target) return
-    target.focus({ preventScroll: true })
-    target.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    stopWaiting.current()
+    const find = () => {
+      const region = document.getElementById(documentationId)
+      return region?.querySelector<HTMLElement>('select:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type=hidden])') ?? null
+    }
+    const place = (target: HTMLElement) => {
+      target.focus({ preventScroll: true })
+      target.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    }
+    const field = find()
+    if (field) { place(field); return }
+    // Right after moving to another patient the documentation is still loading: focus it once it
+    // appears, unless the person has moved on to something else in the meantime.
+    const before = document.activeElement
+    const observer = new MutationObserver(() => {
+      const active = document.activeElement
+      if (active && active !== document.body && active !== before && active.isConnected) { stop(); return }
+      const ready = find()
+      if (ready) { stop(); place(ready) }
+    })
+    const timer = window.setTimeout(() => stop(), 5_000)
+    function stop() { observer.disconnect(); window.clearTimeout(timer); stopWaiting.current = () => {} }
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] })
+    stopWaiting.current = stop
   }, [documentationId])
 
   useEffect(() => {
