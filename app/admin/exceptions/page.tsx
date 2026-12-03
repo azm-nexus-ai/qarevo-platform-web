@@ -143,34 +143,14 @@ function ExceptionCard({ exception, onAssign, onResolve, onClose }: {
             <button
               type="button"
               onClick={() => onAssign(exception.id)}
-              style={{
-                padding: '8px 16px',
-                borderRadius: '10px',
-                border: "1px solid var(--border)",
-                background: "var(--surface)",
-                color: T.navy,
-                fontSize: '13px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                transition: 'all 0.15s',
-              }}
+              className='q-button min-h-11'
             >
               {t('assign')}
             </button>
             <button
               type="button"
               onClick={() => onResolve(exception.id)}
-              style={{
-                padding: '8px 16px',
-                borderRadius: '10px',
-                border: 'none',
-                background: T.green,
-                color: '#fff',
-                fontSize: '13px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                transition: 'all 0.15s',
-              }}
+              className='q-button q-button-primary min-h-11'
             >
               {t('resolve')}
             </button>
@@ -180,17 +160,7 @@ function ExceptionCard({ exception, onAssign, onResolve, onClose }: {
           <button
             type="button"
             onClick={() => onClose(exception.id)}
-            style={{
-              padding: '8px 16px',
-              borderRadius: '10px',
-              border: 'none',
-              background: T.slate,
-              color: '#fff',
-              fontSize: '13px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              transition: 'all 0.15s',
-            }}
+            className='q-button min-h-11'
           >
             {t('close')}
           </button>

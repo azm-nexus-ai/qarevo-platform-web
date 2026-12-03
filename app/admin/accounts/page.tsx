@@ -276,8 +276,8 @@ function AccountsContent() {
       .acc-actions {display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center}
       .acc-actions.start {justify-content:flex-start}
       .acc-button {min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-      .acc-button.primary {background:var(--action-primary);color:var(--surface);border-color:transparent}
-      .acc-button.danger {background:var(--danger);color:#fff;border-color:transparent}
+      .acc-button.primary {background:var(--action-primary);color:var(--action-primary-text);border-color:transparent}
+      .acc-button.danger {background:var(--danger-soft);color:var(--danger);border-color:var(--danger)}
       .acc-button.danger.subtle {background:var(--surface);color:var(--danger);border-color:var(--danger)}
       .acc-button:disabled {opacity:.55;cursor:not-allowed}
       .acc-help {font-size:13px;color:var(--text-muted)}

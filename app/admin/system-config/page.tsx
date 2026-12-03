@@ -68,34 +68,14 @@ function ConfigCard({ config, onEdit, onDelete }: {
         <button
           type="button"
           onClick={() => onEdit(config.config_id)}
-          style={{
-            padding: '8px 16px',
-            borderRadius: '10px',
-            border: "1px solid var(--border)",
-            background: "var(--surface)",
-            color: T.navy,
-            fontSize: '13px',
-            fontWeight: 600,
-            cursor: 'pointer',
-            transition: 'all 0.15s',
-          }}
+          className='q-button min-h-11'
         >
           {t('edit')}
         </button>
         <button
           type="button"
           onClick={() => onDelete(config.config_id)}
-          style={{
-            padding: '8px 16px',
-            borderRadius: '10px',
-            border: 'none',
-            background: T.red,
-            color: '#fff',
-            fontSize: '13px',
-            fontWeight: 600,
-            cursor: 'pointer',
-            transition: 'all 0.15s',
-          }}
+          className='q-button q-button-danger min-h-11'
         >
           {t('delete')}
         </button>
