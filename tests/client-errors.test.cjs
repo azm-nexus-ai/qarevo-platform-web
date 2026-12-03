@@ -27,7 +27,7 @@ function thrownMessages() {
       const source = fs.readFileSync(full, 'utf8')
       for (const match of source.matchAll(/throw new (?:Error|SessionRefreshError|ProfileImageError)\(\s*(['"])((?:(?!\1).)+)\1\s*\)/g)) found.add(match[2].replace(/\\'/g, "'"))
       // Messages kept in a constant or returned as a problem before being thrown.
-      for (const match of source.matchAll(/(?:const invalidMetadata = |return (?:translateClientMessage\()?|constructor\(message = )(['"])((?:(?!\1).){20,})\1/g)) if (/[.!?”]$/.test(match[2])) found.add(match[2])
+      for (const match of source.matchAll(/(?:const (?!\w*NOTICE)\w+ = |return (?:translateClientMessage\()?|constructor\(message = )(['"])((?:(?!\1).){20,})\1/g)) if (/[.!?”]$/.test(match[2])) found.add(match[2])
     }
   }
   walk(path.join(root, 'lib'))

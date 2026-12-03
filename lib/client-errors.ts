@@ -58,6 +58,7 @@ export const CLIENT_MESSAGES: Readonly<Record<string, string>> = {
   'No microphone was found. Connect a microphone and retry.': 'noMicrophone',
   'Your session has expired. Please sign in again.': 'sessionExpired',
   'The service returned an unexpected response. Please retry.': 'unexpectedResponse',
+  'This record has no usable write version. Reload the saved records, then reopen it before saving or deleting.': 'recordVersionMissing',
   'Choose a non-empty medical document.': 'medicalDocumentEmpty',
   'Choose a file of 3 MB or smaller. Larger uploads are not supported in this development environment.': 'medicalDocumentTooLarge',
 }

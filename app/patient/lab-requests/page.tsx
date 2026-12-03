@@ -13,6 +13,7 @@ import { currentPortal } from '@/lib/portal-scope'
 import { ACCOUNT_CHANGED, readAccountScope } from '@/lib/account-storage'
 import { labUploadAttempt, labUploadReceipt, type LabUploadAttempt } from '@/lib/lab-upload-attempt'
 import { medicalUploadError } from '@/lib/clinical-upload'
+import { translateClientMessage } from '@/lib/client-errors'
 import SecureDocumentAccessDialog from '@/components/ui/SecureDocumentAccessDialog'
 import LabResultReviewStatus from '@/components/clinical/LabResultReviewStatus'
 import { labReference, patientLabRequestTarget } from '@/lib/lab-result-review'
@@ -211,7 +212,7 @@ function LabRequestsPageContent() {
     let scheduledFor = ''
     if (selectedDate && selectedTime) {
       try { scheduledFor = orderDateToIso(`${selectedDate}T${selectedTime}`, selectedRequest?.scheduled_for) }
-      catch (err) { errors.date = err instanceof Error ? err.message : t('errDateTime') }
+      catch (err) { errors.date = err instanceof Error ? translateClientMessage(err.message) : t('errDateTime') }
     }
     setValidation(errors)
     if (Object.keys(errors).length || !selectedRequest) return
