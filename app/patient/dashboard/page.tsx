@@ -19,6 +19,7 @@ import type { PatientDashboardResponse, PatientDashboardSearchResult, PatientDoc
 import { ICONS } from '@/constants/icons'
 import { PATIENT_ROUTES, PATIENT_SIDEBAR_ITEMS, isPatientNavActive } from '@/constants/patient-navigation'
 import Ico from '@/components/ui/Ico'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import HoverBtn from '@/components/buttons/HoverBtn'
 import DoctorCard from '@/components/cards/DoctorCard'
 import AIItem from '@/components/cards/AIItem'
@@ -1174,7 +1175,7 @@ export default function PatientDashboardPage() {
               </div>
             </div>
           </header>
-          {dashboardLoading ? <section role='status' aria-live='polite' style={{ padding: 32, background: "var(--surface)", borderRadius: 20 }}>{t('loadingYourDashboard')}</section> : dashboardError ? <section role='alert' style={{ padding: 32, background: "var(--surface)", borderRadius: 20 }}><h2>{t('weCouldnTLoadYour')}</h2><p>{t('yourRecordsHaveNotBeen')}</p><button onClick={() => setReload(value => value + 1)}>{t('tryAgain')}</button></section> : <>
+          {dashboardLoading ? <LoadingSkeleton label={t('loadingYourDashboard')} variant='dashboard' /> : dashboardError ? <section role='alert' style={{ padding: 32, background: "var(--surface)", borderRadius: 20 }}><h2>{t('weCouldnTLoadYour')}</h2><p>{t('yourRecordsHaveNotBeen')}</p><button onClick={() => setReload(value => value + 1)}>{t('tryAgain')}</button></section> : <>
 
 
           <section style={{ ...Glass.aiCard, position: 'relative', zIndex: specialtyMenuOpen ? 260 : 1, overflow: 'visible', borderRadius: '22px', padding: '22px', marginBottom: '14px', boxShadow: Sh.float }}>
@@ -1652,7 +1653,7 @@ export default function PatientDashboardPage() {
           <SectionCard title={t('findAPhysician')} sub={t('extra.subFindPhysician')} action={<Link href='/patient/find-doctor' style={{ fontSize: "13px", color: "var(--link)", fontWeight: 700, textDecoration: 'none' }}>{t('openDiscovery')}</Link>}>
             <div style={{ display: 'grid', gap: '10px' }}>
               <div className='pd-doctor-carousel'>
-                {doctorsLoading ? <p role='status'>{t('loadingPhysicians')}</p> : doctorsError ? <p role='alert'>{t('physiciansCouldNotBeLoaded')} <button onClick={() => setReload(value => value + 1)}>{t('tryAgain')}</button></p> : (recommendedDoctors ?? []).length === 0 && (
+                {doctorsLoading ? <LoadingSkeleton label={t('loadingPhysicians')} rows={3} /> : doctorsError ? <p role='alert'>{t('physiciansCouldNotBeLoaded')} <button onClick={() => setReload(value => value + 1)}>{t('tryAgain')}</button></p> : (recommendedDoctors ?? []).length === 0 && (
                   <EmptyState action={<Link href={PATIENT_ROUTES.findDoctor} style={{ textDecoration: 'none', minHeight: '36px', borderRadius: '10px', padding: '0 12px', background: '#20B5DF', color: '#fff', display: 'inline-flex', alignItems: 'center', fontSize: "13px", fontWeight: 700 }}>{t('openDiscovery2')}</Link>}>
                     {t('noVerifiedPhysiciansAreAvailable')}
                   </EmptyState>

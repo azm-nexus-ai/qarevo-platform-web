@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 import { FieldFeedback, ValidationSummary } from '@/components/ui/ValidationFeedback'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { getAdminUsers, createAdminUser, updateAdminUser, updateAdminUserStatus, resendAdminInvitation,
   getApiErrorDetail, type AdminUser, type AdminRole, type AdminStatus } from '@/lib/api'
 
@@ -108,7 +109,7 @@ export default function AdminUsersPage() {
       <label>{t('status')}<select value={status} onChange={e => { setStatus(e.target.value); setOffset(0) }}><option value=''>{t('allStatuses')}</option>{STATUSES.map(value => <option key={value} value={value}>{t(STATUS_KEYS[value])}</option>)}</select></label>
     </div>
     {notice && <p role='status' className='management-guide'>{notice}</p>}
-    {error ? <div role='alert'><p>{error}</p><button onClick={() => setRevision(n => n + 1)}>{t('retry')}</button></div> : loading ? <p role='status'>{t('loadingAdministrators')}</p> : <>
+    {error ? <div role='alert'><p>{error}</p><button onClick={() => setRevision(n => n + 1)}>{t('retry')}</button></div> : loading ? <LoadingSkeleton label={t('loadingAdministrators')} rows={4} /> : <>
       {!users.length && <p>{t('noAdministratorsMatchTheseFilters')}</p>}
       {users.map(user => <article className='management-card' key={user.id}>
         <div><h2>{user.full_name}{user.id === currentId ? ` ${t('youSuffix')}` : ''}</h2><p>{user.email}</p><p>{t(ROLES[user.role])} · <strong>{t(STATUS_KEYS[user.status])}</strong></p></div>

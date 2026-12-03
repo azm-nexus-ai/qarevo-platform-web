@@ -13,6 +13,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { T, Sh } from '@/lib/tokens'
 import { ICONS } from '@/constants/icons'
 import Ico from '@/components/ui/Ico'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import HoverBtn from '@/components/buttons/HoverBtn'
 import PatientPortalShell from '@/components/patient/PatientPortalShell'
 import { physicianPath } from '@/lib/physician-slug'
@@ -673,9 +674,7 @@ function MessagesPageInner() {
 
           <div className="msg-list-scroll">
             {loading ? (
-              <div style={{ padding: '32px 20px', textAlign: 'center' }}>
-                <p style={{ margin: 0, fontSize: '14px', color: T.slate2 }}>{t('loadingConversations')}</p>
-              </div>
+              <LoadingSkeleton label={t('loadingConversations')} rows={5} />
             ) : filteredConversations.length === 0 ? (
               <div style={{ padding: '32px 20px', textAlign: 'center' }}>
                 {conversations.length === 0 && <div style={{ marginBottom: '10px' }}><TileStack3D size={90} /></div>}

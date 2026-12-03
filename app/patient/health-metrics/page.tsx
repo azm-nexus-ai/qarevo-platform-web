@@ -6,6 +6,7 @@ import { TIME_ZONE } from '@/i18n/locale'
 import { useState, useEffect } from "react"
 import { getHealthMetrics, createHealthMetric, updateHealthMetric, deleteHealthMetric, type HealthMetric, type HealthMetricCreate } from "@/lib/api"
 import { ICONS } from "@/constants/icons"
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 const T = {
   link: 'var(--link)',
@@ -108,8 +109,8 @@ export default function HealthMetricsPage() {
 
   if (isLoading) {
     return (
-      <div style={{ padding: "24px", textAlign: "center" }}>
-        <p>{t('loadingHealthMetrics')}</p>
+      <div style={{ padding: "24px", maxWidth: "1200px", margin: "0 auto" }}>
+        <LoadingSkeleton label={t('loadingHealthMetrics')} variant='cards' rows={4} />
       </div>
     )
   }

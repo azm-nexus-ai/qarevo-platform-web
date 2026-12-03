@@ -9,6 +9,7 @@ import { messageTime } from '@/lib/messageTime'
 import { useRouter } from 'next/navigation'
 import HoverBtn from '@/components/buttons/HoverBtn'
 import Ico from '@/components/ui/Ico'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { ICONS } from '@/constants/icons'
 import { Sh, T } from '@/lib/tokens'
 import {
@@ -264,7 +265,7 @@ export default function DoctorMessagesPage() {
           </div>
           <div style={{ flex: 1, overflowY: 'auto', padding: '12px' }}>
             {loading ? (
-              <p style={{ margin: 0, padding: '30px', textAlign: 'center', color: T.slate2 }}>{t('loading')}</p>
+              <LoadingSkeleton label={t('loading')} rows={5} />
             ) : filteredConversations.length === 0 ? (
               <p style={{ margin: 0, padding: '30px', textAlign: 'center', color: T.slate2 }}>{t('noConversations')}</p>
             ) : (

@@ -2300,7 +2300,8 @@
     "loadingName": "Wird geladen …",
     "pricingPending": "Preise werden noch eingerichtet",
     "noSlotSoon": "Keine freien Termine in den nächsten 7 Tagen",
-    "feeFrom": "ab {price}"
+    "feeFrom": "ab {price}",
+    "loadingDoctors": "Ärztinnen und Ärzte werden geladen…"
   },
   "patientPhysician": {
     "loadingPhysicianProfile": "Ärzteprofil wird geladen",

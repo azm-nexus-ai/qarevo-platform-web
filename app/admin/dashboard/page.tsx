@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { T, Sh } from '@/lib/tokens'
 import { ICONS } from '@/constants/icons'
 import Ico from '@/components/ui/Ico'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import WorkflowDeliveryCard from '@/components/admin/WorkflowDeliveryCard'
 import ClinicalNotificationDeliveryCard from '@/components/admin/ClinicalNotificationDeliveryCard'
 import PilotGateCard from '@/components/admin/PilotGateCard'
@@ -232,9 +233,7 @@ export default function AdminDashboard() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '280px', color: T.slate2 }}>
-        {t('loadingAdminDashboard')}
-      </div>
+      <LoadingSkeleton label={t('loadingAdminDashboard')} variant='dashboard' />
     )
   }
 

@@ -18,6 +18,7 @@ import LabResultReviewStatus from '@/components/clinical/LabResultReviewStatus'
 import { labReference, patientLabRequestTarget } from '@/lib/lab-result-review'
 import ClinicalStatusBadge from '@/components/ui/ClinicalStatusBadge'
 import Ico from '@/components/ui/Ico'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import PatientPortalShell from '@/components/patient/PatientPortalShell'
 import {
   bookPatientLabRequest,
@@ -359,7 +360,7 @@ function LabRequestsPageContent() {
       {(linkedRequest.id || linkedRequest.invalid) && <section aria-label={t('selectedLabRequest')} className='lab-card'><h2 className='portal-h2'>{t('selectedLabRequest')}</h2><p className='text-sm leading-7 text-secondary'>{linkedRequest.invalid ? t('linkInvalid') : loading ? t('linkLoading') : !data.test_requests.some(item => item.id === linkedRequest.id) ? t('linkUnavailable') : t('linkAvailable')}</p></section>}
       {notice && <div role='status' className='lab-card'>{notice}</div>}
       {error && <div role='alert' className='lab-card' style={{ color: T.red, border: '1px solid rgba(220,38,38,0.18)' }}>{error}</div>}
-      {loading && <div className='lab-card'>{t('loadingYourLabRequests')}</div>}
+      {loading && <LoadingSkeleton label={t('loadingYourLabRequests')} rows={3} />}
 
       {!loading && (
         <>

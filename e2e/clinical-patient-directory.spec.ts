@@ -135,7 +135,7 @@ test('passive directory POST focus refresh stays read-only and never records ses
 
 test('the existing physician patient directory sends private email searches only in the JSON body', async ({ page, context }) => {
   const pageErrors: string[] = []; page.on('pageerror', error => pageErrors.push(error.message))
-  const state = await prepare(context); await page.goto('/doctor/patients'); await expect(page.getByRole('heading', { name: 'Patients', exact: true })).toBeVisible(); await page.getByPlaceholder('Search patients...', { exact: true }).fill('synthetic-30@example.test')
+  const state = await prepare(context); await page.goto('/doctor/patients'); await expect(page.getByRole('heading', { name: 'Patients', exact: true })).toBeVisible(); await page.getByPlaceholder('Search patients…', { exact: true }).fill('synthetic-30@example.test')
   await expect(page.getByText('Synthetic Patient 30', { exact: true })).toBeVisible()
   expect(state.requests.some(request => request.query === 'synthetic-30@example.test')).toBe(true)
   await expect(page.getByRole('heading', { name: 'This page could not be displayed', exact: true })).toHaveCount(0); expect(pageErrors).toEqual([])

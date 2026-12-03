@@ -10,6 +10,7 @@ import { T, Sh, Glass } from '@/lib/tokens'
 import { ICONS } from '@/constants/icons'
 import { PATIENT_ROUTES } from '@/constants/patient-navigation'
 import Ico from '@/components/ui/Ico'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import HoverBtn from '@/components/buttons/HoverBtn'
 import PatientPortalShell from '@/components/patient/PatientPortalShell'
 import AppointmentRescheduleDialog from '@/components/patient/AppointmentRescheduleDialog'
@@ -651,9 +652,7 @@ function AppointmentsPageInner() {
         description={t('manageYourUpcomingConsultationsView')}
         headerActions={bookButton}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '280px', color: T.slate2 }}>
-          {t('loadingYourAppointments')}
-        </div>
+        <LoadingSkeleton label={t('loadingYourAppointments')} rows={4} />
       </PatientPortalShell>
     )
   }

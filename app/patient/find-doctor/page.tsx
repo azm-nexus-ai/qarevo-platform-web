@@ -16,6 +16,7 @@ import {
   QUICK_SPECIALTIES,
 } from '@/constants/physicians'
 import Ico from '@/components/ui/Ico'
+import { Skeleton } from '@/components/ui/LoadingSkeleton'
 import DoctorCard from '@/components/cards/DoctorCard'
 import { doctorVerification } from '@/lib/doctor-verification'
 import HoverBtn from '@/components/buttons/HoverBtn'
@@ -318,11 +319,6 @@ function FindDoctorPageContent() {
         .fd-results { display: grid; gap: 12px; }
         .fd-specialties { display: flex; gap: 8px; flex-wrap: wrap; }
         .fd-head-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
-
-        @keyframes fd-shimmer {
-          0% { background-position: 220% 0; }
-          100% { background-position: -220% 0; }
-        }
 
         @media (max-width: 1280px) {
           .fd-shell { grid-template-columns: 240px minmax(0, 1fr); }
@@ -681,9 +677,10 @@ function FindDoctorPageContent() {
 
               <div className='fd-results'>
                 {loading ? (
-                  [1, 2, 3].map((k) => (
-                    <div key={k} style={{ borderRadius: '18px', border: "1px solid var(--border)", background: 'linear-gradient(90deg, rgba(4,53,77,0.06) 0%, rgba(32,181,223,0.12) 50%, rgba(4,53,77,0.06) 100%)', backgroundSize: '220% 100%', animation: 'fd-shimmer 1.2s infinite linear', minHeight: '208px' }} />
-                  ))
+                  <div aria-busy='true' className='fd-results'>
+                    <p role='status' className='sr-only'>{t('loadingDoctors')}</p>
+                    {[1, 2, 3].map((k) => <Skeleton key={k} style={{ borderRadius: '18px', border: '1px solid var(--border)', minHeight: '208px' }} />)}
+                  </div>
                 ) : loadError ? null : filteredPhysicians.length === 0 ? (
                   <article style={{ borderRadius: '20px', border: "1px solid var(--border)", background: "var(--surface-glass)", boxShadow: Sh.card, padding: '26px', textAlign: 'center' }}>
                     <div style={{ width: '68px', height: '68px', borderRadius: '18px', margin: '0 auto 12px', background: 'rgba(165,224,218,0.35)', border: "1px solid var(--border)", color: "var(--link)", display: 'grid', placeItems: 'center' }}>
