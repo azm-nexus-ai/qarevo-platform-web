@@ -7008,6 +7008,7 @@
     "unexpectedResponse": "The service returned an unexpected response. Please retry.",
     "medicalDocumentEmpty": "Choose a non-empty medical document.",
     "medicalDocumentTooLarge": "Choose a file of 3 MB or smaller. Larger uploads are not supported in this development environment.",
-    "recordVersionMissing": "This record has no usable write version. Reload the saved records, then reopen it before saving or deleting."
+    "recordVersionMissing": "This record has no usable write version. Reload the saved records, then reopen it before saving or deleting.",
+    "readStatusUnconfirmed": "The read status could not be confirmed. Please retry."
   }
 }

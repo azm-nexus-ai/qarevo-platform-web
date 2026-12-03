@@ -7008,6 +7008,7 @@
     "unexpectedResponse": "Der Dienst hat eine unerwartete Antwort gesendet. Bitte versuchen Sie es erneut.",
     "medicalDocumentEmpty": "Wählen Sie ein medizinisches Dokument, das nicht leer ist.",
     "medicalDocumentTooLarge": "Wählen Sie eine Datei bis 3 MB. Größere Uploads werden in dieser Entwicklungsumgebung nicht unterstützt.",
-    "recordVersionMissing": "Dieser Eintrag hat keine verwendbare Version. Laden Sie die gespeicherten Einträge neu und öffnen Sie ihn erneut, bevor Sie speichern oder löschen."
+    "recordVersionMissing": "Dieser Eintrag hat keine verwendbare Version. Laden Sie die gespeicherten Einträge neu und öffnen Sie ihn erneut, bevor Sie speichern oder löschen.",
+    "readStatusUnconfirmed": "Der Lesestatus konnte nicht bestätigt werden. Bitte versuchen Sie es erneut."
   }
 }
