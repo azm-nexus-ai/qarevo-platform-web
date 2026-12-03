@@ -4372,7 +4372,6 @@
     "connectProvider": "Connect Google or Apple sign-in",
     "openingProviders": "Opening provider connections…",
     "twoFactor": "Two-factor authentication",
-    "twoFactorUnavailable": "Two-factor enrollment unavailable",
     "sessions": "Sessions and devices",
     "sessionsIntro": "Only your account’s active sessions are shown. Revoking a session signs that device out.",
     "noSessions": "No active sessions are available.",
@@ -4392,7 +4391,10 @@
     "required": "(Required)",
     "showField": "Show {field}",
     "hideField": "Hide {field}",
-    "theSecurityActionFailedPlease": "The security action failed. Please retry."
+    "theSecurityActionFailedPlease": "The security action failed. Please retry.",
+    "mfaEmail": "Every sign-in asks for a one-time code sent to your email.",
+    "mfaOn": "A second sign-in step is active for this account.",
+    "mfaNotOffered": "A second sign-in step is not offered for this account yet. Use a password you use nowhere else, and sign out devices you no longer use."
   },
   "patientFeedback": {
     "eyebrow": "Post-consultation",
@@ -5556,15 +5558,32 @@
   },
   "adminSettings": {
     "adminSettings": "Admin settings",
-    "manageYourAdministratorAppearancePassword": "Manage your administrator appearance, password and active sessions.",
-    "appearance": "Appearance",
+    "intro": "How the portal looks and reads for you, how you sign in, and where your notices and privacy information are.",
+    "appearanceAndLanguage": "Appearance and language",
+    "savedAcrossPagesAndBrowser": "Saved across pages and browser sessions on this device.",
     "theme": "Theme",
     "light": "Light",
     "dark": "Dark",
-    "savedAcrossPagesAndBrowser": "Saved across pages and browser sessions.",
-    "notificationsAndPrivacyOperations": "Notifications and privacy operations",
-    "administratorNotificationPreferencesDataExport": "Administrator notification preferences, data export and activity deletion are not connected to server workflows yet.",
-    "administratorDataExportUnavailable": "Administrator data export unavailable"
+    "language": "Language",
+    "notificationsTitle": "Notifications",
+    "notificationsIntro": "Notices for administrators appear under the bell at the top of every page. The full list keeps what you have already read.",
+    "openNotifications": "Open notifications",
+    "privacyTitle": "Your data",
+    "privacyIntro": "The privacy notice explains how Qarevo processes personal data, including yours as an administrator, and which rights you have.",
+    "readPrivacyNotice": "Read the privacy notice",
+    "twoFactor": {
+      "title": "Two-factor authentication",
+      "appOn": "Authenticator app",
+      "emailOnly": "Email code",
+      "appOnBody": "{count, plural, =0 {Every sign-in asks for a code from your authenticator app. No recovery codes are left: create new ones now.} one {Every sign-in asks for a code from your authenticator app. # recovery code is left.} other {Every sign-in asks for a code from your authenticator app. # recovery codes are left.}}",
+      "emailOnlyBody": "Every sign-in asks for a one-time code sent to your email. An authenticator app is a stronger second step and keeps working if email is delayed.",
+      "loading": "Checking two-factor authentication…",
+      "loadFailed": "Two-factor authentication could not be checked.",
+      "unexpected": "The two-factor authentication reply was not in the expected format.",
+      "retry": "Try again",
+      "manage": "Manage two-factor authentication",
+      "setUp": "Set up an authenticator app"
+    }
   },
   "adminSafety": {
     "status": {

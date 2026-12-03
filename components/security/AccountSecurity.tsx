@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { apiDelete, apiGet, apiPost, clearPortalSession, getApiErrorDetail } from '@/lib/api'
@@ -43,7 +43,8 @@ function lastActive(value: string, locale: string | undefined, unavailable: stri
   return Number.isFinite(date.getTime()) ? date.toLocaleString(locale) : unavailable
 }
 
-export default function AccountSecurity() {
+/** `twoFactor` replaces the generic second-step summary where a portal has its own (administrators). */
+export default function AccountSecurity({ twoFactor }: { twoFactor?: ReactNode } = {}) {
   const t = useTranslations('accountSecurity'), locale = useLocale().startsWith('de') ? 'de-DE' : undefined
   const router = useRouter()
   const pathname = usePathname()
@@ -156,7 +157,7 @@ export default function AccountSecurity() {
         <div className={styles.actions}><button className='q-button q-button-primary' disabled={busy || !data.password_change_available} type='submit'>{t('changeAndSignOut')}</button><button type='button' className='q-button q-button-secondary' disabled={busy} onClick={() => { setValues({ current: '', password: '', confirmation: '' }); setFieldErrors({}); setError(''); setNotice(t('editCancelled')) }}>{t('cancelEdit')}</button></div>
       </form>
       {!pathname.startsWith('/admin') && <div className={styles.group}><h3 className='portal-h3'>{t('connectedAccounts')}</h3><p className={styles.intro}>{t('connectedIntro')}</p><div className={styles.actions}><ActionLink href='/auth/social/connect' pendingLabel={t('openingProviders')}>{t('connectProvider')}</ActionLink></div></div>}
-      <div className={styles.group}><div className={styles.groupHeader}><h3 className='portal-h3'>{t('twoFactor')}</h3><span className={styles.badge}>{data.mfa.enabled ? t('enabled') : t('notEnabled')}</span></div><p className={styles.intro}>{data.mfa.message}</p>{!data.mfa.available && <div><button className='q-button q-button-secondary' disabled type='button'>{t('twoFactorUnavailable')}</button></div>}</div>
+      {twoFactor ?? <div className={styles.group}><div className={styles.groupHeader}><h3 className='portal-h3'>{t('twoFactor')}</h3><span className={styles.badge}>{data.mfa.enabled ? t('enabled') : t('notEnabled')}</span></div><p className={styles.intro}>{data.mfa.enabled ? data.mfa.method === 'email' ? t('mfaEmail') : t('mfaOn') : t('mfaNotOffered')}</p></div>}
       <div className={styles.group}>
         <div><h3 className='portal-h3'>{t('sessions')}</h3><p className={styles.intro}>{t('sessionsIntro')}</p></div>
         {data.sessions.length === 0 ? <p className={styles.empty}>{t('noSessions')}</p> : <ul className={styles.sessionList} aria-label={t('activeSessions')}>{data.sessions.map(session => <li key={session.id} className={styles.session}>

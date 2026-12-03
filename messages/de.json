@@ -4372,7 +4372,6 @@
     "connectProvider": "Anmeldung mit Google oder Apple verbinden",
     "openingProviders": "Anbieterverbindungen werden geöffnet…",
     "twoFactor": "Zwei-Faktor-Authentifizierung",
-    "twoFactorUnavailable": "Einrichtung der Zwei-Faktor-Authentifizierung nicht verfügbar",
     "sessions": "Sitzungen und Geräte",
     "sessionsIntro": "Angezeigt werden nur die aktiven Sitzungen Ihres Kontos. Wenn Sie eine Sitzung beenden, wird dieses Gerät abgemeldet.",
     "noSessions": "Keine aktiven Sitzungen vorhanden.",
@@ -4392,7 +4391,10 @@
     "required": "(Pflichtfeld)",
     "showField": "{field} anzeigen",
     "hideField": "{field} ausblenden",
-    "theSecurityActionFailedPlease": "Die Sicherheitsaktion ist fehlgeschlagen. Bitte erneut versuchen."
+    "theSecurityActionFailedPlease": "Die Sicherheitsaktion ist fehlgeschlagen. Bitte erneut versuchen.",
+    "mfaEmail": "Jede Anmeldung verlangt einen Einmalcode, der an Ihre E-Mail-Adresse gesendet wird.",
+    "mfaOn": "Für dieses Konto ist ein zweiter Anmeldeschritt aktiv.",
+    "mfaNotOffered": "Ein zweiter Anmeldeschritt wird für dieses Konto noch nicht angeboten. Verwenden Sie ein Passwort, das Sie nirgends sonst nutzen, und melden Sie Geräte ab, die Sie nicht mehr verwenden."
   },
   "patientFeedback": {
     "eyebrow": "Nach der Sprechstunde",
@@ -5556,15 +5558,32 @@
   },
   "adminSettings": {
     "adminSettings": "Administrator-Einstellungen",
-    "manageYourAdministratorAppearancePassword": "Verwalten Sie Darstellung, Passwort und aktive Sitzungen Ihres Administratorkontos.",
-    "appearance": "Darstellung",
+    "intro": "Wie das Portal für Sie aussieht und welche Sprache es spricht, wie Sie sich anmelden und wo Sie Benachrichtigungen und Datenschutzinformationen finden.",
+    "appearanceAndLanguage": "Darstellung und Sprache",
+    "savedAcrossPagesAndBrowser": "Gilt seitenübergreifend und bleibt auf diesem Gerät gespeichert.",
     "theme": "Design",
     "light": "Hell",
     "dark": "Dunkel",
-    "savedAcrossPagesAndBrowser": "Gilt für alle Seiten und Browsersitzungen.",
-    "notificationsAndPrivacyOperations": "Benachrichtigungen und Datenschutz",
-    "administratorNotificationPreferencesDataExport": "Benachrichtigungseinstellungen, Datenexport und das Löschen von Aktivitäten für Administratoren sind noch nicht an Serverabläufe angebunden.",
-    "administratorDataExportUnavailable": "Datenexport für Administratoren nicht verfügbar"
+    "language": "Sprache",
+    "notificationsTitle": "Benachrichtigungen",
+    "notificationsIntro": "Benachrichtigungen für Administratoren erscheinen unter der Glocke oben auf jeder Seite. Die vollständige Liste behält auch bereits gelesene.",
+    "openNotifications": "Benachrichtigungen öffnen",
+    "privacyTitle": "Ihre Daten",
+    "privacyIntro": "Die Datenschutzerklärung beschreibt, wie Qarevo personenbezogene Daten verarbeitet, auch Ihre als Administrator, und welche Rechte Sie haben.",
+    "readPrivacyNotice": "Datenschutzerklärung lesen",
+    "twoFactor": {
+      "title": "Zwei-Faktor-Authentifizierung",
+      "appOn": "Authenticator-App",
+      "emailOnly": "E-Mail-Code",
+      "appOnBody": "{count, plural, =0 {Jede Anmeldung verlangt einen Code aus Ihrer Authenticator-App. Es sind keine Wiederherstellungscodes mehr übrig: Erstellen Sie jetzt neue.} one {Jede Anmeldung verlangt einen Code aus Ihrer Authenticator-App. # Wiederherstellungscode ist noch übrig.} other {Jede Anmeldung verlangt einen Code aus Ihrer Authenticator-App. # Wiederherstellungscodes sind noch übrig.}}",
+      "emailOnlyBody": "Jede Anmeldung verlangt einen Einmalcode, der an Ihre E-Mail-Adresse gesendet wird. Eine Authenticator-App ist ein stärkerer zweiter Schritt und funktioniert auch, wenn E-Mails verzögert ankommen.",
+      "loading": "Zwei-Faktor-Authentifizierung wird geprüft …",
+      "loadFailed": "Die Zwei-Faktor-Authentifizierung konnte nicht geprüft werden.",
+      "unexpected": "Die Antwort zur Zwei-Faktor-Authentifizierung hatte nicht das erwartete Format.",
+      "retry": "Erneut versuchen",
+      "manage": "Zwei-Faktor-Authentifizierung verwalten",
+      "setUp": "Authenticator-App einrichten"
+    }
   },
   "adminSafety": {
     "status": {
