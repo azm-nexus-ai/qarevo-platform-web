@@ -98,7 +98,7 @@ export function ProfileImageEditor({ name }: { name: string }) {
       notifyProfileChanged('patient')
       setMessage(remove ? t('profileImageRemoved') : t('profileImageUpdated'))
     } catch (cause) {
-      if (owner === readAccountScope('patient')) setError(getApiErrorDetail(cause) || (cause instanceof Error && cause.message) || t('yourImageCouldNotBe'))
+      if (owner === readAccountScope('patient')) setError(getApiErrorDetail(cause) || t('yourImageCouldNotBe'))
     } finally { if (owner === readAccountScope('patient')) setBusy(false) }
   }
 

@@ -79,7 +79,7 @@ export default function AppointmentRescheduleDialog({ appointment, onClose, onSa
       })
       onSaved()
     } catch (error) {
-      setError(getApiErrorDetail(error) || (error instanceof Error ? error.message : t('reschedulingFailedYourExistingAppointment')))
+      setError(getApiErrorDetail(error) || t('reschedulingFailedYourExistingAppointment'))
     } finally { setSaving(false) }
   }
 
