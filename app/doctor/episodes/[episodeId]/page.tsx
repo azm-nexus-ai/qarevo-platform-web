@@ -1,6 +1,6 @@
 'use client'
 
-import { getApiErrorDetail } from '@/lib/api'
+import { ApiError, getApiErrorDetail } from '@/lib/api'
 
 import { useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
@@ -79,7 +79,7 @@ export default function DoctorEpisodeDetailPage() {
       setContext(data)
       setTimeline(timelineData)
     } catch (err) {
-      setActionError(getApiErrorDetail(err) || t('acceptFailed'))
+      setActionError((err instanceof ApiError ? getApiErrorDetail(err) : null) || t('acceptFailed'))
     } finally {
       setActionLoading(null)
     }
@@ -108,7 +108,7 @@ export default function DoctorEpisodeDetailPage() {
       setContext(data)
       setTimeline(timelineData)
     } catch (err) {
-      setActionError(getApiErrorDetail(err) || t('rejectFailed'))
+      setActionError((err instanceof ApiError ? getApiErrorDetail(err) : null) || t('rejectFailed'))
     } finally {
       setActionLoading(null)
     }
@@ -140,7 +140,7 @@ export default function DoctorEpisodeDetailPage() {
           router.replace('/auth/sign-in')
           return
         }
-        setError(getApiErrorDetail(err) || t('loadFailed'))
+        setError((err instanceof ApiError ? getApiErrorDetail(err) : null) || t('loadFailed'))
       } finally {
         if (!cancelled) {
           setLoading(false)
@@ -162,12 +162,12 @@ export default function DoctorEpisodeDetailPage() {
 
   if (error) {
     return (
-      <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-        <p className="text-red-800">Error: {error}</p>
+      <div role="alert" className="rounded-lg border p-4" style={{ background: 'var(--danger-soft)', borderColor: 'var(--danger)', color: 'var(--danger)' }}>
+        <p>{error}</p>
         <button
           type="button"
           onClick={() => router.push('/doctor/workspace')}
-          className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+          className="q-button mt-4 min-h-11"
         >
           {t('backToWorkspace')}
         </button>
@@ -304,7 +304,7 @@ export default function DoctorEpisodeDetailPage() {
                             type="button"
                             onClick={() => setShowRejectDialog(draftId)}
                             disabled={actionLoading === draftId}
-                            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium"
+                            className="q-button q-button-danger min-h-11 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {t('rejectDraft')}
                           </button>
@@ -316,8 +316,9 @@ export default function DoctorEpisodeDetailPage() {
                   )}
                   {showRejectDialog === draftId && (
                     <div className="mt-4 p-4 bg-surface border border-theme rounded-lg">
-                      <p className="text-sm font-medium text-ink mb-2">{t('rejectReason')}</p>
+                      <label htmlFor={`reject-reason-${draftId}`} className="block text-sm font-medium text-ink mb-2">{t('rejectReason')}</label>
                       <textarea
+                        id={`reject-reason-${draftId}`}
                         value={rejectReason}
                         onChange={(e) => setRejectReason(e.target.value)}
                         placeholder={t('pleaseExplainWhyYouAre')}
@@ -329,7 +330,7 @@ export default function DoctorEpisodeDetailPage() {
                           type="button"
                           onClick={() => handleRejectDraft(draftId)}
                           disabled={actionLoading === draftId}
-                          className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium"
+                          className="q-button q-button-danger min-h-11 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {actionLoading === draftId ? t('processing') : t('reject')}
                         </button>
@@ -339,7 +340,7 @@ export default function DoctorEpisodeDetailPage() {
                             setShowRejectDialog(null)
                             setRejectReason('')
                           }}
-                          className="px-4 py-2 bg-surface-subtle text-secondary rounded-lg hover:bg-gray-300 text-sm font-medium"
+                          className="q-button min-h-11"
                         >
                           {t('cancel')}
                         </button>
