@@ -805,7 +805,7 @@ function DateTimeSelectionPageContent() {
                 {[
                   [t('consultation'), t(serviceKey(service))],
                   [t('selectedDate'), formatDateLabel(selectedDate, dateLocale)],
-                  [t('selectedTime'), selectedSlot || t('notSelected')],
+                  [t('selectedTime'), selectedSlot ? clock(selectedSlot) : t('notSelected')],
                   [t('duration'), displayDuration],
                   [t('fee'), t('pricingPending')],
                   [t('insurance'), insurance],
