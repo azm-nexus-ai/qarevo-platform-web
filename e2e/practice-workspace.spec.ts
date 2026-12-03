@@ -1,5 +1,6 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 import { expectEnabledControlContrast } from './helpers/contrast'
+import { expectNoSeriousA11yIssues, presetTheme } from './helpers/axe'
 
 const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222', OWNER = '33333333-3333-4333-8333-333333333333', CLINICIAN = '44444444-4444-4444-8444-444444444444'
 const SESSION = '55555555-5555-4555-8555-555555555555', CHALLENGE = '66666666-6666-4666-8666-666666666666', REF = '77777777-7777-4777-8777-777777777777'
@@ -209,3 +210,11 @@ test.describe('in German', () => {
     await expect(page.getByRole('link', { name: 'Arztportal' })).toHaveAttribute('href', '/auth/doctor-register')
   })
 })
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the practice workspace has no serious accessibility issues (${theme})`, async ({ page, context }) => {
+    await presetTheme(context, theme)
+    await openOwner(page, context)
+    await expectNoSeriousA11yIssues(page, theme)
+  })
+}

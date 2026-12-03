@@ -1,5 +1,6 @@
 import { seedPortalSession } from './helpers/portal-session'
 import { test, expect, type BrowserContext } from '@playwright/test'
+import { expectNoSeriousA11yIssues, presetTheme } from './helpers/axe'
 
 // Synthetic data only: one clinician, booking options from the treating-entity API.
 const PROVIDER = '22222222-2222-4222-8222-222222222222', EPISODE = '11111111-1111-4111-8111-111111111111'
@@ -119,5 +120,15 @@ for (const width of [320, 1440]) for (const scheme of ['light', 'dark'] as const
     await page.goto(review)
     await expect(page.getByRole('heading', { name: 'Your treating practice' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+  })
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`booking review has no serious accessibility issues (${theme})`, async ({ page, context }) => {
+    await presetTheme(context, theme)
+    await prepare(context, { verification_required: true, coverage_type: 'SELF_PAY', entities: [entity(PRACTICE, 'Synthetic Praxis Mitte', { coverage_type: 'SELF_PAY', self_pay_fee_minor: 2547, self_pay_fee_basis: 'GOÄ Nr. 3 und Nr. 70, jeweils 2,3-facher Satz', self_pay_fee_is_reference: true })] })
+    await page.goto(review)
+    await expect(page.getByText('25,47 €', { exact: true })).toBeVisible()
+    await expectNoSeriousA11yIssues(page, theme)
   })
 }

@@ -1,5 +1,6 @@
 import { test, expect, type BrowserContext } from '@playwright/test'
 import { seedPortalSession, testSessionTiming } from './helpers/portal-session'
+import { expectNoSeriousA11yIssues, presetTheme } from './helpers/axe'
 
 // Synthetic accounts only.
 const patientId = '6a1d0c4e-1111-4a2b-9c3d-000000000001'
@@ -113,3 +114,13 @@ test('accounts fit a 320px screen in both themes', async ({ page, context }) => 
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true)
   }
 })
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`accounts have no serious accessibility issues (${theme})`, async ({ page, context }) => {
+    await presetTheme(context, theme)
+    await prepare(context, { suspend: true, request_deletion: true })
+    await page.goto(`/admin/accounts?role=patient&account=${patientId}`)
+    await expect(page.getByRole('button', { name: 'Suspend', exact: true })).toBeVisible()
+    await expectNoSeriousA11yIssues(page, theme)
+  })
+}

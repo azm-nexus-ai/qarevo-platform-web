@@ -1,5 +1,6 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 import { seedPortalSession, testSessionTiming } from './helpers/portal-session'
+import { expectNoSeriousA11yIssues, presetTheme } from './helpers/axe'
 
 /**
  * An administrator's own settings: theme and language, password and devices, a summary of two-factor
@@ -72,3 +73,13 @@ test('settings read in German and fit a 320px phone', async ({ page, context, ba
   await expect(page.getByRole('link', { name: 'Datenschutzerklärung lesen' })).toBeVisible()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
 })
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`settings have no serious accessibility issues (${theme})`, async ({ page, context }) => {
+    await presetTheme(context, theme)
+    await prepare(context)
+    await page.goto('/admin/settings')
+    await expect(page.getByRole('region', { name: 'Two-factor authentication' }).getByRole('link', { name: 'Set up an authenticator app' })).toBeVisible()
+    await expectNoSeriousA11yIssues(page, theme)
+  })
+}

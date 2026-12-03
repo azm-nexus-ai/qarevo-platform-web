@@ -1,5 +1,6 @@
 import { seedPortalSession, testSessionTiming } from './helpers/portal-session'
 import { test, expect, type BrowserContext } from '@playwright/test'
+import { expectNoSeriousA11yIssues, presetTheme } from './helpers/axe'
 
 /** The physician's own measures on the Outcomes page. Synthetic data only. */
 const bucket = (start: string, days: number, held: number, notHeld = 0, cancelled = 0) => ({ start, days, held, not_held: notHeld, cancelled })
@@ -116,3 +117,13 @@ test('the Outcomes page reads in German and fits a 320px phone', async ({ page, 
   await expect(page.getByRole('heading', { name: 'Durchgeführte Termine pro Woche' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
 })
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`outcomes have no serious accessibility issues (${theme})`, async ({ page, context }) => {
+    await presetTheme(context, theme)
+    await prepare(context)
+    await page.goto('/doctor/outcomes')
+    await expect(page.getByRole('meter', { name: 'Started on time' })).toBeVisible()
+    await expectNoSeriousA11yIssues(page, theme)
+  })
+}

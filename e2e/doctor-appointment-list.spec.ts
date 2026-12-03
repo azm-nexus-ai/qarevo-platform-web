@@ -1,5 +1,6 @@
 import { test, expect, type BrowserContext } from '@playwright/test'
 import { seedPortalSession, testSessionTiming } from './helpers/portal-session'
+import { expectNoSeriousA11yIssues, presetTheme } from './helpers/axe'
 
 async function prepare(context: BrowserContext) {
   const identity = await seedPortalSession(context, 'doctor')
@@ -89,3 +90,13 @@ test('the appointment list reads in German', async ({ page, context, baseURL }) 
   await expect(page.getByRole('button', { name: 'Termine aktualisieren' })).toBeVisible()
   await expect(page.getByText('Appointment status')).toHaveCount(0)
 })
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the appointment list has no serious accessibility issues (${theme})`, async ({ page, context }) => {
+    await presetTheme(context, theme)
+    await prepare(context)
+    await page.goto('/doctor/appointments')
+    await expect(page.getByRole('button', { name: /Booked Patient 1/ })).toBeVisible()
+    await expectNoSeriousA11yIssues(page, theme)
+  })
+}

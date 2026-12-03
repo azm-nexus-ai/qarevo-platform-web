@@ -1,4 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+import { expectNoSeriousA11yIssues, presetTheme } from './helpers/axe'
 
 // Synthetic entities, consultations and amounts only.
 const PRACTICE = '11111111-1111-4111-8111-111111111111', INDEPENDENT = '22222222-2222-4222-8222-222222222222', STATEMENT = '99999999-9999-4999-8999-999999999991'
@@ -217,3 +218,17 @@ test.describe('in German', () => {
     await expect(page.getByRole('button', { name: 'Rechnung (PDF) öffnen' })).toBeVisible()
   })
 })
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`settlement and invoices have no serious accessibility issues (${theme})`, async ({ page, context }) => {
+    await presetTheme(context, theme)
+    await prepare(context, { issued: true })
+    await page.goto('/admin/settlement')
+    await expect(page.getByRole('heading', { name: 'Settlement', exact: true })).toBeVisible()
+    await pickMonth(page)
+    await expectNoSeriousA11yIssues(page, theme)
+    await page.goto('/practice/statements')
+    await expect(page.getByText('Synthetic Praxis Mitte · 2026-10')).toBeVisible()
+    await expectNoSeriousA11yIssues(page, theme)
+  })
+}

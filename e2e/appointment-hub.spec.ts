@@ -1,6 +1,7 @@
 import { expect, test, type BrowserContext } from '@playwright/test'
 import fs from 'node:fs'
 import { seedPortalSession, testSessionTiming } from './helpers/portal-session'
+import { expectNoSeriousA11yIssues, presetTheme } from './helpers/axe'
 
 const ID = 'cccccccc-3333-4333-8333-333333333333', CONSULTATION = 'dddddddd-4444-4444-8444-444444444444'
 
@@ -169,3 +170,13 @@ test('once the room has closed the appointment can no longer be cancelled', asyn
   await expect(page.getByRole('button', { name: 'Reschedule appointment' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Cancel appointment', exact: true })).toHaveCount(0)
 })
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the appointment page and the dashboard card have no serious accessibility issues (${theme})`, async ({ page, context }) => {
+    await presetTheme(context, theme)
+    await showAppointment(context, new Date(Date.now() + 2 * 86_400_000))
+    await page.goto(`/patient/appointment-details?appointmentId=${ID}`)
+    await expect(page.getByText('starts in 2 days', { exact: false })).toBeVisible()
+    await expectNoSeriousA11yIssues(page, theme)
+  })
+}

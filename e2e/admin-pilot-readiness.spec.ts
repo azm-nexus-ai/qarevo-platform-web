@@ -1,5 +1,6 @@
 import { test, expect, type BrowserContext } from '@playwright/test'
 import { seedPortalSession, testSessionTiming } from './helpers/portal-session'
+import { expectNoSeriousA11yIssues, presetTheme } from './helpers/axe'
 
 /**
  * The pilot gate for administrators: each check with its status and deliverable, what is still
@@ -112,3 +113,16 @@ test('an outage on the dashboard card can be retried in place', async ({ page, c
   await expect(card.getByRole('link', { name: 'Review 4 open items' })).toBeVisible()
   await expect(card.getByRole('alert')).toHaveCount(0)
 })
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the checklist and the dashboard card have no serious accessibility issues (${theme})`, async ({ page, context }) => {
+    await presetTheme(context, theme)
+    await prepare(context, { json: readiness })
+    await page.goto('/admin/pilot-readiness')
+    await expect(page.getByRole('list', { name: 'Pilot gate' }).getByRole('heading', { level: 3 })).toHaveCount(6)
+    await expectNoSeriousA11yIssues(page, theme)
+    await page.goto('/admin/dashboard')
+    await expect(page.getByRole('link', { name: 'Review 4 open items' })).toBeVisible()
+    await expectNoSeriousA11yIssues(page, theme)
+  })
+}

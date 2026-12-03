@@ -1,5 +1,6 @@
 import { test, expect, type BrowserContext } from '@playwright/test'
 import { seedPortalSession, testSessionTiming } from './helpers/portal-session'
+import { expectNoSeriousA11yIssues, presetTheme } from './helpers/axe'
 
 const id = (n: number) => `20000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 async function prepare(context: BrowserContext) {
@@ -76,3 +77,13 @@ test('the panel reads in German', async ({ page, context }) => {
   await expect(panel.getByRole('listitem').first()).toContainText('Anmeldung fehlgeschlagen')
   await expect(panel.getByRole('listitem').first()).toContainText('Unbekanntes Konto')
 })
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the sign-in history has no serious accessibility issues (${theme})`, async ({ page, context }) => {
+    await presetTheme(context, theme)
+    await prepare(context)
+    await page.goto('/admin/audit')
+    await expect(page.getByRole('list', { name: 'Security events', exact: true }).getByRole('listitem')).toHaveCount(25)
+    await expectNoSeriousA11yIssues(page, theme)
+  })
+}
