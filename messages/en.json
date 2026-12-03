@@ -6876,6 +6876,10 @@
         "missing": "The API has no AWS key.",
         "decision": "Cannot be checked from inside the API: confirm in AWS IAM that the administrator key has been replaced by a dedicated least-privilege user."
       }
+    },
+    "card": {
+      "open": "{count, plural, one {Review # open item} other {Review # open items}}",
+      "view": "Open the checklist"
     }
   }
 }
