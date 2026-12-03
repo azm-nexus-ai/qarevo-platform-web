@@ -17,6 +17,7 @@ import {
   type DoctorPatientsResponse,
 } from '@/lib/api'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
+import { PortalButton, PortalEmptyState, PortalLinkButton } from '@/components/patient/PatientPortalPrimitives'
 
 export default function PatientsPage() {
   const t = useTranslations('doctorPatients'), locale = useLocale()
@@ -190,7 +191,9 @@ export default function PatientsPage() {
         <div style={{ padding: '16px 24px 24px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {visiblePatients.length === 0 ? (
-              <p style={{ margin: 0, padding: '28px', textAlign: 'center', color: T.slate2, fontSize: '13px' }}>{t('none')}</p>
+              searchQuery.trim()
+                ? <PortalEmptyState title={t('noMatch')} action={<PortalButton type='button' onClick={() => { setSearchQuery(''); setPage(1) }}>{t('clearSearch')}</PortalButton>} />
+                : <PortalEmptyState title={t('noneYetTitle')} description={t('noneYetBody')} action={<PortalLinkButton href='/doctor/dashboard#bookability-title'>{t('checkBookability')}</PortalLinkButton>} />
             ) : visiblePatients.map((patient: DoctorPatient) => (
               <div key={patient.patient_id} style={{
                 display: 'flex',

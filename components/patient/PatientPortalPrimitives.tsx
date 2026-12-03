@@ -111,7 +111,8 @@ export function PortalBadge({ children, tone = 'neutral' }: PortalBadgeProps) {
   )
 }
 
-export function PortalEmptyState({ title, description }: { title: string; description: string }) {
+/** An empty list: what is missing, why, and the next step when there is one. */
+export function PortalEmptyState({ title, description, action, visual }: { title: string; description?: string; action?: ReactNode; visual?: ReactNode }) {
   return (
     <div
       className='portal-empty-state'
@@ -123,8 +124,10 @@ export function PortalEmptyState({ title, description }: { title: string; descri
         textAlign: 'center',
       }}
     >
+      {visual ? <div aria-hidden='true' style={{ display: 'flex', justifyContent: 'center', marginBottom: '10px' }}>{visual}</div> : null}
       <p style={{ margin: '0 0 4px', fontSize: '14px', fontWeight: 700, color: T.navy }}>{title}</p>
-      <p style={{ margin: 0, fontSize: "13px", color: T.slate, lineHeight: 1.6 }}>{description}</p>
+      {description ? <p style={{ margin: '0 auto', maxWidth: '440px', fontSize: "13px", color: T.slate, lineHeight: 1.6 }}>{description}</p> : null}
+      {action ? <div style={{ marginTop: '14px', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '8px' }}>{action}</div> : null}
     </div>
   )
 }

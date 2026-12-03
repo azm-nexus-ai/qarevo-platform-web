@@ -1135,7 +1135,7 @@
     "totalDoctors": "Total Doctors",
     "totalUsers": "Total Users",
     "activeExceptions": "Active Exceptions",
-    "noOpenOperationalAlerts": "No Open Operational Alerts",
+    "noOpenOperationalAlerts": "No open operational alerts",
     "attentionNeeded": "Attention Needed",
     "criticalIssues": "Critical Issues",
     "unableToLoadDashboardData": "Unable to load dashboard data right now.",
@@ -1564,7 +1564,7 @@
     "loadingPhysicians": "Loading physicians…",
     "physiciansCouldNotBeLoaded": "Physicians could not be loaded.",
     "openDiscovery2": "Open Discovery",
-    "noVerifiedPhysiciansAreAvailable": "No verified physicians are available from the API yet.",
+    "noVerifiedPhysiciansAreAvailable": "No verified physicians are available yet.",
     "viewProfile": "View Profile",
     "book": "Book",
     "noScheduleItemsYet": "No schedule items yet.",
@@ -2414,13 +2414,15 @@
     "unableToLoadConversations": "Unable to load conversations.",
     "unableToSendMessage": "Unable to send message.",
     "unableToDownloadAttachment": "Unable to download attachment.",
-    "noConversationsYet": "No conversations yet.",
-    "noConversationsFound": "No conversations found.",
+    "noConversationsYet": "No conversations yet",
+    "noConversationsFound": "No conversations match this search or filter.",
     "patient": "Patient",
     "doctor": "Doctor",
     "file": "File",
     "lastSeenRelative": "Last seen {relative}",
-    "lastSeenDate": "Last seen on {date}"
+    "lastSeenDate": "Last seen on {date}",
+    "findADoctor": "Find a doctor",
+    "showAllConversations": "Show all conversations"
   },
   "patientAppointmentDetails": {
     "loadingYourAppointment": "Loading your appointment…",
@@ -2505,7 +2507,7 @@
     "theseFieldsWereStructuredFrom": "These fields were structured from your intake by AI and reviewed by your doctor.",
     "aiGenerated": "AI-generated",
     "clinicalTimeline": "Clinical Timeline",
-    "noTimelineEventsYet": "No Timeline Events Yet",
+    "noTimelineEventsYet": "No timeline events yet",
     "timelineEventsWillAppearHere": "Timeline events will appear here as your episode progresses.",
     "episodeDetails": "Episode Details",
     "loading": "Loading…",
@@ -3317,7 +3319,7 @@
         "SATURDAY": "Saturday",
         "SUNDAY": "Sunday"
       },
-      "noConsultationServicesConfiguredYet": "No consultation services configured yet. Click \"Add Service\" to create one."
+      "noConsultationServicesConfiguredYet": "No consultation services configured yet. Select “Add Service” to create one."
     },
     "billingHelpTopic": "fee codes",
     "billingHelp": "How billing works for doctors (opens in a new tab)"
@@ -4959,7 +4961,7 @@
     "title": "Messages",
     "intro": "Read and reply to patient conversations connected to your care team.",
     "loading": "Loading conversations…",
-    "noConversations": "No patient conversations yet.",
+    "noConversations": "No patient conversations yet",
     "noMessages": "No messages yet",
     "activeNow": "Active now",
     "offline": "Offline",
@@ -4977,7 +4979,9 @@
     "addAttachment": "Add attachment",
     "typeYourReply": "Type your reply…",
     "sendReply": "Send reply",
-    "removeAttachment": "Remove attachment"
+    "removeAttachment": "Remove attachment",
+    "noMatch": "No conversations match this search or filter.",
+    "showAll": "Show all conversations"
   },
   "doctorConsultation": {
     "loadFailed": "The consultation could not be loaded. Go back to the workspace and open it again.",
@@ -5074,7 +5078,12 @@
     "genderMale": "Male",
     "genderOther": "Diverse",
     "ageYears": "{age, plural, one {# year} other {# years}}",
-    "lastVisit": "Last visit: {date}"
+    "lastVisit": "Last visit: {date}",
+    "noMatch": "No patients match this search.",
+    "clearSearch": "Clear search",
+    "noneYetTitle": "No patients yet",
+    "noneYetBody": "Patients appear here once they book an appointment with you. Check on your dashboard whether patients can book you.",
+    "checkBookability": "Check bookability"
   },
   "patientDirectory": {
     "selectPatient": "Select Patient",
@@ -5474,7 +5483,7 @@
     "loadingHealthMetrics": "Loading health metrics…",
     "healthMetrics": "Health Metrics",
     "trackYourVitalSignsAnd": "Track your vital signs and health measurements",
-    "noHealthMetricsYet": "No Health Metrics Yet",
+    "noHealthMetricsYet": "No health metrics yet",
     "startTrackingYourHealthBy": "Start tracking your health by adding your first metric",
     "editHealthMetric": "Edit Health Metric",
     "addHealthMetric": "Add Health Metric",

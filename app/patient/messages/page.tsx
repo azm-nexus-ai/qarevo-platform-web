@@ -16,6 +16,8 @@ import Ico from '@/components/ui/Ico'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import HoverBtn from '@/components/buttons/HoverBtn'
 import PatientPortalShell from '@/components/patient/PatientPortalShell'
+import { PortalButton, PortalEmptyState, PortalLinkButton } from '@/components/patient/PatientPortalPrimitives'
+import { PATIENT_ROUTES } from '@/constants/patient-navigation'
 import { physicianPath } from '@/lib/physician-slug'
 import {
   downloadAuthenticatedFile,
@@ -676,9 +678,10 @@ function MessagesPageInner() {
             {loading ? (
               <LoadingSkeleton label={t('loadingConversations')} rows={5} />
             ) : filteredConversations.length === 0 ? (
-              <div style={{ padding: '32px 20px', textAlign: 'center' }}>
-                {conversations.length === 0 && <div style={{ marginBottom: '10px' }}><TileStack3D size={90} /></div>}
-                <p style={{ margin: 0, fontSize: '14px', color: T.slate2 }}>{conversations.length === 0 ? t('noConversationsYet') : t('noConversationsFound')}</p>
+              <div style={{ padding: '16px 8px' }}>
+                {conversations.length === 0
+                  ? <PortalEmptyState visual={<TileStack3D size={90} />} title={t('noConversationsYet')} description={t('youCanStartAMessage')} action={<PortalLinkButton href={PATIENT_ROUTES.findDoctor} tone='primary'>{t('findADoctor')}</PortalLinkButton>} />
+                  : <PortalEmptyState title={t('noConversationsFound')} action={<PortalButton type='button' onClick={() => { setSearch(''); setActiveFilter('All') }}>{t('showAllConversations')}</PortalButton>} />}
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>

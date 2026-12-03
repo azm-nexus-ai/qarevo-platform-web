@@ -2414,13 +2414,15 @@
     "unableToLoadConversations": "Unterhaltungen konnten nicht geladen werden.",
     "unableToSendMessage": "Nachricht konnte nicht gesendet werden.",
     "unableToDownloadAttachment": "Anhang konnte nicht heruntergeladen werden.",
-    "noConversationsYet": "Noch keine Unterhaltungen.",
-    "noConversationsFound": "Keine Unterhaltungen gefunden.",
+    "noConversationsYet": "Noch keine Unterhaltungen",
+    "noConversationsFound": "Keine Unterhaltung passt zu dieser Suche oder diesem Filter.",
     "patient": "Patient/in",
     "doctor": "Ärztin/Arzt",
     "file": "Datei",
     "lastSeenRelative": "Zuletzt aktiv {relative}",
-    "lastSeenDate": "Zuletzt aktiv am {date}"
+    "lastSeenDate": "Zuletzt aktiv am {date}",
+    "findADoctor": "Ärztin oder Arzt finden",
+    "showAllConversations": "Alle Unterhaltungen anzeigen"
   },
   "patientAppointmentDetails": {
     "loadingYourAppointment": "Ihr Termin wird geladen…",
@@ -3317,7 +3319,7 @@
         "SATURDAY": "Samstag",
         "SUNDAY": "Sonntag"
       },
-      "noConsultationServicesConfiguredYet": "Noch keine Sprechstundenleistungen eingerichtet. Klicken Sie auf „Leistung hinzufügen“, um eine anzulegen."
+      "noConsultationServicesConfiguredYet": "Noch keine Sprechstundenleistungen eingerichtet. Wählen Sie „Leistung hinzufügen“, um eine anzulegen."
     },
     "billingHelpTopic": "Honorar",
     "billingHelp": "So funktioniert die Abrechnung für Ärztinnen und Ärzte (öffnet in neuem Tab)"
@@ -4959,7 +4961,7 @@
     "title": "Nachrichten",
     "intro": "Unterhaltungen mit Patientinnen und Patienten Ihres Behandlungsteams lesen und beantworten.",
     "loading": "Unterhaltungen werden geladen…",
-    "noConversations": "Noch keine Unterhaltungen mit Patientinnen und Patienten.",
+    "noConversations": "Noch keine Unterhaltungen mit Patientinnen und Patienten",
     "noMessages": "Noch keine Nachrichten",
     "activeNow": "Gerade aktiv",
     "offline": "Offline",
@@ -4977,7 +4979,9 @@
     "addAttachment": "Anhang hinzufügen",
     "typeYourReply": "Antwort schreiben…",
     "sendReply": "Antwort senden",
-    "removeAttachment": "Anhang entfernen"
+    "removeAttachment": "Anhang entfernen",
+    "noMatch": "Keine Unterhaltung passt zu dieser Suche oder diesem Filter.",
+    "showAll": "Alle Unterhaltungen anzeigen"
   },
   "doctorConsultation": {
     "loadFailed": "Die Sprechstunde konnte nicht geladen werden. Gehen Sie zurück zum Arbeitsbereich und öffnen Sie sie erneut.",
@@ -5074,7 +5078,12 @@
     "genderMale": "Männlich",
     "genderOther": "Divers",
     "ageYears": "{age, plural, one {# Jahr} other {# Jahre}}",
-    "lastVisit": "Letzter Besuch: {date}"
+    "lastVisit": "Letzter Besuch: {date}",
+    "noMatch": "Keine Patientin und kein Patient passt zu dieser Suche.",
+    "clearSearch": "Suche zurücksetzen",
+    "noneYetTitle": "Noch keine Patientinnen und Patienten",
+    "noneYetBody": "Patientinnen und Patienten erscheinen hier, sobald sie einen Termin bei Ihnen buchen. Prüfen Sie im Dashboard, ob Sie gebucht werden können.",
+    "checkBookability": "Buchbarkeit prüfen"
   },
   "patientDirectory": {
     "selectPatient": "Patient/in auswählen",
