@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { getApiErrorDetail, getDoctorAppointments, isAuthError, type DoctorAppointmentsResponse } from '@/lib/api'
 import ClinicalStatusBadge from '@/components/ui/ClinicalStatusBadge'
 import { PortalButton } from '@/components/patient/PatientPortalPrimitives'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 function formatDate(value: string) {
   return new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
@@ -66,7 +67,7 @@ export default function DoctorAppointments() {
 
     <section aria-labelledby='appointments-title' aria-busy={loading} className='rounded-2xl border border-theme bg-surface p-5 sm:p-6'>
       <h2 id='appointments-title' className='portal-h2'>{t('list')}</h2>
-      {loading ? <p role='status' className='py-8 text-center text-muted'>{t('loading')}</p>
+      {loading ? <LoadingSkeleton label={t('loading')} className='mt-4' />
         : error ? <div role='alert' className='rounded-xl border border-theme bg-surface-subtle p-5 text-ink'><p className='mb-4'>{error}</p><PortalButton type='button' onClick={refresh}>{t('retry')}</PortalButton></div>
         : data && <>
           {!data.appointments.length ? <div className='py-8 text-center'>{!statusFilter && <div className='mb-3 flex justify-center'><TileStack3D size={96} /></div>}<h3 className='portal-h3'>{statusFilter ? t('noMatch') : t('none')}</h3><p className='text-muted'>{statusFilter ? t('chooseAll') : t('noneText')}</p>{statusFilter && <PortalButton type='button' onClick={() => { setStatusFilter(''); setPage(1) }}>{t('showAll')}</PortalButton>}</div>

@@ -17,6 +17,7 @@ import {
   type AdminException,
   type AdminExceptionStats,
 } from '@/lib/api'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 function SeverityBadge({ severity }: { severity: string }) {
   const getSeverityStyle = (s: string) => {
@@ -300,9 +301,7 @@ export default function AdminExceptionsPage() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '280px', color: T.slate2 }}>
-        {t('loadingExceptions')}
-      </div>
+      <LoadingSkeleton label={t('loadingExceptions')} rows={5} />
     )
   }
 

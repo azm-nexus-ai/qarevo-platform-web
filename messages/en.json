@@ -4221,7 +4221,8 @@
     "downloadPdf": "Download PDF",
     "addCard": "Add Card",
     "helpTopic": "cost",
-    "billingHelp": "Help with costs and invoices"
+    "billingHelp": "Help with costs and invoices",
+    "loading": "Loading your billing…"
   },
   "patientDeviceCheck": {
     "eyebrow": "Device readiness",

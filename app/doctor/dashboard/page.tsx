@@ -21,6 +21,7 @@ import {
   type DoctorRecentAppointment,
   type DoctorRecentConsultation,
 } from '@/lib/api'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 type ActivityItem = DoctorRecentAppointment | DoctorRecentConsultation
 
@@ -275,9 +276,7 @@ export default function DoctorDashboard() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '280px', color: T.slate2 }}>
-        {t('loadingDoctorDashboard')}
-      </div>
+      <LoadingSkeleton label={t('loadingDoctorDashboard')} variant='dashboard' />
     )
   }
 

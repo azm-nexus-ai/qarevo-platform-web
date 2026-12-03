@@ -16,6 +16,7 @@ import {
   type DoctorSettingsResponse,
   type DoctorSettingsUpdate,
 } from '@/lib/api'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
@@ -102,9 +103,7 @@ export default function DoctorSettingsPage() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '300px' }}>
-        <p style={{ color: T.slate2 }}>{t('loading')}</p>
-      </div>
+      <LoadingSkeleton label={t('loading')} variant='detail' />
     )
   }
 

@@ -26,6 +26,7 @@ import {
   type ConsultationServiceCreate,
   type ConsultationServiceUpdate,
 } from '@/lib/api'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 type ProfileDraft = {
   phone: string
@@ -326,9 +327,7 @@ export default function DoctorProfilePage() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '300px' }}>
-        <p style={{ color: T.slate2 }}>{t('loadingProfile')}</p>
-      </div>
+      <LoadingSkeleton label={t('loadingProfile')} variant='detail' rows={6} />
     )
   }
 

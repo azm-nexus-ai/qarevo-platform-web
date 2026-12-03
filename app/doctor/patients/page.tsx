@@ -15,6 +15,7 @@ import {
   type DoctorPatient,
   type DoctorPatientsResponse,
 } from '@/lib/api'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 export default function PatientsPage() {
   const t = useTranslations('doctorPatients')
@@ -67,9 +68,7 @@ export default function PatientsPage() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '300px' }}>
-        <p style={{ color: T.slate2 }}>{t('loading')}</p>
-      </div>
+      <LoadingSkeleton label={t('loading')} rows={6} />
     )
   }
 

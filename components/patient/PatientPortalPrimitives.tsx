@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, ReactNode } from 'react'
 import { T, Sh } from '@/lib/tokens'
+import { Skeleton } from '@/components/ui/LoadingSkeleton'
 
 type PortalCardProps = HTMLAttributes<HTMLDivElement> & {
   children: ReactNode
@@ -128,18 +129,7 @@ export function PortalEmptyState({ title, description }: { title: string; descri
   )
 }
 
+/** A loading block in the theme's own colours; the page around it states what is loading. */
 export function PortalSkeleton({ height = 92 }: { height?: number }) {
-  return (
-    <div
-      style={{
-        height: `${height}px`,
-        borderRadius: '18px',
-        background: 'linear-gradient(90deg, rgba(247,250,252,0.92) 0%, rgba(232,248,252,0.96) 50%, rgba(247,250,252,0.92) 100%)',
-        backgroundSize: '200% 100%',
-        animation: 'portal-skeleton 1.4s ease-in-out infinite',
-      }}
-    >
-      <style>{`@keyframes portal-skeleton { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }`}</style>
-    </div>
-  )
+  return <Skeleton className='rounded-[18px]' style={{ height: `${height}px` }} />
 }

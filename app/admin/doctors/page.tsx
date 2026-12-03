@@ -11,6 +11,7 @@ import DoctorReviewDialog from '@/components/admin/DoctorReviewDialog'
 import ProfileAvatar from '@/components/branding/ProfileAvatar'
 import { PortalBadge, PortalButton, PortalEmptyState } from '@/components/patient/PatientPortalPrimitives'
 import SupportReference from '@/components/ui/SupportReference'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 type Tab = 'all' | 'pending'
 const readScope = () => readAccountScope('admin')
@@ -101,7 +102,7 @@ function ClinicianRoster({ scope, pathname }: { scope: string | null; pathname: 
       <label className='flex min-w-0 items-center gap-2 text-sm text-secondary'>{t('perPage')}<select aria-label={t('cliniciansPerPage')} value={page.limit} disabled={busy} onChange={event => { const limit = Number(event.target.value); if (!current() || ![25, 50].includes(limit) || limit === page.limit) return; changingPage.current = true; setSelected(null); setPage({ limit, offset: 0 }) }} className='min-h-11 rounded-xl border border-theme bg-surface px-3 py-2 text-ink'><option value={25}>25</option><option value={50}>50</option></select></label></nav>
     {notice && <p role='status' className='rounded-xl border border-theme bg-surface-subtle p-4 text-sm leading-6 text-ink'>{notice}</p>}
     {loadError && <div role='alert' aria-label={t('clinicianListError')} className='rounded-xl border border-theme bg-surface-subtle p-5 text-sm leading-6 text-ink'><p>{loadError}</p><SupportReference requestId={resource.errorRequestId} /><PortalButton type='button' onClick={refresh}>{t('retryClinicianList')}</PortalButton></div>}
-    {busy && <p role='status' className='py-5 text-sm text-secondary'>{t('loadingDoctors')}</p>}
+    {busy && <LoadingSkeleton label={t('loadingDoctors')} rows={5} />}
     {!busy && !loadError && data && <>
       {data.paginated && data.doctors.length > 0 && <p className='text-sm text-secondary'>{t('showing', { from: data.offset + 1, to: data.offset + data.doctors.length, total: String(data.total), title })}</p>}
       {!data.paginated && <p className='text-sm leading-6 text-secondary'>{t('boundedView')}</p>}

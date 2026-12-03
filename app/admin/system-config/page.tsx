@@ -22,6 +22,7 @@ import {
   type AdminUpdateConfigRequest,
   type AdminBulkUpdateConfigsRequest,
 } from '@/lib/api'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 function ConfigCard({ config, onEdit, onDelete }: {
   config: AdminSystemConfig
@@ -193,9 +194,7 @@ export default function SystemConfigPage() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '280px', color: T.slate2 }}>
-        {t('loadingSystemConfig')}
-      </div>
+      <LoadingSkeleton label={t('loadingSystemConfig')} variant='detail' rows={6} />
     )
   }
 

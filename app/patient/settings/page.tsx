@@ -739,7 +739,8 @@ export default function PatientSettingsPage() {
         }
       `}</style>
       {loading ? (
-        <div className='grid gap-4'>
+        <div className='grid gap-4' aria-busy='true'>
+          <p role='status' className='sr-only'>{t('loading')}</p>
           <PortalSkeleton height={180} />
           <PortalSkeleton height={220} />
           <PortalSkeleton height={180} />

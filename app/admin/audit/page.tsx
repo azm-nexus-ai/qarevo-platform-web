@@ -17,6 +17,7 @@ import {
   type AdminAuditLog,
   type AdminActionSummary,
 } from '@/lib/api'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 function AuditLogCard({ log }: { log: AdminAuditLog }) {
   const t = useTranslations('adminAudit');
@@ -147,9 +148,7 @@ function AdminActionAuditPanel() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '280px', color: T.slate2 }}>
-        {t('loadingAuditLogs')}
-      </div>
+      <LoadingSkeleton label={t('loadingAuditLogs')} rows={6} />
     )
   }
 

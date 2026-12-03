@@ -7,6 +7,7 @@ import { ApiError, apiGet, getApiErrorDetail, getApiErrorRequestId, isAuthError 
 import { usePortalAction } from '@/lib/portal-action'
 import SupportReference from '@/components/ui/SupportReference'
 import { PortalBadge, PortalButton } from '@/components/patient/PatientPortalPrimitives'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 /** The pilot gate (API /admin/pilot-readiness): what is in place and who acts next. Super and operations admins. */
 type Status = 'ready' | 'missing' | 'decision'
@@ -73,7 +74,7 @@ export default function PilotReadinessPage() {
     </header>
     <section aria-labelledby='pilot-checks-title' aria-busy={loading} className='rounded-2xl border border-theme bg-surface p-5 sm:p-6'>
       <h2 id='pilot-checks-title' className='portal-h2'>{t('checksTitle')}</h2>
-      {loading ? <p role='status' className='py-6 text-muted'>{t('loading')}</p>
+      {loading ? <LoadingSkeleton label={t('loading')} rows={6} className='mt-4' />
         : result?.forbidden ? <p className='mt-3 text-sm text-muted'>{t('forbidden')}</p>
           : result?.error ? <div role='alert' className='mt-3 rounded-xl border border-theme bg-surface-subtle p-4'>
             <p className='mb-3 text-ink'>{result.error}</p><SupportReference requestId={result.requestId} />

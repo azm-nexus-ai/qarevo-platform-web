@@ -4221,7 +4221,8 @@
     "downloadPdf": "PDF herunterladen",
     "addCard": "Karte hinzufügen",
     "helpTopic": "Kosten",
-    "billingHelp": "Hilfe zu Kosten und Rechnungen"
+    "billingHelp": "Hilfe zu Kosten und Rechnungen",
+    "loading": "Abrechnung wird geladen …"
   },
   "patientDeviceCheck": {
     "eyebrow": "Gerätecheck",

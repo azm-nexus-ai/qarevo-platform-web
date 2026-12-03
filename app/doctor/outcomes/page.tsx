@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { usePortalResource } from '@/lib/use-portal-resource'
 import { DOCTOR_ROUTES } from '@/constants/doctor-navigation'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 /** The physician's own measures (API /doctor/outcomes): visits, punctuality and documentation. No patient is named. */
 type Bucket = { start: string; days: number; held: number; not_held: number; cancelled: number }
@@ -83,7 +84,7 @@ export default function OutcomesPage() {
       </button>)}
     </div>
 
-    {!shown && resource.loading && <p role='status' className='text-secondary'>{t('loading')}</p>}
+    {!shown && resource.loading && <LoadingSkeleton label={t('loading')} variant='cards' />}
     {(resource.error || unexpected) && <div role='alert' className='rounded-2xl border border-theme bg-surface p-4'>
       <p className='m-0'>{unexpected ? t('unexpected') : resource.errorMessage || t('loadFailed')}</p>
       <button type='button' className='mt-3 min-h-11 text-link underline' onClick={() => resource.retry()}>{t('retry')}</button>
