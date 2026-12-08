@@ -88,7 +88,7 @@ test('adding checks the format, keeps the unit fixed and sends the reading time 
   await expect(dialog.getByLabel('Reading in mmHg')).toHaveAttribute('aria-invalid', 'true')
   await dialog.getByLabel('Type of measurement').selectOption({ label: 'Temperature' })
   await dialog.getByLabel('Reading in °C').fill('36,9')
-  await dialog.getByLabel('Date and time').fill('2030-07-08T09:30')
+  await dialog.getByLabel('Date and time').fill('2025-03-15T09:30')
   await dialog.getByLabel('Notes (optional)').fill('Synthetic evening reading')
   await expectNoSeriousA11yIssues(page)
   await dialog.getByRole('button', { name: 'Save measurement' }).click()
@@ -96,7 +96,7 @@ test('adding checks the format, keeps the unit fixed and sends the reading time 
   await expect(page.getByRole('status').filter({ hasText: 'Measurement saved.' })).toBeVisible()
   const sent = state.created[0]
   expect(sent).toMatchObject({ metric_type: 'temperature', value: '36.9', unit: '°C', notes: 'Synthetic evening reading' })
-  const expected = await page.evaluate(() => new Date('2030-07-08T09:30').toISOString())
+  const expected = await page.evaluate(() => new Date('2025-03-15T09:30').toISOString())
   expect(sent.recorded_at).toBe(expected)
   await expect(page.getByRole('region', { name: 'All measurements' })).toContainText('36.9 °C')
   await expect(page.getByRole('button', { name: 'Add measurement', exact: true })).toBeVisible()
