@@ -3795,13 +3795,14 @@
     "config": "Config",
     "noAuditLogsFound": "No audit logs found",
     "unableToLoadAuditLogs": "Unable to load audit logs right now.",
-    "auditLogsExportedSuccessfully": "Audit logs exported successfully",
-    "failedToExportAuditLogs": "Failed to export audit logs",
+    "failedToExportAuditLogs": "The audit log could not be exported. Please try again.",
     "targetLine": "Target: {target}",
     "filterAction": "Filter by action",
     "filterTarget": "Filter by target",
     "dateFrom": "From",
-    "dateTo": "To"
+    "dateTo": "To",
+    "exportedCount": "{count, plural, =0 {No audit entries in this period. An empty file was saved.} one {# audit entry exported as a JSON file.} other {# audit entries exported as a JSON file.}}",
+    "exporting": "Exporting…"
   },
   "specialties": {
     "all": "All",

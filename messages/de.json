@@ -3795,13 +3795,14 @@
     "config": "Konfiguration",
     "noAuditLogsFound": "Keine Prüfprotokolle gefunden",
     "unableToLoadAuditLogs": "Die Prüfprotokolle können gerade nicht geladen werden.",
-    "auditLogsExportedSuccessfully": "Prüfprotokolle exportiert",
-    "failedToExportAuditLogs": "Export der Prüfprotokolle fehlgeschlagen",
+    "failedToExportAuditLogs": "Das Audit-Protokoll konnte nicht exportiert werden. Bitte versuchen Sie es erneut.",
     "targetLine": "Ziel: {target}",
     "filterAction": "Nach Aktion filtern",
     "filterTarget": "Nach Ziel filtern",
     "dateFrom": "Von",
-    "dateTo": "Bis"
+    "dateTo": "Bis",
+    "exportedCount": "{count, plural, =0 {In diesem Zeitraum gibt es keine Audit-Einträge. Eine leere Datei wurde gespeichert.} one {# Audit-Eintrag als JSON-Datei exportiert.} other {# Audit-Einträge als JSON-Datei exportiert.}}",
+    "exporting": "Wird exportiert…"
   },
   "specialties": {
     "all": "Alle",

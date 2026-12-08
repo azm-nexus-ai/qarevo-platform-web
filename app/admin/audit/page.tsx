@@ -12,6 +12,7 @@ import {
   getAdminAuditLogs,
   getActionSummary,
   exportAdminAuditLogs,
+  getApiErrorDetail,
   isAuthError,
   readSessionMarker,
   isAdmin,
@@ -89,6 +90,8 @@ function AdminActionAuditPanel() {
   const [targetTypeFilter, setTargetTypeFilter] = useState('')
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
+  const [exporting, setExporting] = useState(false)
+  const [exportNotice, setExportNotice] = useState<{ ok: boolean; text: string } | null>(null)
 
   useEffect(() => {
     if (!readSessionMarker()) {
@@ -137,14 +140,23 @@ function AdminActionAuditPanel() {
     }
   }, [router, actionFilter, targetTypeFilter, dateFrom, dateTo, retry, t])
 
+  // The export used to be fetched and thrown away; it now becomes a JSON file the admin keeps.
   const handleExport = async () => {
+    if (exporting) return
+    setExporting(true); setExportNotice(null)
     try {
-      await exportAdminAuditLogs(dateFrom, dateTo, 'json')
-      alert(t('auditLogsExportedSuccessfully'))
+      const data = await exportAdminAuditLogs(dateFrom || undefined, dateTo || undefined, 'json')
+      const total = typeof data.total === 'number' ? data.total : Array.isArray(data.logs) ? data.logs.length : 0
+      const link = document.createElement('a'), href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' }))
+      link.href = href
+      link.download = `qarevo-admin-audit-${new Date().toISOString().slice(0, 10)}.json`
+      document.body.append(link); link.click(); link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(href), 0)
+      setExportNotice({ ok: true, text: t('exportedCount', { count: total }) })
     } catch (err) {
-      console.error('Audit log export failed', err)
-      alert(t('failedToExportAuditLogs'))
-    }
+      if (isAuthError(err)) { clearPortalSession(); router.replace('/auth/admin/login'); return }
+      setExportNotice({ ok: false, text: getApiErrorDetail(err) || t('failedToExportAuditLogs') })
+    } finally { setExporting(false) }
   }
 
   if (loading) {
@@ -176,6 +188,8 @@ function AdminActionAuditPanel() {
         <button
           type="button"
           onClick={handleExport}
+          disabled={exporting}
+          aria-busy={exporting || undefined}
           style={{
             padding: '10px 20px',
             borderRadius: '10px',
@@ -188,9 +202,10 @@ function AdminActionAuditPanel() {
             transition: 'all 0.15s',
           }}
         >
-          {t('exportLogs')}
+          {exporting ? t('exporting') : t('exportLogs')}
         </button>
       </div>
+      <p role={exportNotice && !exportNotice.ok ? 'alert' : 'status'} className={exportNotice ? `m-0 font-semibold ${exportNotice.ok ? 'text-[var(--success)]' : 'text-[var(--danger)]'}` : 'sr-only'}>{exportNotice?.text ?? ''}</p>
 
       {actionSummary.length > 0 && (
         <div style={{
