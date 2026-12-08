@@ -11,9 +11,14 @@ export type BookingPhysicianData = {
   insurance: string[]
 }
 
+/** Placeholders shown until the physician's profile has loaded. Pages pass translated text. */
+export type BookingPhysicianLabels = { loading: string; specialty: string; location: string }
+const DEFAULT_PHYSICIAN_LABELS: BookingPhysicianLabels = { loading: 'Loading physician...', specialty: 'Specialist', location: 'Care location not configured' }
+
 export function getBookingPhysician(
   searchParams: URLSearchParams | { get: (key: string) => string | null },
   fallbackPhysician?: { id?: string; name?: string; specialty?: string; hospital?: string; imageUrl?: string | null; consultationFee?: number; experienceYears?: number; rating?: number; languages?: string[]; insurance?: string[] } | null,
+  labels: BookingPhysicianLabels = DEFAULT_PHYSICIAN_LABELS,
 ): BookingPhysicianData {
   const explicitProvider = searchParams.get('physicianId') !== null || searchParams.get('provider_id') !== null
   const physicianId = explicitProvider ? readBookingProviderId(searchParams) : fallbackPhysician?.id ?? ''
@@ -22,9 +27,9 @@ export function getBookingPhysician(
 
   return {
     id: physicianId || base?.id || '',
-    name: base?.name ?? 'Loading physician...',
-    specialty: base?.specialty ?? 'Specialist',
-    hospital: base?.hospital ?? 'Care location not configured',
+    name: base?.name ?? labels.loading,
+    specialty: base?.specialty ?? labels.specialty,
+    hospital: base?.hospital ?? labels.location,
     imageUrl: base?.imageUrl ?? '',
     consultationFee: base?.consultationFee ?? 0,
     experienceYears: base?.experienceYears ?? 0,

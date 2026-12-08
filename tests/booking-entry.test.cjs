@@ -55,3 +55,11 @@ test('selected doctor identity is sourced from its matching authenticated respon
   assert.equal(booking.getBookingPhysician(selected, {id: provider, name: 'Actual doctor'}).name, 'Actual doctor')
   assert.equal(booking.getBookingPhysician(new URLSearchParams({physicianId: 'sophia-reed'})).name, 'Loading physician...')
 })
+
+test('physician placeholders use the labels the page passes, so they follow the interface language', () => {
+  const labels = {loading: 'Angaben werden geladen…', specialty: 'Fachärztin bzw. Facharzt', location: 'Behandlungsort nicht hinterlegt'}
+  const placeholder = booking.getBookingPhysician(new URLSearchParams({provider_id: provider}), null, labels)
+  assert.deepEqual([placeholder.name, placeholder.specialty, placeholder.hospital], [labels.loading, labels.specialty, labels.location])
+  const loaded = booking.getBookingPhysician(new URLSearchParams({provider_id: provider}), {id: provider, name: 'Dr. Synthetic Doctor', specialty: 'Dermatology', hospital: 'Synthetic Clinic'}, labels)
+  assert.deepEqual([loaded.name, loaded.specialty, loaded.hospital], ['Dr. Synthetic Doctor', 'Dermatology', 'Synthetic Clinic'])
+})

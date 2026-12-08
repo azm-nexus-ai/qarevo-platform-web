@@ -111,6 +111,7 @@
       "bookingDateTime",
       "bookingHelp",
       "bookingIntake",
+      "bookingPhysician",
       "bookingReview",
       "bookingSafety",
       "bookingSuccess",

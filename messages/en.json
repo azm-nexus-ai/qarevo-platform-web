@@ -7117,5 +7117,10 @@
       "moderate": "Moderate",
       "severe": "Severe"
     }
+  },
+  "bookingPhysician": {
+    "loading": "Loading physician...",
+    "specialty": "Specialist",
+    "location": "Care location not configured"
   }
 }

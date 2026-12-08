@@ -7117,5 +7117,10 @@
       "moderate": "Mittel",
       "severe": "Schwer"
     }
+  },
+  "bookingPhysician": {
+    "loading": "Angaben zur Ärztin bzw. zum Arzt werden geladen…",
+    "specialty": "Fachärztin bzw. Facharzt",
+    "location": "Behandlungsort nicht hinterlegt"
   }
 }

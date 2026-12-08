@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Glass, PAGE_BG } from '@/lib/tokens'
 import { buildBookingQueryParams, getBookingPhysician } from '@/lib/booking'
+import { useBookingPhysicianLabels } from '@/lib/use-booking-physician-labels'
 import { getPatientDoctor, getPatientSettings, createPatientEpisode, authorizeBilling, submitPatientEpisodeIntake, getApiErrorDetail, type PatientDoctor, type Insurance } from '@/lib/api'
 import { bookingFunding, publishedFee } from '@/lib/booking-funding'
 import { PortalButton } from '@/components/patient/PatientPortalPrimitives'
@@ -35,7 +36,8 @@ function IntakePageContent() {
   const [remoteDoctor, setRemoteDoctor] = useState<PatientDoctor | null>(null)
   const [doctorLoadError, setDoctorLoadError] = useState('')
   const bookingFallback = useMemo(() => doctorToBookingFallback(remoteDoctor), [remoteDoctor])
-  const physicianData = useMemo(() => getBookingPhysician(searchParams, bookingFallback), [searchParams, bookingFallback])
+  const physicianLabels = useBookingPhysicianLabels()
+  const physicianData = useMemo(() => getBookingPhysician(searchParams, bookingFallback, physicianLabels), [searchParams, bookingFallback, physicianLabels])
 
   const service = searchParams.get('service') ?? searchParams.get('service_type') ?? 'video'
   // The patient's own saved insurance decides the billing route, not the doctor's accepted options.

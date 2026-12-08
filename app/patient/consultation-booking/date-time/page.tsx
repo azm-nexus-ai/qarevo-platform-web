@@ -5,6 +5,7 @@ import { Suspense, useMemo, useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { T, Sh, Glass, PAGE_BG } from '@/lib/tokens'
 import { bookingService, buildBookingQueryParams, buildDoctorDiscoveryHref, getBookingPhysician, readBookingProviderId } from '@/lib/booking'
+import { useBookingPhysicianLabels } from '@/lib/use-booking-physician-labels'
 import { declaredDoctorFundingOptions } from '@/lib/insurance-presentation'
 import ActionLink from '@/components/ui/ActionLink'
 import { ICONS } from '@/constants/icons'
@@ -143,7 +144,8 @@ function DateTimeSelectionPageContent() {
   const [doctorLoading, setDoctorLoading] = useState(true)
   const [doctorReload, setDoctorReload] = useState(0)
   const bookingFallback = useMemo(() => doctorToBookingFallback(remoteDoctor), [remoteDoctor])
-  const physicianData = useMemo(() => getBookingPhysician(searchParams, bookingFallback), [searchParams, bookingFallback])
+  const physicianLabels = useBookingPhysicianLabels()
+  const physicianData = useMemo(() => getBookingPhysician(searchParams, bookingFallback, physicianLabels), [searchParams, bookingFallback, physicianLabels])
   const service = bookingService(searchParams)
   const [selectedServiceType, setSelectedServiceType] = useState(service)
   const serviceDetail = useMemo(() => {

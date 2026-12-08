@@ -9,6 +9,7 @@ import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { T, Sh, Glass, PAGE_BG } from '@/lib/tokens'
 import { buildBookingQueryParams, getBookingPhysician } from '@/lib/booking'
+import { useBookingPhysicianLabels } from '@/lib/use-booking-physician-labels'
 import { declaredDoctorFundingOptions } from '@/lib/insurance-presentation'
 import TreatingEntityChoice, { type EntitySelection } from '@/components/booking/TreatingEntityChoice'
 import { createPatientAppointment, getPatientDoctor, getPatientBookingSlots, getPatientSettings, type PatientSettings, type PatientDoctor, type PatientBookingSlot } from '@/lib/api'
@@ -56,7 +57,8 @@ function ReviewPageContent() {
   const [verifiedSlot, setVerifiedSlot] = useState<PatientBookingSlot | null>(null)
   const [doctorLoadError, setDoctorLoadError] = useState('')
   const bookingFallback = useMemo(() => doctorToBookingFallback(remoteDoctor), [remoteDoctor])
-  const physicianData = useMemo(() => getBookingPhysician(searchParams, bookingFallback), [searchParams, bookingFallback])
+  const physicianLabels = useBookingPhysicianLabels()
+  const physicianData = useMemo(() => getBookingPhysician(searchParams, bookingFallback, physicianLabels), [searchParams, bookingFallback, physicianLabels])
   const service = searchParams.get('service') ?? searchParams.get('service_type') ?? 'video'
   const duration = verifiedSlot ? t('minutes', { minutes: verifiedSlot.duration_minutes }) : t('notYetVerified')
   const insurance = declaredDoctorFundingOptions(physicianData.insurance, t('notProvided'))
