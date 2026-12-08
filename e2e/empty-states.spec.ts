@@ -31,7 +31,7 @@ test('a patient without conversations learns how messages start and can find a d
   await page.goto('/patient/messages')
   await expect(page.getByText('No conversations yet', { exact: true })).toBeVisible()
   await expect(page.getByText(/You can start a message after a doctor is connected/).first()).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Find a doctor' })).toHaveAttribute('href', '/patient/find-doctor')
+  await expect(page.getByRole('link', { name: 'Find a doctor', exact: true })).toHaveAttribute('href', '/patient/find-doctor')
   await expectNoSeriousA11yIssues(page, 'dark')
 })
 
