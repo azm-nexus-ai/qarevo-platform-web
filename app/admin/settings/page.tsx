@@ -41,14 +41,14 @@ export default function AdminSettingsPage() {
 
     <Section id='settings-appearance' title={t('appearanceAndLanguage')} intro={t('savedAcrossPagesAndBrowser')}>
       <div className='grid gap-4 sm:grid-cols-2'>
-        <label className='min-w-0 text-sm font-bold'>{t('theme')}
-          <select value={theme} onChange={event => setTheme(event.target.value as 'light' | 'dark')} className={select}>
+        <label className='min-w-0 text-sm font-bold'><span id='admin-settings-theme-label'>{t('theme')}</span>
+          <select aria-labelledby='admin-settings-theme-label' value={theme} onChange={event => setTheme(event.target.value as 'light' | 'dark')} className={select}>
             <option value='light'>{t('light')}</option>
             <option value='dark'>{t('dark')}</option>
           </select>
         </label>
-        <label className='min-w-0 text-sm font-bold'>{t('language')}
-          <select value={locale} onChange={event => chooseLanguage(event.target.value)} disabled={switching} aria-busy={switching} className={select}>
+        <label className='min-w-0 text-sm font-bold'><span id='admin-settings-language-label'>{t('language')}</span>
+          <select aria-labelledby='admin-settings-language-label' value={locale} onChange={event => chooseLanguage(event.target.value)} disabled={switching} aria-busy={switching} className={select}>
             {LOCALES.map(option => <option key={option} value={option} lang={option}>{LOCALE_NAMES[option]}</option>)}
           </select>
         </label>

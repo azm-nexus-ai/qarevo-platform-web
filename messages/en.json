@@ -5645,7 +5645,10 @@
     "loadingCurrentAvailability": "Loading current availability…",
     "savingAppointment": "Saving appointment…",
     "confirmReschedule": "Confirm reschedule",
-    "keepCurrentAppointment": "Keep current appointment"
+    "keepCurrentAppointment": "Keep current appointment",
+    "currentTimeStaysBooked": "Your current time stays booked until the new time is confirmed.",
+    "dateRequired": "Date — required",
+    "timeRequired": "Time — required"
   },
   "healthMetrics": {
     "eyebrow": "Your health",

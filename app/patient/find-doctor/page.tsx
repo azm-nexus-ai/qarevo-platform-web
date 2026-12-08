@@ -512,8 +512,8 @@ function FindDoctorPageContent() {
 
                 <div style={{ display: 'grid', gap: '10px' }}>
                   <label style={{ fontSize: "13px", color: T.slate2 }}>
-                    {t('availability')}
-                    <select value={availability} onChange={(e) => { setAvailability(e.target.value as typeof availability); setPage(1) }} style={{ width: '100%', marginTop: '4px', minHeight: '36px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy }}>
+                    <span id='find-doctor-availability-label'>{t('availability')}</span>
+                    <select aria-labelledby='find-doctor-availability-label' value={availability} onChange={(e) => { setAvailability(e.target.value as typeof availability); setPage(1) }} style={{ width: '100%', marginTop: '4px', minHeight: '36px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy }}>
 	                      <option value='any'>{t('any')}</option>
 	                      <option value='today'>{t('availableToday')}</option>
 	                      <option value='tomorrow'>{t('availableTomorrow')}</option>
@@ -522,8 +522,8 @@ function FindDoctorPageContent() {
                   </label>
 
                   <label style={{ fontSize: "13px", color: T.slate2 }}>
-                    {t('consultationType')}
-                    <select value={consultationType} onChange={(e) => { setConsultationType(e.target.value as typeof consultationType); setPage(1) }} style={{ width: '100%', marginTop: '4px', minHeight: '36px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy }}>
+                    <span id='find-doctor-consultationType-label'>{t('consultationType')}</span>
+                    <select aria-labelledby='find-doctor-consultationType-label' value={consultationType} onChange={(e) => { setConsultationType(e.target.value as typeof consultationType); setPage(1) }} style={{ width: '100%', marginTop: '4px', minHeight: '36px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy }}>
                       <option value='any'>{t('any')}</option>
                       <option value='video'>{t('videoConsultation')}</option>
                       <option value='physical'>{t('physicalVisit')}</option>
@@ -557,8 +557,8 @@ function FindDoctorPageContent() {
                   {showAdvancedFilters && (
                     <div style={{ display: 'grid', gap: '10px', marginTop: '8px', paddingTop: '8px', borderTop: `1px solid ${T.borderFaint}` }}>
                       <label style={{ fontSize: "13px", color: T.slate2 }}>
-                        {t('gender')}
-                        <select value={gender} onChange={(e) => { setGender(e.target.value as typeof gender); setPage(1) }} style={{ width: '100%', marginTop: '4px', minHeight: '36px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy }}>
+                        <span id='find-doctor-gender-label'>{t('gender')}</span>
+                        <select aria-labelledby='find-doctor-gender-label' value={gender} onChange={(e) => { setGender(e.target.value as typeof gender); setPage(1) }} style={{ width: '100%', marginTop: '4px', minHeight: '36px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy }}>
                           <option value='any'>{t('any')}</option>
                           <option value='female'>{t('female')}</option>
                           <option value='male'>{t('male')}</option>
@@ -566,15 +566,15 @@ function FindDoctorPageContent() {
                       </label>
 
                       <label style={{ fontSize: "13px", color: T.slate2 }}>
-                        {t('language')}
-                        <select value={language} onChange={(e) => { setLanguage(e.target.value as typeof language); setPage(1) }} style={{ width: '100%', marginTop: '4px', minHeight: '36px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy }}>
+                        <span id='find-doctor-language-label'>{t('language')}</span>
+                        <select aria-labelledby='find-doctor-language-label' value={language} onChange={(e) => { setLanguage(e.target.value as typeof language); setPage(1) }} style={{ width: '100%', marginTop: '4px', minHeight: '36px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy }}>
                           {LANGUAGE_OPTIONS.map((item) => <option key={item} value={item}>{labels.language(item)}</option>)}
                         </select>
                       </label>
 
                       <label style={{ fontSize: "13px", color: T.slate2 }}>
-                        {t('experience')}
-                        <select value={experience} onChange={(e) => { setExperience(e.target.value as typeof experience); setPage(1) }} style={{ width: '100%', marginTop: '4px', minHeight: '36px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy }}>
+                        <span id='find-doctor-experience-label'>{t('experience')}</span>
+                        <select aria-labelledby='find-doctor-experience-label' value={experience} onChange={(e) => { setExperience(e.target.value as typeof experience); setPage(1) }} style={{ width: '100%', marginTop: '4px', minHeight: '36px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy }}>
                           <option value='any'>{t('any')}</option>
                           <option value='0-5'>{t('t05Years')}</option>
                           <option value='6-10'>{t('t610Years')}</option>
@@ -588,8 +588,8 @@ function FindDoctorPageContent() {
                       </p>
 
                       <label style={{ fontSize: "13px", color: T.slate2 }}>
-                        {t('rating')}
-                        <select value={rating} onChange={(e) => { setRating(e.target.value as typeof rating); setPage(1) }} style={{ width: '100%', marginTop: '4px', minHeight: '36px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy }}>
+                        <span id='find-doctor-rating-label'>{t('rating')}</span>
+                        <select aria-labelledby='find-doctor-rating-label' value={rating} onChange={(e) => { setRating(e.target.value as typeof rating); setPage(1) }} style={{ width: '100%', marginTop: '4px', minHeight: '36px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy }}>
                           <option value='any'>{t('any')}</option>
                           <option value='4.0'>4.0+</option>
                           <option value='4.5'>4.5+</option>
@@ -598,8 +598,8 @@ function FindDoctorPageContent() {
                       </label>
 
                       <label style={{ fontSize: "13px", color: T.slate2 }}>
-                        {t('priceRange')}
-                        <select value={price} onChange={(e) => { setPrice(e.target.value as typeof price); setPage(1) }} style={{ width: '100%', marginTop: '4px', minHeight: '36px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy }}>
+                        <span id='find-doctor-price-label'>{t('priceRange')}</span>
+                        <select aria-labelledby='find-doctor-price-label' value={price} onChange={(e) => { setPrice(e.target.value as typeof price); setPage(1) }} style={{ width: '100%', marginTop: '4px', minHeight: '36px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy }}>
                           <option value='any'>{t('any')}</option>
                           <option value='under-130'>{t('under130')}</option>
                           <option value='130-180'>{t('price130to180')}</option>
@@ -608,8 +608,8 @@ function FindDoctorPageContent() {
                       </label>
 
                       <label style={{ fontSize: "13px", color: T.slate2 }}>
-                        {t('distance')}
-                        <select value={distance} onChange={(e) => { setDistance(e.target.value as typeof distance); setPage(1) }} style={{ width: '100%', marginTop: '4px', minHeight: '36px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy }}>
+                        <span id='find-doctor-distance-label'>{t('distance')}</span>
+                        <select aria-labelledby='find-doctor-distance-label' value={distance} onChange={(e) => { setDistance(e.target.value as typeof distance); setPage(1) }} style={{ width: '100%', marginTop: '4px', minHeight: '36px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy }}>
                           <option value='any'>{t('any')}</option>
                           <option value='under-5'>{t('under5Km')}</option>
                           <option value='under-10'>{t('under10Km')}</option>
@@ -618,8 +618,8 @@ function FindDoctorPageContent() {
                       </label>
 
                       <label style={{ fontSize: "13px", color: T.slate2 }}>
-                        {t('sortBy')}
-                        <select value={sortBy} onChange={(e) => { setSortBy(e.target.value as typeof sortBy); setPage(1) }} style={{ width: '100%', marginTop: '4px', minHeight: '36px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy }}>
+                        <span id='find-doctor-sortBy-label'>{t('sortBy')}</span>
+                        <select aria-labelledby='find-doctor-sortBy-label' value={sortBy} onChange={(e) => { setSortBy(e.target.value as typeof sortBy); setPage(1) }} style={{ width: '100%', marginTop: '4px', minHeight: '36px', borderRadius: '9px', border: "1px solid var(--border)", background: "var(--surface)", color: T.navy }}>
                           <option value='highest-rated'>{t('highestRated')}</option>
                           <option value='nearest'>{t('nearest')}</option>
                           <option value='most-experienced'>{t('mostExperienced')}</option>

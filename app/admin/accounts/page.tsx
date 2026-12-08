@@ -213,10 +213,10 @@ function AccountsContent() {
     </div>
     <form className='acc-filters' role='search' onSubmit={event => event.preventDefault()}>
       <label>{t('searchByNameOrEmail')}<input type='search' value={search} maxLength={120} onChange={event => { setOffset(0); setSearch(event.target.value) }} /></label>
-      <label>{t('status')}<select value={status} onChange={event => { setOffset(0); setStatus(event.target.value) }}>
+      <label><span id='accounts-status-label'>{t('status')}</span><select aria-labelledby='accounts-status-label' value={status} onChange={event => { setOffset(0); setStatus(event.target.value) }}>
         <option value=''>{t('anyStatus')}</option>{(Object.keys(STATUS_LABELS) as AccountStatus[]).map(value => <option key={value} value={value}>{t(`statusLabel.${codeKey(value)}`)}</option>)}
       </select></label>
-      <label>{t('verification')}<select value={verification} onChange={event => { setOffset(0); setVerification(event.target.value) }}>
+      <label><span id='accounts-verification-label'>{t('verification')}</span><select aria-labelledby='accounts-verification-label' value={verification} onChange={event => { setOffset(0); setVerification(event.target.value) }}>
         <option value=''>{t('any')}</option>{verificationOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select></label>
     </form>

@@ -8,7 +8,7 @@ import { FieldFeedback } from '@/components/ui/ValidationFeedback'
 import { useTheme } from '@/components/ui/ThemeProvider'
 import { LOCALE_COOKIE } from '@/i18n/locale'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import PatientPortalShell from '@/components/patient/PatientPortalShell'
 import { PortalBadge, PortalButton, PortalCard, PortalSkeleton } from '@/components/patient/PatientPortalPrimitives'
@@ -1689,10 +1689,12 @@ function ToggleRow({ label, enabled, onToggle, description }: { label: string; e
 }
 
 function SelectRow({ label, value, options, onChange, optionLabel = option => option }: { label: string; value: string; options: string[]; onChange: (next: string) => void; optionLabel?: (option: string) => string }) {
+  // Named by the label text alone: a wrapping label would add the chosen option to the name.
+  const labelId = useId()
   return (
     <label className='settings-row'>
-      <span style={{ fontSize: '13px', fontWeight: 700, color: T.navy }}>{label}</span>
-      <select value={value} onChange={(event) => onChange(event.target.value)} className='settings-row-control rounded-xl border px-3 py-2 text-sm' style={{ borderColor: "var(--border)", color: T.navy, background: "var(--surface)" }}>
+      <span id={labelId} style={{ fontSize: '13px', fontWeight: 700, color: T.navy }}>{label}</span>
+      <select aria-labelledby={labelId} value={value} onChange={(event) => onChange(event.target.value)} className='settings-row-control rounded-xl border px-3 py-2 text-sm' style={{ borderColor: "var(--border)", color: T.navy, background: "var(--surface)" }}>
         {options.map((option) => (
           <option key={option} value={option}>{optionLabel(option)}</option>
         ))}

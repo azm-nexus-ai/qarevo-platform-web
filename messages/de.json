@@ -5645,7 +5645,10 @@
     "loadingCurrentAvailability": "Aktuelle Verfügbarkeit wird geladen…",
     "savingAppointment": "Termin wird gespeichert…",
     "confirmReschedule": "Verschieben bestätigen",
-    "keepCurrentAppointment": "Aktuellen Termin behalten"
+    "keepCurrentAppointment": "Aktuellen Termin behalten",
+    "currentTimeStaysBooked": "Ihr bisheriger Termin bleibt gebucht, bis die neue Zeit bestätigt ist.",
+    "dateRequired": "Tag (Pflichtfeld)",
+    "timeRequired": "Uhrzeit (Pflichtfeld)"
   },
   "healthMetrics": {
     "eyebrow": "Ihre Gesundheit",

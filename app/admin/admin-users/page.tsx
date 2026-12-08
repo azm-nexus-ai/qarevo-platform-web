@@ -105,8 +105,8 @@ export default function AdminUsersPage() {
     </div>
     <div className='management-filters'>
       <label>{t('searchAdministrators')}<input type='search' value={search} onChange={e => { setSearch(e.target.value); setOffset(0) }} maxLength={200} /></label>
-      <label>{t('role')}<select value={role} onChange={e => { setRole(e.target.value); setOffset(0) }}><option value=''>{t('allRoles')}</option>{Object.entries(ROLES).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}</select></label>
-      <label>{t('status')}<select value={status} onChange={e => { setStatus(e.target.value); setOffset(0) }}><option value=''>{t('allStatuses')}</option>{STATUSES.map(value => <option key={value} value={value}>{t(STATUS_KEYS[value])}</option>)}</select></label>
+      <label><span id='admin-users-role-label'>{t('role')}</span><select aria-labelledby='admin-users-role-label' value={role} onChange={e => { setRole(e.target.value); setOffset(0) }}><option value=''>{t('allRoles')}</option>{Object.entries(ROLES).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}</select></label>
+      <label><span id='admin-users-status-label'>{t('status')}</span><select aria-labelledby='admin-users-status-label' value={status} onChange={e => { setStatus(e.target.value); setOffset(0) }}><option value=''>{t('allStatuses')}</option>{STATUSES.map(value => <option key={value} value={value}>{t(STATUS_KEYS[value])}</option>)}</select></label>
     </div>
     {notice && <p role='status' className='management-guide'>{notice}</p>}
     {error ? <div role='alert'><p>{error}</p><button onClick={() => setRevision(n => n + 1)}>{t('retry')}</button></div> : loading ? <LoadingSkeleton label={t('loadingAdministrators')} rows={4} /> : <>

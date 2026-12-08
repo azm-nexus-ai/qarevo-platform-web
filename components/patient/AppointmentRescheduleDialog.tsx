@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useEffect, useState } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
 import { apiPost, getApiErrorDetail, getPatientBookingAvailability, getPatientBookingSlots, type PatientBookingSlot } from '@/lib/api'
 import { resolveBookingSlot } from '@/lib/booking-slot'
+import { useModalDialog } from '@/lib/use-modal-dialog'
 
 type Props = {
   appointment: { id: string; providerId?: string | null; physician: string }
@@ -13,7 +14,9 @@ type Props = {
 
 export default function AppointmentRescheduleDialog({ appointment, onClose, onSaved }: Props) {
   const t = useTranslations('reschedule')
-  const dialog = useRef<HTMLDialogElement>(null)
+  const locale = useLocale().startsWith('de') ? 'de-DE' : 'en-GB'
+  // Opens as a modal and returns focus to the button that opened it.
+  const dialog = useModalDialog()
   const [dates, setDates] = useState<string[]>([])
   const [date, setDate] = useState('')
   const [slots, setSlots] = useState<PatientBookingSlot[]>([])
@@ -21,12 +24,6 @@ export default function AppointmentRescheduleDialog({ appointment, onClose, onSa
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    const element = dialog.current
-    element?.showModal()
-    return () => element?.close()
-  }, [])
 
   useEffect(() => {
     let active = true
@@ -93,15 +90,15 @@ export default function AppointmentRescheduleDialog({ appointment, onClose, onSa
     `}</style>
     <form onSubmit={save} noValidate aria-busy={saving || loading}>
       <h2 id="reschedule-title" className="text-2xl font-semibold tracking-tight">{t('rescheduleAppointment')}</h2>
-      <p className="mt-2 text-muted">{appointment.physician}. Your current time stays booked until the new time is confirmed.</p>
-      <label htmlFor="reschedule-date">Date — required
-        <select id="reschedule-date" value={date} disabled={saving} onChange={event => { setDate(event.target.value); setSelected(''); setSlots([]); setError('') }}>
+      <p className="mt-2 text-muted">{appointment.physician}. {t('currentTimeStaysBooked')}</p>
+      <label><span id="reschedule-date-label">{t('dateRequired')}</span>
+        <select id="reschedule-date" aria-labelledby="reschedule-date-label" value={date} disabled={saving} onChange={event => { setDate(event.target.value); setSelected(''); setSlots([]); setError('') }}>
           <option value="">{t('selectADate')}</option>
-          {dates.map(value => <option key={value} value={value}>{new Date(`${value}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' })}</option>)}
+          {dates.map(value => <option key={value} value={value}>{new Date(`${value}T12:00:00Z`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' })}</option>)}
         </select>
       </label>
-      <label htmlFor="reschedule-time">Time — required
-        <select id="reschedule-time" value={selected} disabled={saving} onChange={event => { setSelected(event.target.value); setError('') }}>
+      <label><span id="reschedule-time-label">{t('timeRequired')}</span>
+        <select id="reschedule-time" aria-labelledby="reschedule-time-label" value={selected} disabled={saving} onChange={event => { setSelected(event.target.value); setError('') }}>
           <option value="">{t('selectATime')}</option>
           {slots.map(slot => <option key={slot.start_at} value={slot.start_at}>{slot.label} · {slot.time_zone} · {slot.duration_minutes} min</option>)}
         </select>

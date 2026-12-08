@@ -118,7 +118,7 @@ function TimeOffView({ providerId, scope, pathname }: { providerId: string; scop
     </div>
     {open && <div id={`${id}-content`} aria-busy={busy} className='mt-4 min-w-0 space-y-4'>
       <div className='flex flex-wrap items-end gap-3'>
-        <label className='min-w-0 text-sm font-medium text-ink'>{t('statusFilter')}<select value={page.status} disabled={busy} onChange={event => navigate(0, event.target.value)} className='mt-1 block min-h-11 w-full rounded-lg border border-theme bg-surface px-3 text-ink'><option value=''>{t('allStatuses')}</option>{TIME_OFF_STATUSES.map(status => <option key={status} value={status}>{statusLabel(status)}</option>)}</select></label>
+        <label className='min-w-0 text-sm font-medium text-ink'><span id={`${id}-status-label`}>{t('statusFilter')}</span><select aria-labelledby={`${id}-status-label`} value={page.status} disabled={busy} onChange={event => navigate(0, event.target.value)} className='mt-1 block min-h-11 w-full rounded-lg border border-theme bg-surface px-3 text-ink'><option value=''>{t('allStatuses')}</option>{TIME_OFF_STATUSES.map(status => <option key={status} value={status}>{statusLabel(status)}</option>)}</select></label>
         <button type='button' className='q-button q-button-secondary' disabled={saving || resource.refreshing} onClick={refresh}>{t('refresh')}</button>
       </div>
       {resource.refreshing && <p aria-live='polite' className='text-sm text-secondary'>{t('loading')}</p>}
