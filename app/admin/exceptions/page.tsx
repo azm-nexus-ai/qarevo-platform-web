@@ -100,24 +100,24 @@ export default function AdminExceptionsPage() {
         </li>)}
     </ul>
     <div className='grid gap-3 sm:grid-cols-3'>
-      <label className='min-w-0 text-sm font-bold'>{t('filterStatus')}
-        <select className={select} value={filters.status} onChange={event => setFilter('status', event.target.value)}>
+      <div className='min-w-0 text-sm'><label htmlFor='exception-filter-status' className='font-bold'>{t('filterStatus')}</label>
+        <select id='exception-filter-status' className={select} value={filters.status} onChange={event => setFilter('status', event.target.value)}>
           <option value=''>{t('allStatuses')}</option>
           {EXCEPTION_STATUSES.map(status => <option key={status} value={status}>{t(`status.${exceptionKey(status)}`)}</option>)}
         </select>
-      </label>
-      <label className='min-w-0 text-sm font-bold'>{t('filterSeverity')}
-        <select className={select} value={filters.severity} onChange={event => setFilter('severity', event.target.value)}>
+      </div>
+      <div className='min-w-0 text-sm'><label htmlFor='exception-filter-severity' className='font-bold'>{t('filterSeverity')}</label>
+        <select id='exception-filter-severity' className={select} value={filters.severity} onChange={event => setFilter('severity', event.target.value)}>
           <option value=''>{t('allSeverities')}</option>
           {EXCEPTION_SEVERITIES.map(severity => <option key={severity} value={severity}>{t(`severity.${exceptionKey(severity)}`)}</option>)}
         </select>
-      </label>
-      <label className='min-w-0 text-sm font-bold'>{t('filterType')}
-        <select className={select} value={filters.type} onChange={event => setFilter('type', event.target.value)}>
+      </div>
+      <div className='min-w-0 text-sm'><label htmlFor='exception-filter-type' className='font-bold'>{t('filterType')}</label>
+        <select id='exception-filter-type' className={select} value={filters.type} onChange={event => setFilter('type', event.target.value)}>
           <option value=''>{t('allTypes')}</option>
           {types.map(type => <option key={type} value={type}>{type}</option>)}
         </select>
-      </label>
+      </div>
     </div>
     {loaded.exceptions.length === 0 ? <p className={`${card} m-0 text-center text-muted`}>{Object.values(filters).some(Boolean) ? t('noMatch') : t('noExceptions')}</p> :
       <ul aria-label={t('listLabel')} className='m-0 grid list-none gap-3 p-0'>
@@ -216,11 +216,11 @@ function AssignDialog({ exception, admins, onClose, onDone }: {
     }}>
     <p className='m-0 mt-3 text-sm text-muted'>{t('assignText')}</p>
     {admins === null ? <p role='status' className='m-0 mt-4'>{t('loadingAdmins')}</p> : options.length === 0 ? <p role='alert' className='m-0 mt-4 text-[var(--danger)]'>{t('noAdmins')}</p> :
-      <label className='mt-4 block text-sm font-bold'>{t('assignee')}
-        <select className={select} value={choice} aria-invalid={missing || undefined} onChange={event => { setChoice(event.target.value); setMissing(false) }}>
+      <div className='mt-4 text-sm'><label htmlFor='exception-assignee' className='block font-bold'>{t('assignee')}</label>
+        <select id='exception-assignee' className={select} value={choice} aria-invalid={missing || undefined} onChange={event => { setChoice(event.target.value); setMissing(false) }}>
           {options.map(admin => <option key={admin.user_id} value={admin.user_id}>{admin.user_id === admins.currentId ? t('meOption', { name: admin.full_name || admin.email }) : admin.full_name || admin.email}</option>)}
         </select>
-      </label>}
+      </div>}
   </DialogFrame>
 }
 
