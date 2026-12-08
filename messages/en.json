@@ -1471,7 +1471,8 @@
     "confirmAppointment": "Confirm Appointment",
     "trustReview": "Review before booking",
     "trustAi": "Optional AI assistance",
-    "trustClinician": "Clinician-led care"
+    "trustClinician": "Clinician-led care",
+    "intakeLoadFailed": "Your saved intake could not be loaded. Refresh to try again."
   },
   "bookingIntake": {
     "goBack": "Go Back",
@@ -1517,7 +1518,22 @@
     "continueToReview": "Continue to Review",
     "opensInNewTab": "(opens in a new tab; this page updates when you come back)",
     "insuranceLoadFailedSelfPay": "We could not load your saved insurance. This consultation will be billed to you as <strong>{selfPay}</strong>.",
-    "noInsuranceSelfPay": "You have not added a health insurer. This consultation will be billed to you as <strong>{selfPay}</strong>."
+    "noInsuranceSelfPay": "You have not added a health insurer. This consultation will be billed to you as <strong>{selfPay}</strong>.",
+    "errComplaintRequired": "Describe the main reason for your visit.",
+    "errComplaintTooLong": "Use no more than 2,000 characters for the main concern.",
+    "errProcessingRequired": "Confirm the required data-processing choice before submitting this intake.",
+    "errSelfPayRequired": "Confirm that this consultation is self-pay, or add your insurance first.",
+    "stageOpening": "Opening your clinical intake…",
+    "stageSelfPay": "Recording your self-pay confirmation…",
+    "stageSubmitting": "Saving and submitting your intake…",
+    "introNamed": "Please provide details about your medical condition so {doctor} can prepare for your consultation.",
+    "introGeneric": "Please provide details about your medical condition so your doctor can prepare for your consultation.",
+    "fundingGkv": "Statutory insurance (GKV)",
+    "fundingPkv": "Private insurance (PKV)",
+    "insuredSummary": "{funding} · {insurer}. Saved details are not yet verified; the practice confirms coverage before your consultation.",
+    "pricingListed": "The practice lists this consultation at {price}.",
+    "pricingUnpublished": "The practice has not yet published a price for this consultation; you will see the amount before you are charged.",
+    "pricingRules": "Private fees for doctors in Germany follow the official fee schedule (GOÄ). Nothing is charged through Qarevo when you book."
   },
   "patientDashboard": {
     "logout": "Logout",
@@ -2493,34 +2509,94 @@
       "missedAction": "Book a new appointment"
     },
     "cancelAppointment": "Cancel appointment",
-    "cancelledNotice": "Your appointment is cancelled. No payment or refund was processed. You can book a new time below."
+    "cancelledNotice": "Your appointment is cancelled. No payment or refund was processed. You can book a new time below.",
+    "intake": {
+      "title": "What you told your doctor",
+      "text": "Your doctor reads these answers before the appointment.",
+      "viewEpisode": "View your care episode",
+      "loadFailed": "Your intake answers could not be loaded.",
+      "retry": "Try again"
+    }
   },
   "patientEpisode": {
-    "returnToDashboard": "Return to Dashboard",
-    "episodeId": "Episode ID",
-    "packId": "Pack ID",
-    "flowType": "Flow Type",
-    "created": "Created",
-    "intakeInformation": "Intake Information",
-    "yourIntakeResponses": "Your Intake Responses",
-    "aiStructuredClinicalData": "AI-Structured Clinical Data",
-    "theseFieldsWereStructuredFrom": "These fields were structured from your intake by AI and reviewed by your doctor.",
-    "aiGenerated": "AI-generated",
-    "clinicalTimeline": "Clinical Timeline",
-    "noTimelineEventsYet": "No timeline events yet",
-    "timelineEventsWillAppearHere": "Timeline events will appear here as your episode progresses.",
-    "episodeDetails": "Episode Details",
-    "loading": "Loading…",
-    "pleaseWaitWhileWeLoad": "Please wait while we load your episode information.",
-    "error": "Error",
-    "weEncounteredAnIssueLoading": "We encountered an issue loading your episode.",
-    "yourCareEpisode": "Your Care Episode",
-    "viewYourEpisodeDetailsIntake": "View your episode details, intake information, and clinical timeline.",
-    "failedToLoadEpisodeData": "Failed to load episode data. Please try again.",
-    "episodeNotFound": "Episode not found",
-    "notSet": "Not set",
-    "verifiedOn": "Verified on {time}",
-    "reasonLine": "Reason: {reason}"
+    "eyebrow": "Care episode",
+    "title": "Your care episode",
+    "description": "What you told your doctor and how your care has progressed.",
+    "loading": "Loading your care episode…",
+    "loadFailed": "Your care episode could not be loaded. Check your connection and try again.",
+    "notFound": "This care episode was not found. It may belong to another account.",
+    "retry": "Try again",
+    "backToAppointments": "Back to appointments",
+    "overview": "Overview",
+    "status": "Status",
+    "opened": "Opened",
+    "reference": "Reference",
+    "stage": {
+      "preparing": "Being prepared",
+      "booked": "Appointment booked",
+      "inConsultation": "In consultation",
+      "finishing": "Your doctor is completing the visit",
+      "completed": "Completed",
+      "closed": "Closed",
+      "onHold": "On hold",
+      "unknown": "In progress"
+    },
+    "intakeEyebrow": "Intake",
+    "intakeTitle": "What you told your doctor",
+    "intakeSent": "Sent to your doctor on {time}.",
+    "intakeDraft": "Not sent yet. Your doctor sees these answers once you submit them.",
+    "intakeEmpty": "You have not shared any intake answers for this care episode.",
+    "intakeLoadFailed": "Your intake answers could not be loaded.",
+    "fieldsEyebrow": "Prepared for your doctor",
+    "fieldsTitle": "Structured details",
+    "fieldsIntro": "These details were taken from your intake, some with AI assistance if you allowed it. Your doctor reviews each one; the label shows where that stands.",
+    "review": {
+      "confirmed": "Confirmed by your doctor",
+      "notConfirmed": "Not confirmed by your doctor",
+      "pending": "Awaiting review"
+    },
+    "aiAssisted": "Prepared with AI",
+    "reviewedOn": "Reviewed on {time}",
+    "notSet": "Not given",
+    "fieldsLoadFailed": "The structured details could not be loaded.",
+    "timelineEyebrow": "History",
+    "timelineTitle": "What has happened so far",
+    "timelineEmptyTitle": "Nothing has happened yet",
+    "timelineEmptyBody": "Steps such as your intake and your appointment appear here as your care progresses.",
+    "timelineLoadFailed": "The history could not be loaded.",
+    "actor": {
+      "you": "You",
+      "doctor": "Your doctor",
+      "careTeam": "Care team"
+    },
+    "nowStage": "Now: {stage}",
+    "reasonLine": "Reason: {reason}",
+    "event": {
+      "episodeCreated": "Care episode opened",
+      "episodeTransitioned": "Status changed",
+      "episodeClosed": "Care episode closed",
+      "intakeDraftSaved": "Intake draft saved",
+      "intakeSubmitted": "Intake sent to your doctor",
+      "intakeReopened": "Intake reopened for changes",
+      "doctorAssigned": "Doctor assigned",
+      "consultationReconciled": "Consultation record updated",
+      "followUpCreated": "Follow-up planned",
+      "followUpCompleted": "Follow-up completed",
+      "clinicalOutcomeCreated": "Outcome recorded",
+      "clinicalOutcomeCompleted": "Outcome completed",
+      "clinicalOutcomeCancelled": "Outcome withdrawn",
+      "recommendationCreated": "Recommendation prepared",
+      "recommendationApproved": "Recommendation approved by your doctor",
+      "recommendationRejected": "Recommendation not approved",
+      "fieldVerified": "Detail confirmed by your doctor",
+      "fieldRejected": "Detail not confirmed by your doctor",
+      "fieldVerificationChanged": "Review of a detail updated",
+      "documentFinalized": "Document completed",
+      "billingAuthorized": "Payment route confirmed",
+      "billingSubmitted": "Sent for billing",
+      "billingRejected": "Billing needs attention",
+      "unknown": "Care episode updated"
+    }
   },
   "patientSettings": {
     "cancel": "Cancel",
@@ -7021,5 +7097,22 @@
     "medicalDocumentTooLarge": "Choose a file of 3 MB or smaller. Larger uploads are not supported in this development environment.",
     "recordVersionMissing": "This record has no usable write version. Reload the saved records, then reopen it before saving or deleting.",
     "readStatusUnconfirmed": "The read status could not be confirmed. Please retry."
+  },
+  "intakeAnswers": {
+    "fields": {
+      "chiefComplaint": "Main concern",
+      "symptoms": "Symptoms",
+      "medicalHistory": "Medical history",
+      "reportedDuration": "Duration",
+      "reportedLocation": "Location",
+      "reportedOnset": "Onset",
+      "reportedSeverity": "Severity",
+      "associatedFactors": "Associated factors"
+    },
+    "severity": {
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe"
+    }
   }
 }

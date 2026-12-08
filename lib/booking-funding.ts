@@ -11,7 +11,6 @@ export type BookingFunding = {
   insurer: string
   /** True when no usable insurer is on file, so self-pay must be confirmed. */
   needsSelfPayConfirmation: boolean
-  label: string
 }
 
 type SavedInsurance = { insurance_type?: unknown; insurance_provider_name?: unknown } | null | undefined
@@ -22,19 +21,15 @@ export function bookingFunding(insurance: SavedInsurance): BookingFunding {
   const type = text(insurance?.insurance_type).toUpperCase().replace(/[\s-]/g, '_')
   const insurer = text(insurance?.insurance_provider_name)
   if (type === 'GKV' && insurer) {
-    return { route: 'GKV', episodeInsuranceType: 'statutory', insurer, needsSelfPayConfirmation: false, label: 'Statutory insurance (GKV)' }
+    return { route: 'GKV', episodeInsuranceType: 'statutory', insurer, needsSelfPayConfirmation: false }
   }
   if (type === 'PKV' && insurer) {
-    return { route: 'PKV', episodeInsuranceType: 'private', insurer, needsSelfPayConfirmation: false, label: 'Private insurance (PKV)' }
+    return { route: 'PKV', episodeInsuranceType: 'private', insurer, needsSelfPayConfirmation: false }
   }
-  return { route: 'SELF_PAY', episodeInsuranceType: 'self_pay', insurer: '', needsSelfPayConfirmation: true, label: 'Self-pay' }
+  return { route: 'SELF_PAY', episodeInsuranceType: 'self_pay', insurer: '', needsSelfPayConfirmation: true }
 }
 
-/** Plain-language pricing basis; never invents an amount the practice has not published. */
-export function selfPayPricingBasis(consultationFee: unknown): string {
-  const fee = typeof consultationFee === 'number' && Number.isFinite(consultationFee) && consultationFee > 0 ? consultationFee : 0
-  const listed = fee
-    ? `The practice lists this consultation at ${new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(fee)}.`
-    : 'The practice has not yet published a price for this consultation; you will see the amount before you are charged.'
-  return `${listed} Private fees for doctors in Germany follow the official fee schedule (GOÄ). Nothing is charged through Qarevo when you book.`
+/** The self-pay fee the practice has published, or null; the page never invents an amount. */
+export function publishedFee(consultationFee: unknown): number | null {
+  return typeof consultationFee === 'number' && Number.isFinite(consultationFee) && consultationFee > 0 ? consultationFee : null
 }

@@ -72,7 +72,8 @@ function ReviewPageContent() {
   const email = patient?.email || t('notProvided')
   const phone = patient?.phone || t('notProvided')
   const emergencyContact = patient?.emergency_contacts?.map(contact => [contact.name, contact.phone].filter(Boolean).join(' · ')).join('; ') || t('notProvided')
-  const medicalConcern = intake.loading ? t('loadingIntake') : intake.error || intake.notes || t('noIntake')
+  const intakeError = intake.failed ? t('intakeLoadFailed') : ''
+  const medicalConcern = intake.loading ? t('loadingIntake') : intakeError || intake.notes || t('noIntake')
   useEffect(() => {
     let current = true
     getPatientSettings().then(value => { if (current) setPatient(value) })
@@ -150,7 +151,7 @@ function ReviewPageContent() {
     if (!allAgreed) { setSubmitError(t('confirmReview')); return }
     if (!entitySelection.ready) { setSubmitError(entitySelection.reason || t('choosePractice')); return }
     if (!episodeId || !intakeSubmitted) { setSubmitError(t('completeIntake')); return }
-    if (!patient || patientError || intake.error || intake.loading) { setSubmitError(patientError || intake.error || t('waitForData')); return }
+    if (!patient || patientError || intake.failed || intake.loading) { setSubmitError(patientError || intakeError || t('waitForData')); return }
     setIsSubmitting(true)
     setSubmitError('')
     setSubmitFailure(null)

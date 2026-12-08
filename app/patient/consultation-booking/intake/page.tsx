@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { Glass, PAGE_BG } from '@/lib/tokens'
 import { buildBookingQueryParams, getBookingPhysician } from '@/lib/booking'
 import { getPatientDoctor, getPatientSettings, createPatientEpisode, authorizeBilling, submitPatientEpisodeIntake, getApiErrorDetail, type PatientDoctor, type Insurance } from '@/lib/api'
-import { bookingFunding, selfPayPricingBasis } from '@/lib/booking-funding'
+import { bookingFunding, publishedFee } from '@/lib/booking-funding'
 import { PortalButton } from '@/components/patient/PatientPortalPrimitives'
 import { FieldFeedback, ValidationSummary, focusValidation } from '@/components/ui/ValidationFeedback'
 
@@ -57,10 +57,12 @@ function IntakePageContent() {
   const [aiConsent, setAiConsent] = useState(false)
   const [attempted, setAttempted] = useState(false)
   const errors = {
-    complaint: !chiefComplaint.trim() ? 'Describe the main reason for your visit.' : chiefComplaint.length > 2000 ? 'Use no more than 2,000 characters for the main concern.' : undefined,
-    processing: !processingConsent ? 'Confirm the required data-processing choice before submitting this intake.' : undefined,
-    selfPay: funding.needsSelfPayConfirmation && !selfPayConfirmed ? 'Confirm that this consultation is self-pay, or add your insurance first.' : undefined,
+    complaint: !chiefComplaint.trim() ? t('errComplaintRequired') : chiefComplaint.length > 2000 ? t('errComplaintTooLong') : undefined,
+    processing: !processingConsent ? t('errProcessingRequired') : undefined,
+    selfPay: funding.needsSelfPayConfirmation && !selfPayConfirmed ? t('errSelfPayRequired') : undefined,
   }
+  const fee = publishedFee(physicianData.consultationFee)
+  const pricingBasis = `${fee ? t('pricingListed', { price: new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(fee) }) : t('pricingUnpublished')} ${t('pricingRules')}`
   const submitting = useRef(false)
   const episodeRef = useRef(searchParams.get('episode_id') || '')
   const [submitStage, setSubmitStage] = useState('')
@@ -119,7 +121,7 @@ function IntakePageContent() {
     submitting.current = true
     const validationMs = performance.now() - validationStarted
     setIsSubmitting(true)
-    setSubmitStage('Opening your clinical intake…')
+    setSubmitStage(t('stageOpening'))
     setSubmitError('')
 
     try {
@@ -146,11 +148,11 @@ function IntakePageContent() {
       recoveryUrl.searchParams.set('episode_id', newEpisodeId)
       window.history.replaceState(window.history.state, '', recoveryUrl.pathname + recoveryUrl.search)
       if (funding.needsSelfPayConfirmation) {
-        setSubmitStage('Recording your self-pay confirmation…')
+        setSubmitStage(t('stageSelfPay'))
         // Audited consent intent in the clinical service; repeating it is a no-op.
         await authorizeBilling(newEpisodeId, { insurance_type: 'SELF_PAY', currency: 'EUR' })
       }
-      setSubmitStage('Saving and submitting your intake…')
+      setSubmitStage(t('stageSubmitting'))
       const serializationStarted = performance.now()
 
       const intakeData = {
@@ -222,7 +224,7 @@ function IntakePageContent() {
         <div className="portal-form-card" style={{ ...Glass.pill, borderRadius: 'var(--radius-lg)' }}>
           <h2 className="portal-h2">{t('tellUsAboutYourHealth')}</h2>
           <p style={{ color: "var(--text-muted)", marginBottom: '24px', fontSize: '14px' }}>
-            Please provide details about your medical condition so Dr. {physicianData.name} can prepare for your consultation.
+            {remoteDoctor?.name ? t('introNamed', { doctor: remoteDoctor.name }) : t('introGeneric')}
           </p>
 
           {submitStage && <p role='status' aria-live='polite'>{submitStage}</p>}
@@ -371,7 +373,7 @@ function IntakePageContent() {
                   <p id="funding-summary" style={{ margin: 0, fontSize: '14px', lineHeight: 1.6 }}>
                     {t.rich(insuranceLoadFailed ? 'insuranceLoadFailedSelfPay' : 'noInsuranceSelfPay', { selfPay: t('selfPay'), strong: chunks => <strong>{chunks}</strong> })}
                   </p>
-                  <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: 'var(--text-muted)' }}>{selfPayPricingBasis(physicianData.consultationFee)}</p>
+                  <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: 'var(--text-muted)' }}>{pricingBasis}</p>
                   <p style={{ margin: 0, fontSize: '13px' }}>
                     <Link href="/patient/settings" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--link, var(--action-primary))', fontWeight: 600 }}>{t('addYourInsurance')}</Link>
                     <span style={{ color: 'var(--text-muted)' }}> {t('opensInNewTab')}</span>
@@ -384,7 +386,7 @@ function IntakePageContent() {
                 </div>
               ) : (
                 <p id="funding-summary" style={{ margin: 0, fontSize: '14px', lineHeight: 1.6 }}>
-                  {funding.label} · {funding.insurer}. Saved details are not yet verified; the practice confirms coverage before your consultation.
+                  {t('insuredSummary', { funding: t(funding.route === 'GKV' ? 'fundingGkv' : 'fundingPkv'), insurer: funding.insurer })}
                 </p>
               )}
             </fieldset>

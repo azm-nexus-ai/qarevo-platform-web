@@ -12,10 +12,13 @@ import { apiPost } from '@/lib/api'
 import { usePatientResource } from '@/lib/use-patient-resource'
 import { calendarFile } from '@/lib/calendar-file'
 import { roomWindow } from '@/lib/appointment-room'
+import { intakeAnswers } from '@/lib/intake-answers'
+import IntakeAnswerList from '@/components/patient/IntakeAnswerList'
 
 type Appointment = {
   id: string
   consultation_id: string | null
+  episode_id?: string | null
   provider_id: string | null
   provider_name: string | null
   specialty: string | null
@@ -42,6 +45,25 @@ function StepList({ steps }: { steps: Step[] }) {
 
 const stepLink = (href: string, label: string) => <Link className="inline-flex min-h-11 items-center rounded-xl border border-theme bg-surface px-4 text-link" href={href}>{label}</Link>
 const PROVIDER_ID = /^[a-zA-Z0-9_-]{1,80}$/
+
+/** What the patient said in the booking intake, so it can be checked or corrected before the visit. */
+function AppointmentIntake({ episodeId, upcoming }: { episodeId: string; upcoming: boolean }) {
+  const t = useTranslations('patientAppointmentDetails')
+  const resource = usePatientResource<Record<string, unknown>>(`/api/v1/patient/episodes/${encodeURIComponent(episodeId)}/intake`, true)
+  const answers = intakeAnswers(resource.data)
+  if (resource.loading || (!resource.error && !answers.length)) return null
+  return <div className="border-t border-theme py-6">
+    <h3 className="text-lg font-semibold">{t('intake.title')}</h3>
+    {resource.error ? <div role="alert" className="mt-2 flex flex-wrap items-center gap-3">
+      <p className="m-0">{t('intake.loadFailed')}</p>
+      <button className="min-h-11 rounded-xl border border-theme px-4 text-link" onClick={resource.retry}>{t('intake.retry')}</button>
+    </div> : <>
+      {upcoming && <p className="mt-2 max-w-2xl text-muted">{t('intake.text')}</p>}
+      <div className="mt-4"><IntakeAnswerList answers={answers} clamp /></div>
+      <Link className="mt-4 inline-flex min-h-11 items-center text-link underline" href={`/patient/episodes/${encodeURIComponent(episodeId)}`}>{t('intake.viewEpisode')}</Link>
+    </>}
+  </div>
+}
 
 function AppointmentDetails() {
   const t = useTranslations('patientAppointmentDetails')
@@ -128,6 +150,7 @@ function AppointmentDetails() {
           <div><dt className="text-sm text-muted">{t('timeZone')}</dt><dd className="mt-1">{appointment.time_zone || 'Europe/Berlin'}</dd></div>
           <div><dt className="text-sm text-muted">{t('bookingReference')}</dt><dd className="mt-1 break-all">QRV-{appointment.id.slice(0, 8)}</dd></div>
         </dl>
+        {appointment.episode_id && <AppointmentIntake episodeId={appointment.episode_id} upcoming={Boolean(active)} />}
         {active && <div className="border-t border-theme pt-6">
           <h3 className="text-lg font-semibold">{t('prepareForYourConsultation')}</h3>
           <p className="mt-2 max-w-2xl text-muted">{t('haveYourIdentificationAndMedication')}</p>

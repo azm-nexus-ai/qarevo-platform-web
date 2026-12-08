@@ -121,6 +121,7 @@
       "healthMetrics",
       "instructionRecords",
       "insurance",
+      "intakeAnswers",
       "labReviewStatus",
       "languages",
       "medicationCards",

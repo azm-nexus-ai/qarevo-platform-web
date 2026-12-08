@@ -1471,7 +1471,8 @@
     "confirmAppointment": "Termin bestätigen",
     "trustReview": "Prüfung vor der Buchung",
     "trustAi": "Optionale KI-Unterstützung",
-    "trustClinician": "Ärztlich geführte Versorgung"
+    "trustClinician": "Ärztlich geführte Versorgung",
+    "intakeLoadFailed": "Ihre gespeicherte Anamnese konnte nicht geladen werden. Laden Sie die Seite neu, um es erneut zu versuchen."
   },
   "bookingIntake": {
     "goBack": "Zurück",
@@ -1517,7 +1518,22 @@
     "continueToReview": "Weiter zur Übersicht",
     "opensInNewTab": "(öffnet in einem neuen Tab; diese Seite aktualisiert sich, wenn Sie zurückkehren)",
     "insuranceLoadFailedSelfPay": "Ihre gespeicherte Versicherung konnte nicht geladen werden. Diese Sprechstunde wird Ihnen als <strong>{selfPay}</strong> berechnet.",
-    "noInsuranceSelfPay": "Sie haben noch keine Krankenversicherung hinzugefügt. Diese Sprechstunde wird Ihnen als <strong>{selfPay}</strong> berechnet."
+    "noInsuranceSelfPay": "Sie haben noch keine Krankenversicherung hinzugefügt. Diese Sprechstunde wird Ihnen als <strong>{selfPay}</strong> berechnet.",
+    "errComplaintRequired": "Beschreiben Sie den Hauptgrund für Ihren Termin.",
+    "errComplaintTooLong": "Verwenden Sie für das Hauptanliegen höchstens 2.000 Zeichen.",
+    "errProcessingRequired": "Bestätigen Sie die erforderliche Einwilligung zur Datenverarbeitung, bevor Sie Ihre Angaben senden.",
+    "errSelfPayRequired": "Bestätigen Sie, dass Sie diesen Termin selbst bezahlen, oder hinterlegen Sie zuerst Ihre Versicherung.",
+    "stageOpening": "Ihre Anamnese wird angelegt…",
+    "stageSelfPay": "Ihre Bestätigung als Selbstzahler wird gespeichert…",
+    "stageSubmitting": "Ihre Angaben werden gespeichert und gesendet…",
+    "introNamed": "Bitte beschreiben Sie Ihr gesundheitliches Anliegen, damit sich {doctor} auf Ihren Termin vorbereiten kann.",
+    "introGeneric": "Bitte beschreiben Sie Ihr gesundheitliches Anliegen, damit sich Ihre Ärztin oder Ihr Arzt auf Ihren Termin vorbereiten kann.",
+    "fundingGkv": "Gesetzliche Krankenversicherung (GKV)",
+    "fundingPkv": "Private Krankenversicherung (PKV)",
+    "insuredSummary": "{funding} · {insurer}. Die gespeicherten Angaben sind noch nicht geprüft; die Praxis bestätigt den Versicherungsschutz vor Ihrem Termin.",
+    "pricingListed": "Die Praxis gibt für diesen Termin {price} an.",
+    "pricingUnpublished": "Die Praxis hat für diesen Termin noch keinen Preis veröffentlicht; Sie sehen den Betrag, bevor etwas berechnet wird.",
+    "pricingRules": "Privatärztliche Honorare in Deutschland richten sich nach der Gebührenordnung für Ärzte (GOÄ). Bei der Buchung wird über Qarevo nichts berechnet."
   },
   "patientDashboard": {
     "logout": "Abmelden",
@@ -2493,34 +2509,94 @@
       "missedAction": "Neuen Termin buchen"
     },
     "cancelAppointment": "Termin absagen",
-    "cancelledNotice": "Ihr Termin ist abgesagt. Es wurde keine Zahlung oder Erstattung ausgelöst. Unten können Sie einen neuen Termin buchen."
+    "cancelledNotice": "Ihr Termin ist abgesagt. Es wurde keine Zahlung oder Erstattung ausgelöst. Unten können Sie einen neuen Termin buchen.",
+    "intake": {
+      "title": "Was Sie Ihrer Ärztin oder Ihrem Arzt mitgeteilt haben",
+      "text": "Ihre Ärztin oder Ihr Arzt liest diese Angaben vor dem Termin.",
+      "viewEpisode": "Behandlungsfall ansehen",
+      "loadFailed": "Ihre Anamnese-Angaben konnten nicht geladen werden.",
+      "retry": "Erneut versuchen"
+    }
   },
   "patientEpisode": {
-    "returnToDashboard": "Zurück zur Übersicht",
-    "episodeId": "Fall-ID",
-    "packId": "Paket-ID",
-    "flowType": "Ablauf",
-    "created": "Erstellt",
-    "intakeInformation": "Anamnese",
-    "yourIntakeResponses": "Ihre Anamnese-Antworten",
-    "aiStructuredClinicalData": "KI-strukturierte klinische Daten",
-    "theseFieldsWereStructuredFrom": "Diese Felder wurden von der KI aus Ihrer Anamnese strukturiert und von Ihrer Ärztin oder Ihrem Arzt geprüft.",
-    "aiGenerated": "KI-generiert",
-    "clinicalTimeline": "Klinischer Verlauf",
-    "noTimelineEventsYet": "Noch keine Ereignisse",
-    "timelineEventsWillAppearHere": "Ereignisse erscheinen hier, sobald Ihr Behandlungsfall fortschreitet.",
-    "episodeDetails": "Falldetails",
-    "loading": "Wird geladen…",
-    "pleaseWaitWhileWeLoad": "Bitte warten Sie, während wir Ihren Behandlungsfall laden.",
-    "error": "Fehler",
-    "weEncounteredAnIssueLoading": "Beim Laden Ihres Behandlungsfalls ist ein Problem aufgetreten.",
-    "yourCareEpisode": "Ihr Behandlungsfall",
-    "viewYourEpisodeDetailsIntake": "Sehen Sie Falldetails, Anamnese und klinischen Verlauf.",
-    "failedToLoadEpisodeData": "Die Falldaten konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
-    "episodeNotFound": "Behandlungsfall nicht gefunden",
+    "eyebrow": "Behandlungsfall",
+    "title": "Ihr Behandlungsfall",
+    "description": "Was Sie Ihrer Ärztin oder Ihrem Arzt mitgeteilt haben und wie Ihre Behandlung verläuft.",
+    "loading": "Ihr Behandlungsfall wird geladen…",
+    "loadFailed": "Ihr Behandlungsfall konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "notFound": "Dieser Behandlungsfall wurde nicht gefunden. Möglicherweise gehört er zu einem anderen Konto.",
+    "retry": "Erneut versuchen",
+    "backToAppointments": "Zurück zu den Terminen",
+    "overview": "Überblick",
+    "status": "Status",
+    "opened": "Eröffnet",
+    "reference": "Referenz",
+    "stage": {
+      "preparing": "In Vorbereitung",
+      "booked": "Termin gebucht",
+      "inConsultation": "In der Sprechstunde",
+      "finishing": "Ihre Ärztin oder Ihr Arzt schließt den Termin ab",
+      "completed": "Abgeschlossen",
+      "closed": "Beendet",
+      "onHold": "Pausiert",
+      "unknown": "In Bearbeitung"
+    },
+    "intakeEyebrow": "Anamnese",
+    "intakeTitle": "Was Sie Ihrer Ärztin oder Ihrem Arzt mitgeteilt haben",
+    "intakeSent": "Am {time} an Ihre Ärztin oder Ihren Arzt gesendet.",
+    "intakeDraft": "Noch nicht gesendet. Ihre Ärztin oder Ihr Arzt sieht diese Angaben erst nach dem Absenden.",
+    "intakeEmpty": "Sie haben für diesen Behandlungsfall noch keine Anamnese-Angaben gemacht.",
+    "intakeLoadFailed": "Ihre Anamnese-Angaben konnten nicht geladen werden.",
+    "fieldsEyebrow": "Für Ihre Ärztin oder Ihren Arzt aufbereitet",
+    "fieldsTitle": "Strukturierte Angaben",
+    "fieldsIntro": "Diese Angaben stammen aus Ihrer Anamnese, einige mit KI-Unterstützung, sofern Sie zugestimmt haben. Ihre Ärztin oder Ihr Arzt prüft jede einzelne; die Markierung zeigt den Stand.",
+    "review": {
+      "confirmed": "Ärztlich bestätigt",
+      "notConfirmed": "Ärztlich nicht bestätigt",
+      "pending": "Prüfung ausstehend"
+    },
+    "aiAssisted": "Mit KI aufbereitet",
+    "reviewedOn": "Geprüft am {time}",
     "notSet": "Nicht angegeben",
-    "verifiedOn": "Bestätigt am {time}",
-    "reasonLine": "Grund: {reason}"
+    "fieldsLoadFailed": "Die strukturierten Angaben konnten nicht geladen werden.",
+    "timelineEyebrow": "Verlauf",
+    "timelineTitle": "Was bisher geschah",
+    "timelineEmptyTitle": "Noch keine Ereignisse",
+    "timelineEmptyBody": "Schritte wie Ihre Anamnese und Ihr Termin erscheinen hier, sobald Ihre Behandlung fortschreitet.",
+    "timelineLoadFailed": "Der Verlauf konnte nicht geladen werden.",
+    "actor": {
+      "you": "Sie",
+      "doctor": "Ihre Ärztin oder Ihr Arzt",
+      "careTeam": "Behandlungsteam"
+    },
+    "nowStage": "Jetzt: {stage}",
+    "reasonLine": "Grund: {reason}",
+    "event": {
+      "episodeCreated": "Behandlungsfall eröffnet",
+      "episodeTransitioned": "Status geändert",
+      "episodeClosed": "Behandlungsfall beendet",
+      "intakeDraftSaved": "Anamnese-Entwurf gespeichert",
+      "intakeSubmitted": "Anamnese an Ihre Ärztin oder Ihren Arzt gesendet",
+      "intakeReopened": "Anamnese zur Änderung wieder geöffnet",
+      "doctorAssigned": "Ärztin oder Arzt zugewiesen",
+      "consultationReconciled": "Sprechstundendaten aktualisiert",
+      "followUpCreated": "Nachsorge geplant",
+      "followUpCompleted": "Nachsorge abgeschlossen",
+      "clinicalOutcomeCreated": "Behandlungsergebnis erfasst",
+      "clinicalOutcomeCompleted": "Behandlungsergebnis abgeschlossen",
+      "clinicalOutcomeCancelled": "Behandlungsergebnis zurückgezogen",
+      "recommendationCreated": "Empfehlung vorbereitet",
+      "recommendationApproved": "Empfehlung ärztlich freigegeben",
+      "recommendationRejected": "Empfehlung nicht freigegeben",
+      "fieldVerified": "Angabe ärztlich bestätigt",
+      "fieldRejected": "Angabe ärztlich nicht bestätigt",
+      "fieldVerificationChanged": "Prüfung einer Angabe aktualisiert",
+      "documentFinalized": "Dokument abgeschlossen",
+      "billingAuthorized": "Abrechnungsweg bestätigt",
+      "billingSubmitted": "Zur Abrechnung übermittelt",
+      "billingRejected": "Abrechnung muss geprüft werden",
+      "unknown": "Behandlungsfall aktualisiert"
+    }
   },
   "patientSettings": {
     "cancel": "Abbrechen",
@@ -7021,5 +7097,22 @@
     "medicalDocumentTooLarge": "Wählen Sie eine Datei bis 3 MB. Größere Uploads werden in dieser Entwicklungsumgebung nicht unterstützt.",
     "recordVersionMissing": "Dieser Eintrag hat keine verwendbare Version. Laden Sie die gespeicherten Einträge neu und öffnen Sie ihn erneut, bevor Sie speichern oder löschen.",
     "readStatusUnconfirmed": "Der Lesestatus konnte nicht bestätigt werden. Bitte versuchen Sie es erneut."
+  },
+  "intakeAnswers": {
+    "fields": {
+      "chiefComplaint": "Hauptanliegen",
+      "symptoms": "Symptome",
+      "medicalHistory": "Vorerkrankungen",
+      "reportedDuration": "Dauer",
+      "reportedLocation": "Ort",
+      "reportedOnset": "Beginn",
+      "reportedSeverity": "Schweregrad",
+      "associatedFactors": "Begleitumstände"
+    },
+    "severity": {
+      "mild": "Leicht",
+      "moderate": "Mittel",
+      "severe": "Schwer"
+    }
   }
 }

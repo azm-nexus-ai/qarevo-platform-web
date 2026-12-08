@@ -9,12 +9,12 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'booking-fundin
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
 const loaded = { exports: {} }
 vm.runInNewContext(compiled, { module: loaded, exports: loaded.exports, Intl, Number })
-const { bookingFunding, selfPayPricingBasis } = loaded.exports
+const { bookingFunding, publishedFee } = loaded.exports
 
 test('saved statutory or private insurance with an insurer sets the episode route', () => {
   assert.deepEqual(
     { ...bookingFunding({ insurance_type: 'GKV', insurance_provider_name: ' Synthetic Kasse ' }) },
-    { route: 'GKV', episodeInsuranceType: 'statutory', insurer: 'Synthetic Kasse', needsSelfPayConfirmation: false, label: 'Statutory insurance (GKV)' },
+    { route: 'GKV', episodeInsuranceType: 'statutory', insurer: 'Synthetic Kasse', needsSelfPayConfirmation: false },
   )
   assert.equal(bookingFunding({ insurance_type: 'pkv', insurance_provider_name: 'Synthetic PKV' }).episodeInsuranceType, 'private')
 })
@@ -33,8 +33,7 @@ test('the doctor’s accepted options never decide the route', () => {
   assert.equal(bookingFunding({ insurance_type: 'Private', insurance_provider_name: 'Doctor option' }).route, 'SELF_PAY')
 })
 
-test('pricing basis shows a published fee and never invents one', () => {
-  assert.match(selfPayPricingBasis(50), /50,00\s€/)
-  for (const fee of [0, -1, NaN, null, '50']) assert.match(selfPayPricingBasis(fee), /has not yet published a price/)
-  assert.match(selfPayPricingBasis(0), /GOÄ/)
+test('only a published positive fee counts; none is ever invented', () => {
+  assert.equal(publishedFee(50), 50)
+  for (const fee of [0, -1, NaN, Infinity, null, undefined, '50']) assert.equal(publishedFee(fee), null)
 })
