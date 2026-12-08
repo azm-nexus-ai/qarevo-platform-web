@@ -14,6 +14,7 @@ export const PATIENT_ROUTES = {
   medicalRecords: '/patient/medical-records',
   prescriptions: '/patient/prescription-care-plan',
   labRequests: '/patient/lab-requests',
+  healthMetrics: '/patient/health-metrics',
   messages: '/patient/messages',
   notifications: '/patient/notifications',
   billing: '/patient/billing',

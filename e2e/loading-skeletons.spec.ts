@@ -17,7 +17,7 @@ const PAGES: { portal: TestPortal; path: string; label: string }[] = [
   { portal: 'patient', path: '/patient/appointments', label: 'Loading your appointments…' },
   { portal: 'patient', path: '/patient/find-doctor', label: 'Loading doctors…' },
   { portal: 'patient', path: '/patient/messages', label: 'Loading conversations…' },
-  { portal: 'patient', path: '/patient/health-metrics', label: 'Loading health metrics…' },
+  { portal: 'patient', path: '/patient/health-metrics', label: 'Loading your measurements…' },
   { portal: 'patient', path: '/patient/lab-requests', label: 'Loading your lab requests…' },
 ]
 

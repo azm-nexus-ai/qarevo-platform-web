@@ -1480,7 +1480,7 @@ export default function PatientDashboardPage() {
 
           <div style={{ height: '14px' }} />
 
-          <SectionCard collapsible defaultOpen={displayMetrics.length > 0} status={countLabel(displayMetrics.length, 'measurement')} title={t('healthMetrics')} sub={t('extra.subMetrics')}>
+          <SectionCard collapsible defaultOpen={displayMetrics.length > 0} status={countLabel(displayMetrics.length, 'measurement')} title={t('healthMetrics')} sub={t('extra.subMetrics')} action={<Link href={PATIENT_ROUTES.healthMetrics} style={{ fontSize: "13px", color: "var(--link)", fontWeight: 600, textDecoration: 'none' }}>{t('recordMeasurements')}</Link>}>
             {healthError && <p role='alert'>{t('healthMeasurementsCouldNotBe')} <button onClick={() => setReload(value => value + 1)}>{t('tryAgain')}</button></p>}
             <div style={{ display: 'grid', gap: '10px' }}>
               {!healthError && displayMetrics.length === 0 && (
