@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { TIME_ZONE } from '@/i18n/locale'
 import { createHealthMetric, deleteHealthMetric, getApiErrorDetail, updateHealthMetric, type HealthMetric } from '@/lib/api'
 import { usePatientResource } from '@/lib/use-patient-resource'
 import { METRIC_TYPES, formatMetricValue, fromLocalInputValue, humanizeMetricType, isFutureReading, metricTypeFor, normalizeMetricValue, toLocalInputValue } from '@/lib/health-metrics'
+import { cancelUnlessBusy, useModalDialog } from '@/lib/use-modal-dialog'
 import PatientPortalShell from '@/components/patient/PatientPortalShell'
 import { PortalEmptyState } from '@/components/patient/PatientPortalPrimitives'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
@@ -39,7 +40,9 @@ export default function HealthMetricsPage() {
   const [editing, setEditing] = useState<Editing | null>(null)
   const [deleting, setDeleting] = useState<HealthMetric | null>(null)
   const [notice, setNotice] = useState('')
-  const metrics = useMemo(() => (Array.isArray(resource.data) ? resource.data : []), [resource.data])
+  // A deleted reading leaves the list at once, so focus can move on before the reload finishes.
+  const [removed, setRemoved] = useState<ReadonlySet<string>>(() => new Set())
+  const metrics = useMemo(() => (Array.isArray(resource.data) ? resource.data.filter(metric => !removed.has(metric.id)) : []), [resource.data, removed])
   const latest = useMemo(() => {
     const seen = new Map<string, HealthMetric>()
     for (const metric of metrics) if (!seen.has(metric.metric_type)) seen.set(metric.metric_type, metric)
@@ -69,7 +72,7 @@ export default function HealthMetricsPage() {
       </ul>
     </section>
     <section aria-labelledby='metrics-history' className='grid gap-3'>
-      <h2 id='metrics-history' className='text-lg font-semibold'>{t('history')}</h2>
+      <h2 id='metrics-history' tabIndex={-1} className='text-lg font-semibold focus:outline-none'>{t('history')}</h2>
       <ul className='grid gap-3'>
         {metrics.map(metric => {
           const type = text.typeLabel(metric.metric_type), time = text.time(metric.recorded_at)
@@ -101,24 +104,10 @@ export default function HealthMetricsPage() {
       setEditing(null); setNotice(t('saved')); resource.retry()
     }} />}
     {deleting && <DeleteMetricDialog metric={deleting} onClose={() => setDeleting(null)} onDeleted={() => {
-      setDeleting(null); setNotice(t('deleted')); resource.retry()
+      setRemoved(current => new Set(current).add(deleting.id)); setDeleting(null); setNotice(t('deleted')); resource.retry()
     }} />}
   </PatientPortalShell>
 }
-
-/** Native modal dialog: the browser keeps focus inside, Escape closes, focus returns to the opener. */
-function useModalDialog() {
-  const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const element = dialog.current, opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    element?.showModal()
-    return () => { element?.close(); if (opener?.isConnected) opener.focus() }
-  }, [])
-  return dialog
-}
-
-/** Escape closes the dialog unless a request is running. */
-const cancelUnlessBusy = (busy: boolean, onClose: () => void) => (event: React.SyntheticEvent) => { event.preventDefault(); if (!busy) onClose() }
 
 const DIALOG_CLASS = 'm-auto w-[min(480px,calc(100%-24px))] rounded-3xl border border-theme bg-surface p-6 text-[var(--ink)] backdrop:bg-black/50'
 const FIELD_CLASS = 'mt-2 min-h-11 w-full rounded-xl border border-theme bg-surface-subtle px-3'
@@ -203,7 +192,7 @@ function DeleteMetricDialog({ metric, onClose, onDeleted }: { metric: HealthMetr
   const text = useMetricText(), { t } = text
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const dialogRef = useModalDialog()
+  const dialogRef = useModalDialog('metrics-history')
   async function confirm(event: FormEvent) {
     event.preventDefault()
     if (busy) return

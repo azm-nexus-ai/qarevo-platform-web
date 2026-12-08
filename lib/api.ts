@@ -2906,39 +2906,39 @@ export type AdminCreateExceptionRequest = {
 };
 
 // Admin System Config Types
+/** The API names the identifier `id`; `config_id` is kept for older responses. Sensitive values come back as null. */
 export type AdminSystemConfig = {
-    config_id: string;
+    id: string;
+    config_id?: string;
     key: string;
     value: unknown;
-    description?: string;
+    description?: string | null;
     category: string;
     is_sensitive: boolean;
-    created_at: string;
-    updated_at?: string;
-    created_by?: string;
+    created_at?: string | null;
+    updated_at?: string | null;
+    updated_by?: string | null;
 };
 
 export type AdminConfigsListResponse = {
     configs: AdminSystemConfig[];
-    total_count: number;
-    filtered_count: number;
-    page: number;
-    page_size: number;
-    has_next: boolean;
-    has_previous: boolean;
+    total?: number;
+    limit?: number;
+    offset?: number;
 };
 
 export type AdminCreateConfigRequest = {
     key: string;
     value?: unknown;
-    description?: string;
+    description?: string | null;
     category?: string;
     is_sensitive?: boolean;
 };
 
+/** Only the fields that are sent change; leave `value` out to keep a hidden value. */
 export type AdminUpdateConfigRequest = {
     value?: unknown;
-    description?: string;
+    description?: string | null;
     category?: string;
     is_sensitive?: boolean;
 };
@@ -3049,7 +3049,7 @@ export async function getAdminConfigs(
 }
 
 export async function getAdminConfig(key: string): Promise<AdminSystemConfig> {
-    return apiGet<AdminSystemConfig>(`/api/v1/admin/system-config/${key}`);
+    return apiGet<AdminSystemConfig>(`/api/v1/admin/system-config/${encodeURIComponent(key)}`);
 }
 
 export async function createAdminConfig(body: AdminCreateConfigRequest): Promise<AdminSystemConfig> {
@@ -3061,11 +3061,11 @@ export async function bulkUpdateAdminConfigs(body: AdminBulkUpdateConfigsRequest
 }
 
 export async function updateAdminConfig(configId: string, body: AdminUpdateConfigRequest): Promise<AdminSystemConfig> {
-    return apiPut<AdminSystemConfig, AdminUpdateConfigRequest>(`/api/v1/admin/system-config/${configId}`, body);
+    return apiPut<AdminSystemConfig, AdminUpdateConfigRequest>(`/api/v1/admin/system-config/${encodeURIComponent(configId)}`, body);
 }
 
-export async function deleteAdminConfig(configId: string): Promise<{ message: string }> {
-    return apiDelete<{ message: string }>(`/api/v1/admin/system-config/${configId}`);
+export async function deleteAdminConfig(configId: string): Promise<{ deleted?: boolean; id?: string }> {
+    return apiDelete<{ deleted?: boolean; id?: string }>(`/api/v1/admin/system-config/${encodeURIComponent(configId)}`);
 }
 
 // Admin Audit API Functions

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { TIME_ZONE } from '@/i18n/locale'
@@ -12,6 +12,7 @@ import {
   EXCEPTION_SEVERITIES, EXCEPTION_STATUSES, countFor, exceptionActions, exceptionKey, exceptionSeverity, exceptionStatus, resolutionNotes,
   type ExceptionSeverity, type ExceptionStatus,
 } from '@/lib/admin-exceptions'
+import { cancelUnlessBusy, useModalDialog } from '@/lib/use-modal-dialog'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 const card = 'grid min-w-0 gap-3 rounded-2xl border border-theme bg-surface p-4 shadow-sm sm:p-5'
@@ -167,18 +168,6 @@ export default function AdminExceptionsPage() {
     {dialog?.kind === 'close' && <CloseDialog exception={dialog.exception} onClose={() => setDialog(null)} onDone={() => finished(t('closedNotice'))} />}
   </div>
 }
-
-/** Native modal dialog: focus stays inside, Escape closes unless busy, focus returns to the opener. */
-function useModalDialog() {
-  const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const element = dialog.current, opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    element?.showModal()
-    return () => { element?.close(); if (opener?.isConnected) opener.focus() }
-  }, [])
-  return dialog
-}
-const cancelUnlessBusy = (busy: boolean, onClose: () => void) => (event: React.SyntheticEvent) => { event.preventDefault(); if (!busy) onClose() }
 
 function useAction(fallback: string) {
   const [busy, setBusy] = useState(false)
