@@ -9,11 +9,11 @@
     "imprint",
     "landing",
     "legalPages",
-    "logoutModal",
     "marketingNav",
     "pageError",
     "pageTitles",
     "sessionGuard",
+    "shell",
     "sidebarToggle",
     "support",
     "supportReference"
@@ -46,7 +46,6 @@
       "profileAvatar",
       "securityEvents",
       "settlement",
-      "shell",
       "verification",
       "workflowDelivery"
     ],
@@ -59,7 +58,6 @@
       "portalSignIn",
       "practiceWs",
       "sessionPolicy",
-      "shell",
       "socialAuth"
     ],
     "doctor": [
@@ -98,7 +96,6 @@
       "publicationReader",
       "recordEditor",
       "settlement",
-      "shell",
       "unsavedChanges",
       "verification",
       "videoRoom",
@@ -165,7 +162,6 @@
       "practiceWs",
       "profileAvatar",
       "settlement",
-      "shell",
       "verification"
     ],
     "support": [
@@ -176,8 +172,7 @@
       "patientShell",
       "portalAccess",
       "profileAvatar",
-      "profileImage",
-      "shell"
+      "profileImage"
     ]
   }
 }

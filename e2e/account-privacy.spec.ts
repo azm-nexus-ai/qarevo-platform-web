@@ -464,6 +464,7 @@ test('sidebar logout clears private browser state and revokes the refresh sessio
   await page.goto('/patient/prescription-care-plan')
   await expect(page.getByRole('heading', { name: 'No medications recorded' })).toBeVisible()
   await page.locator('.pps-sidebar').getByRole('button', { name: 'Logout', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Sign out?' }).getByRole('button', { name: 'Yes, sign out', exact: true }).click()
   await expect(page).toHaveURL(/\/auth\/sign-in$/)
   await expect.poll(() => scenarios.get(context)!.logoutCount || 0).toBe(1)
   expect(await page.evaluate(() => localStorage.getItem('qarevo:patient:identity'))).toBeNull()
@@ -486,6 +487,7 @@ test('queued logout hides private UI until revocation settles and refuses stale 
   try {
     await expect.poll(() => scenario.refreshes).toBe(1)
     await page.locator('.pps-sidebar').getByRole('button', { name: 'Logout', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Sign out?' }).getByRole('button', { name: 'Yes, sign out', exact: true }).click()
     const signingOut = page.getByRole('status').filter({ hasText: 'Signing out securely' })
     await expect(signingOut).toBeVisible()
     await expect(page.getByRole('heading', { name: 'No medications recorded', exact: true })).toHaveCount(0)

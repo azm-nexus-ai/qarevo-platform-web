@@ -6286,11 +6286,6 @@
     "forYourSecuritySessionsExpire": "Zu Ihrer Sicherheit enden Sitzungen nach Inaktivität oder nach der maximalen Dauer. Speichern Sie Ihre Arbeit, wenn ein Hinweis auf das Ablaufen erscheint.",
     "withMinutes": "Zu Ihrer Sicherheit werden Sie nach {minutes} Minuten ohne Aktivität und spätestens nach {hours} Stunden abgemeldet. Vorher erhalten Sie einen Hinweis und können angemeldet bleiben."
   },
-  "logoutModal": {
-    "yes": "Ja",
-    "no": "Nein",
-    "logOut": "Abmelden"
-  },
   "footer": {
     "thisPortalSAppearancePreferences": "Die Darstellungseinstellungen dieses Portals wurden zurückgesetzt. Ihre anderen Portale, Ihr Konto und Ihre Anmeldung bleiben unverändert.",
     "appearanceResetForThisPage": "Darstellung für diese Seite zurückgesetzt. Der Browserspeicher konnte nicht aktualisiert werden.",

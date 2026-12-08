@@ -6286,11 +6286,6 @@
     "forYourSecuritySessionsExpire": "For your security, sessions expire after inactivity or the maximum session duration. Save your work when an expiry warning appears.",
     "withMinutes": "For your security, you are signed out after {minutes} minutes without activity and after {hours} hours at the latest. You are warned beforehand and can stay signed in."
   },
-  "logoutModal": {
-    "yes": "Yes",
-    "no": "No",
-    "logOut": "Log Out"
-  },
   "footer": {
     "thisPortalSAppearancePreferences": "This portal’s appearance preferences were cleared. Your other portals, account and sign-in are unchanged.",
     "appearanceResetForThisPage": "Appearance reset for this page. Browser storage could not be updated.",

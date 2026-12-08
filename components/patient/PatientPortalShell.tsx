@@ -9,6 +9,7 @@ import Ico from '@/components/ui/Ico'
 import { ICONS } from '@/constants/icons'
 import { T, Sh, Glass, PAGE_BG } from '@/lib/tokens'
 import { PATIENT_SIDEBAR_ITEMS, isPatientNavActive } from '@/constants/patient-navigation'
+import LogoutModal from '@/components/ui/LogoutModal'
 import { getPatientSettings, isAuthError, clearPortalSession, logoutCurrentUser, type PatientSettings } from '@/lib/api'
 import { NavLabel } from '@/components/ui/NavLabel'
 import { useTranslations } from 'next-intl'
@@ -33,10 +34,11 @@ type PatientPortalShellProps = {
 function SidebarContent({ pathname, onNavigate, userSettings }: { pathname: string; onNavigate?: () => void; userSettings: PatientSettings | null }) {
   const router = useRouter()
   const t = useTranslations('patientShell')
+  const [confirmingSignOut, setConfirmingSignOut] = useState(false)
   const signOut = async () => {
     try { await logoutCurrentUser() }
     catch { console.warn('Server logout could not be confirmed.') }
-    finally { onNavigate?.(); router.replace('/auth/sign-in') }
+    finally { setConfirmingSignOut(false); onNavigate?.(); router.replace('/auth/sign-in') }
   }
   const fullName = userSettings ? [userSettings.first_name, userSettings.last_name].filter(Boolean).join(' ') : t('loading')
 
@@ -93,7 +95,7 @@ function SidebarContent({ pathname, onNavigate, userSettings }: { pathname: stri
       <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: `1px solid ${T.borderFaint}` }}>
         <button
           type="button"
-          onClick={signOut}
+          onClick={() => setConfirmingSignOut(true)}
           style={{
             border: 'none', background: 'transparent', cursor: 'pointer', width: '100%', display: 'flex',
             alignItems: 'center',
@@ -110,6 +112,7 @@ function SidebarContent({ pathname, onNavigate, userSettings }: { pathname: stri
           {t('logout')}
         </button>
       </div>
+      <LogoutModal isOpen={confirmingSignOut} onClose={() => setConfirmingSignOut(false)} onConfirm={signOut} />
     </>
   )
 }
