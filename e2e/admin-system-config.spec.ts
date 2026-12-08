@@ -220,7 +220,7 @@ test('a failed load offers a retry, and the page reads in German', async ({ page
   const state = await prepare(context, { failList: 1 })
   await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: 'http://127.0.0.1:3100' }])
   await page.goto('/admin/system-config')
-  await expect(page.getByRole('alert')).toContainText('Die Systemeinstellungen konnten gerade nicht geladen werden.')
+  await expect(page.getByRole('alert').filter({ hasText: 'Die Systemeinstellungen konnten gerade nicht geladen werden.' })).toBeVisible()
   await page.getByRole('button', { name: 'Erneut versuchen' }).click()
   await expect(page.getByRole('heading', { name: 'Systemkonfiguration', level: 1 })).toBeVisible()
   const items = page.getByRole('list', { name: 'Einstellungen' }).getByRole('listitem')

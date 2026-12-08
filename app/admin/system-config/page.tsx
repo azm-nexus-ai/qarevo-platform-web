@@ -120,15 +120,17 @@ export default function SystemConfigPage() {
       <button type='button' className='q-button q-button-primary' onClick={() => open({ kind: 'add' })}>{t('add')}</button>
     </header>
     <div className='grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
-      <label className='min-w-0 text-sm font-bold'>{t('search')}
-        <input type='search' className={field} value={search} onChange={event => { setNotice(''); setSearch(event.target.value) }} />
-      </label>
-      <label className='min-w-0 text-sm font-bold'>{t('categoryFilter')}
-        <select className={field} value={category} onChange={event => { setNotice(''); setCategory(event.target.value) }}>
+      <div className='min-w-0 text-sm'>
+        <label htmlFor='config-search' className='font-bold'>{t('search')}</label>
+        <input id='config-search' type='search' className={field} value={search} onChange={event => { setNotice(''); setSearch(event.target.value) }} />
+      </div>
+      <div className='min-w-0 text-sm'>
+        <label htmlFor='config-category-filter' className='font-bold'>{t('categoryFilter')}</label>
+        <select id='config-category-filter' className={field} value={category} onChange={event => { setNotice(''); setCategory(event.target.value) }}>
           <option value=''>{t('allCategories')}</option>
           {CONFIG_CATEGORIES.map(value => <option key={value} value={value}>{t(`categories.${categoryKey(value)}`)}</option>)}
         </select>
-      </label>
+      </div>
     </div>
     <p role='status' className={notice ? 'm-0 font-semibold text-[var(--success)]' : 'sr-only'}>{notice}</p>
     {body}
@@ -196,7 +198,8 @@ function SettingDialog({ config, onClose, onDone }: { config?: AdminSystemConfig
   const hiddenValue = Boolean(config?.is_sensitive && (config.value === null || config.value === undefined))
   const [key, setKey] = useState('')
   const [category, setCategory] = useState<ConfigCategory>(() => configCategory(config?.category) ?? 'FEATURE_FLAG')
-  const [kind, setKind] = useState<ValueKind>(() => (config && !hiddenValue ? valueKind(config.value) : 'boolean'))
+  // New settings start as a switch; a hidden value starts as text because its type isn't known.
+  const [kind, setKind] = useState<ValueKind>(() => (!config ? 'boolean' : hiddenValue ? 'text' : valueKind(config.value)))
   const [draft, setDraft] = useState(() => (config && !hiddenValue ? valueDraft(config.value) : hiddenValue ? '' : 'true'))
   const [description, setDescription] = useState(config?.description ?? '')
   const [sensitive, setSensitive] = useState(config?.is_sensitive ?? false)
@@ -265,16 +268,18 @@ function SettingDialog({ config, onClose, onDone }: { config?: AdminSystemConfig
         {problems.key && <p id='setting-key-error' className='m-0 mt-1 font-semibold text-[var(--danger)]'>{problems.key}</p>}
       </div>}
       <div className='grid gap-4 sm:grid-cols-2'>
-        <label className='min-w-0 text-sm font-bold'>{t('category')}
-          <select className={field} value={category} onChange={event => setCategory(event.target.value as ConfigCategory)}>
+        <div className='min-w-0 text-sm'>
+          <label htmlFor='setting-category' className='font-bold'>{t('category')}</label>
+          <select id='setting-category' className={field} value={category} onChange={event => setCategory(event.target.value as ConfigCategory)}>
             {CONFIG_CATEGORIES.map(value => <option key={value} value={value}>{t(`categories.${categoryKey(value)}`)}</option>)}
           </select>
-        </label>
-        <label className='min-w-0 text-sm font-bold'>{t('kind')}
-          <select className={field} value={kind} onChange={event => chooseKind(event.target.value as ValueKind)}>
+        </div>
+        <div className='min-w-0 text-sm'>
+          <label htmlFor='setting-kind' className='font-bold'>{t('kind')}</label>
+          <select id='setting-kind' className={field} value={kind} onChange={event => chooseKind(event.target.value as ValueKind)}>
             {VALUE_KINDS.map(value => <option key={value} value={value}>{t(`kinds.${value}`)}</option>)}
           </select>
-        </label>
+        </div>
       </div>
       {kind === 'boolean' ? <fieldset className='m-0 min-w-0 border-0 p-0 text-sm' aria-describedby={valueDescribedBy}>
         <legend className='p-0 font-bold'>{t('value')}</legend>
