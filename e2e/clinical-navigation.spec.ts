@@ -101,3 +101,23 @@ test('failed saving keeps the guard; successful saving allows navigation and rel
   await expect(page.locator('#record-summary')).toHaveValue(note)
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain(note)
 })
+
+test('reloading after a failed save asks before replacing unsaved text', async ({ page, context }) => {
+  const controls = await prepare(page, context)
+  controls.failSave = true
+  await page.getByRole('button', { name: 'Save draft', exact: true }).click()
+  const alert = page.getByRole('alert').filter({ hasText: 'Synthetic save unavailable' })
+  const reload = alert.getByRole('button', { name: 'Reload saved record', exact: true })
+  await reload.click()
+  const dialog = page.getByRole('dialog', { name: 'Replace your unsaved text?' })
+  await expect(dialog).toContainText('Text you typed since then on this page is lost.')
+  await expect(dialog.getByRole('button', { name: 'Keep my text' })).toBeFocused()
+  await dialog.getByRole('button', { name: 'Keep my text' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(reload).toBeFocused()
+  await expect(page.locator('#record-summary')).toHaveValue(note)
+  await reload.click()
+  await dialog.getByRole('button', { name: 'Discard and reload' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.locator('#record-summary')).toHaveValue('')
+})

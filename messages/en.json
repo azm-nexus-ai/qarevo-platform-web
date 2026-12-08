@@ -3386,7 +3386,6 @@
       "serviceAdded": "Service added.",
       "serviceSaveFailedTech": "Failed to save service",
       "serviceSaveFailed": "Unable to save service.",
-      "deleteConfirm": "Are you sure you want to delete this service?",
       "serviceDeleted": "Service deleted.",
       "serviceDeleteFailedTech": "Failed to delete service",
       "serviceDeleteFailed": "Unable to delete service.",
@@ -3399,7 +3398,13 @@
         "SATURDAY": "Saturday",
         "SUNDAY": "Sunday"
       },
-      "noConsultationServicesConfiguredYet": "No consultation services configured yet. Select “Add Service” to create one."
+      "noConsultationServicesConfiguredYet": "No consultation services configured yet. Select “Add Service” to create one.",
+      "deleteTitle": "Delete {name}?",
+      "deleteText": "The service is removed from your profile. You can add it again at any time.",
+      "confirmDelete": "Delete service",
+      "deleting": "Deleting…",
+      "keepService": "Keep service",
+      "deleteNamed": "Delete {name}"
     },
     "billingHelpTopic": "fee codes",
     "billingHelp": "How billing works for doctors (opens in a new tab)"
@@ -4920,7 +4925,6 @@
     "intro": "Every section below is shared with the patient after your approval. Save a draft at any time; all clinical fields are required for publication.",
     "notRecorded": "Not yet recorded",
     "viewVersions": "View published versions",
-    "reloadConfirm": "Reload the saved record? Unsaved text on this page will be replaced.",
     "reload": "Reload saved record",
     "language": "Record language",
     "amendmentReason": "Amendment reason (required)",
@@ -4940,7 +4944,11 @@
     "autosaving": "Saving draft…",
     "autosaveOn": "Drafts save automatically a few seconds after you stop typing.",
     "autosaveStopped": "Automatic saving stopped. Your text is still here: save the draft or reload.",
-    "approvedOn": "Approved {date}"
+    "approvedOn": "Approved {date}",
+    "reloadTitle": "Replace your unsaved text?",
+    "reloadText": "Reloading shows the record as last saved. Text you typed since then on this page is lost.",
+    "reloadDiscard": "Discard and reload",
+    "reloadKeep": "Keep my text"
   },
   "doctorLabNotifications": {
     "retryMarkNamed": "Retry marking result update {id} as read",
@@ -5971,7 +5979,8 @@
     "revokedNotice": "Permission revoked.",
     "grantedNotice": "Permission granted.",
     "chooseAdmin": "Choose an active administrator",
-    "grant": "Grant permission"
+    "grant": "Grant permission",
+    "publishing": "Publishing…"
   },
   "adminErasure": {
     "field": {

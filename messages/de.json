@@ -3386,7 +3386,6 @@
       "serviceAdded": "Leistung hinzugefügt.",
       "serviceSaveFailedTech": "Leistung konnte nicht gespeichert werden",
       "serviceSaveFailed": "Die Leistung konnte nicht gespeichert werden.",
-      "deleteConfirm": "Möchten Sie diese Leistung wirklich löschen?",
       "serviceDeleted": "Leistung gelöscht.",
       "serviceDeleteFailedTech": "Leistung konnte nicht gelöscht werden",
       "serviceDeleteFailed": "Die Leistung konnte nicht gelöscht werden.",
@@ -3399,7 +3398,13 @@
         "SATURDAY": "Samstag",
         "SUNDAY": "Sonntag"
       },
-      "noConsultationServicesConfiguredYet": "Noch keine Sprechstundenleistungen eingerichtet. Wählen Sie „Leistung hinzufügen“, um eine anzulegen."
+      "noConsultationServicesConfiguredYet": "Noch keine Sprechstundenleistungen eingerichtet. Wählen Sie „Leistung hinzufügen“, um eine anzulegen.",
+      "deleteTitle": "{name} löschen?",
+      "deleteText": "Die Leistung wird aus Ihrem Profil entfernt. Sie können sie jederzeit wieder anlegen.",
+      "confirmDelete": "Leistung löschen",
+      "deleting": "Wird gelöscht…",
+      "keepService": "Leistung behalten",
+      "deleteNamed": "{name} löschen"
     },
     "billingHelpTopic": "Honorar",
     "billingHelp": "So funktioniert die Abrechnung für Ärztinnen und Ärzte (öffnet in neuem Tab)"
@@ -4920,7 +4925,6 @@
     "intro": "Jeder Abschnitt unten wird nach Ihrer Freigabe mit der Person geteilt. Sie können jederzeit einen Entwurf speichern; zur Veröffentlichung sind alle klinischen Felder erforderlich.",
     "notRecorded": "Noch nicht erfasst",
     "viewVersions": "Veröffentlichte Fassungen anzeigen",
-    "reloadConfirm": "Gespeicherten Eintrag neu laden? Ungespeicherter Text auf dieser Seite wird ersetzt.",
     "reload": "Gespeicherten Eintrag neu laden",
     "language": "Sprache des Eintrags",
     "amendmentReason": "Änderungsgrund (Pflichtfeld)",
@@ -4940,7 +4944,11 @@
     "autosaving": "Entwurf wird gespeichert …",
     "autosaveOn": "Entwürfe werden wenige Sekunden nach der letzten Eingabe automatisch gespeichert.",
     "autosaveStopped": "Automatisches Speichern angehalten. Ihr Text ist noch da: Entwurf speichern oder neu laden.",
-    "approvedOn": "Freigegeben am {date}"
+    "approvedOn": "Freigegeben am {date}",
+    "reloadTitle": "Ungespeicherten Text ersetzen?",
+    "reloadText": "Beim Neuladen wird der zuletzt gespeicherte Eintrag angezeigt. Text, den Sie seitdem auf dieser Seite eingegeben haben, geht verloren.",
+    "reloadDiscard": "Verwerfen und neu laden",
+    "reloadKeep": "Meinen Text behalten"
   },
   "doctorLabNotifications": {
     "retryMarkNamed": "Befundmitteilung {id} erneut als gelesen markieren",
@@ -5971,7 +5979,8 @@
     "revokedNotice": "Berechtigung entzogen.",
     "grantedNotice": "Berechtigung vergeben.",
     "chooseAdmin": "Aktive Administratorin bzw. aktiven Administrator wählen",
-    "grant": "Berechtigung vergeben"
+    "grant": "Berechtigung vergeben",
+    "publishing": "Wird veröffentlicht…"
   },
   "adminErasure": {
     "field": {

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { getAdminUsers, getApiErrorDetail, type AdminUser } from '@/lib/api'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
+import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import {
   approveSafetyVersion, cleanSafetyContent, createSafetyDraft, emptySafetyContent, getMySafetyPermissions,
   getSafetyVersion, grantSafetyPermission, listSafetyGrants, listSafetyVersions, publishSafetyVersion,
@@ -189,10 +190,11 @@ function VersionView({ detail, canAuthor, onEdit, onBranch, onChanged }: {
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
+  const [confirmingPublish, setConfirmingPublish] = useState(false)
 
   async function act(run: () => Promise<unknown>, message: string) {
     setBusy(true); setProblem('')
-    try { await run(); onChanged(message) } catch (err) { setProblem(getApiErrorDetail(err) || t('actionFailed')) }
+    try { await run(); onChanged(message); return true } catch (err) { setProblem(getApiErrorDetail(err) || t('actionFailed')); return false }
     finally { setBusy(false) }
   }
 
@@ -234,7 +236,12 @@ function VersionView({ detail, canAuthor, onEdit, onBranch, onChanged }: {
       </form>}
       {detail.can.publish && <div className='actions'>
         <p>{t('publishWarning', { locale: detail.locale })}</p>
-        <button className='primary' disabled={busy} onClick={() => { if (window.confirm(t('publishConfirm', { number: detail.version_number }))) void act(() => publishSafetyVersion(detail.id, detail.lock_version), t('publishedNotice')) }}>{t('publish')}</button>
+        <button className='primary' disabled={busy} onClick={() => { setProblem(''); setConfirmingPublish(true) }}>{t('publish')}</button>
+        {confirmingPublish && <ConfirmDialog title={t('publishConfirm', { number: detail.version_number })} busy={busy} error={problem}
+          confirmLabel={t('publish')} busyLabel={t('publishing')} cancelLabel={t('cancel')} onCancel={() => setConfirmingPublish(false)}
+          onConfirm={() => void act(() => publishSafetyVersion(detail.id, detail.lock_version), t('publishedNotice')).then(ok => { if (ok) setConfirmingPublish(false) })}>
+          {t('publishWarning', { locale: detail.locale })}
+        </ConfirmDialog>}
       </div>}
       {detail.can.retire && <div>
         <label htmlFor='retire-reason'>{t('retireReason')}</label>

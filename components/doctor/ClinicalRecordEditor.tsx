@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { useNavigationGuard } from 'nextjs-nav-guard'
 import SupportReference from '@/components/ui/SupportReference'
 import UnsavedChangesDialog from '@/components/ui/UnsavedChangesDialog'
+import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import { apiGet, apiPost, apiPut, completeDoctorConsultation } from '@/lib/api'
 import { clinicalFields, contentOf, emptyRecord, recordErrors, type ClinicalRecordState, type PublishedClinicalRecord, type RecordContent } from '@/lib/clinical-record'
 import { publicationHref } from '@/lib/clinical-publications'
@@ -31,6 +32,7 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
   const [loading, setLoading] = useState(true)
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState<string | null>(null)
+  const [confirmingReload, setConfirmingReload] = useState(false)
   const [error, setError] = useState('')
   const [errorRequestId, setErrorRequestId] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
@@ -158,8 +160,13 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
     </div>
     {error && <div role='alert' className='mb-5 rounded-xl border border-red-400 bg-surface-subtle p-4 text-ink'><p>{error}</p><SupportReference requestId={errorRequestId} />
       <button type='button' className={`${secondary} mt-3`} disabled={Boolean(busy)} onClick={() => {
-        if (!dirty || window.confirm(t('reloadConfirm'))) { setDirty(false); setAttempt(value => value + 1) }
+        if (dirty) { setConfirmingReload(true); return }
+        setAttempt(value => value + 1)
       }}>{t('reload')}</button></div>}
+    {confirmingReload && <ConfirmDialog title={t('reloadTitle')} tone='danger' confirmLabel={t('reloadDiscard')} cancelLabel={t('reloadKeep')}
+      onCancel={() => setConfirmingReload(false)} onConfirm={() => { setConfirmingReload(false); setDirty(false); setAttempt(value => value + 1) }}>
+      {t('reloadText')}
+    </ConfirmDialog>}
     {notice && <p role='status' className='mb-5 rounded-xl border border-theme bg-surface-subtle p-4 text-ink'>{notice}</p>}
     {editing ? <form onSubmit={event => { event.preventDefault(); void save() }} noValidate>
       <fieldset disabled={Boolean(busy)} className='space-y-6'>

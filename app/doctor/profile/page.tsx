@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation'
 import { T, Sh } from '@/lib/tokens'
 import ProfileAvatar from '@/components/branding/ProfileAvatar'
 import UnsavedChangesDialog from '@/components/ui/UnsavedChangesDialog'
+import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import { useNavigationGuard } from 'nextjs-nav-guard'
 import { readAccountScope } from '@/lib/account-storage'
 import {
@@ -277,6 +278,9 @@ export default function DoctorProfilePage() {
   const [avatarError, setAvatarError] = useState('')
   const [editingService, setEditingService] = useState<ConsultationService | null>(null)
   const [showServiceForm, setShowServiceForm] = useState(false)
+  const [deletingService, setDeletingService] = useState<ConsultationService | null>(null)
+  const [deleteBusy, setDeleteBusy] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
   // Leaving with unsaved profile or offer text asks first; sign-out and session expiry still leave.
   const navigation = useNavigationGuard({ enabled: ({ to }) => (hasUnsavedChanges || saving) && !to.startsWith('/auth/') })
@@ -456,6 +460,26 @@ export default function DoctorProfilePage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', minWidth: 0, overflowWrap: 'anywhere' }}>
       <UnsavedChangesDialog variant='profile' open={navigation.active} busy={saving} onKeepEditing={navigation.reject} onDiscard={navigation.accept} />
+      {deletingService && <ConfirmDialog title={t('extra.deleteTitle', { name: deletingService.name })} tone='danger' busy={deleteBusy} error={deleteError}
+        confirmLabel={t('extra.confirmDelete')} busyLabel={t('extra.deleting')} cancelLabel={t('extra.keepService')} fallbackId='consultation-services-title'
+        onCancel={() => setDeletingService(null)}
+        onConfirm={async () => {
+          const service = deletingService
+          setDeleteBusy(true); setDeleteError('')
+          try {
+            await deleteDoctorConsultationService(service.id)
+            setDeletingService(null)
+            setConsultationServices(services => services.filter(s => s.id !== service.id))
+            setSaveMessage(t('extra.serviceDeleted'))
+          } catch (err) {
+            console.error(t('extra.serviceDeleteFailedTech'), err)
+            setDeleteError(t('extra.serviceDeleteFailed'))
+          } finally {
+            setDeleteBusy(false)
+          }
+        }}>
+        {t('extra.deleteText')}
+      </ConfirmDialog>}
       <style>{`
         @keyframes slideIn {
           from { transform: translateY(100px); opacity: 0; }
@@ -559,8 +583,9 @@ export default function DoctorProfilePage() {
           </button>
         </div>
 
-        {saveMessage && <p style={{ margin: '0 0 16px', fontSize: '13px', fontWeight: 700, color: T.green }}>{saveMessage}</p>}
-        {saveError && <p style={{ margin: '0 0 16px', fontSize: '13px', fontWeight: 700, color: T.red }}>{saveError}</p>}
+        {/* Always present so screen readers announce a message when it appears. */}
+        <p role='status' className={saveMessage ? undefined : 'sr-only'} style={saveMessage ? { margin: '0 0 16px', fontSize: '13px', fontWeight: 700, color: T.green } : undefined}>{saveMessage}</p>
+        {saveError && <p role='alert' style={{ margin: '0 0 16px', fontSize: '13px', fontWeight: 700, color: T.red }}>{saveError}</p>}
 
         {hasUnsavedChanges && (
           <div style={{
@@ -815,7 +840,7 @@ export default function DoctorProfilePage() {
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', alignItems: 'flex-start', marginBottom: '20px' }}>
           <div>
-            <h3 style={{ margin: 0, fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", fontSize: '18px', fontWeight: 800, letterSpacing: '-0.02em', color: T.navy }}>{t('consultationServices')}</h3>
+            <h3 id='consultation-services-title' tabIndex={-1} style={{ margin: 0, fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", fontSize: '18px', fontWeight: 800, letterSpacing: '-0.02em', color: T.navy, outline: 'none' }}>{t('consultationServices')}</h3>
             <p style={{ margin: '6px 0 0', fontSize: '13px', color: T.slate2 }}>{t('manageIndividualPricingDurationAnd')}</p>
             <p style={{ margin: '6px 0 0', fontSize: '13px' }}><a href={`/support?q=${encodeURIComponent(t('billingHelpTopic'))}`} target='_blank' rel='noopener noreferrer' style={{ color: 'var(--link)', fontWeight: 700 }}>{t('billingHelp')}</a></p>
           </div>
@@ -912,18 +937,8 @@ export default function DoctorProfilePage() {
                   </button>
                   <button
                     type="button"
-                    onClick={async () => {
-                      if (confirm(t('extra.deleteConfirm'))) {
-                        try {
-                          await deleteDoctorConsultationService(service.id)
-                          setConsultationServices(services => services.filter(s => s.id !== service.id))
-                          setSaveMessage(t('extra.serviceDeleted'))
-                        } catch (err) {
-                          console.error(t('extra.serviceDeleteFailedTech'), err)
-                          setSaveError(t('extra.serviceDeleteFailed'))
-                        }
-                      }
-                    }}
+                    aria-label={t('extra.deleteNamed', { name: service.name })}
+                    onClick={() => { setSaveMessage(null); setDeleteError(''); setDeletingService(service) }}
                     style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid rgba(220,38,38,0.2)', background: "var(--surface-glass)", color: T.red, fontSize: "13px", fontWeight: 600, cursor: 'pointer' }}
                   >
                     {t('delete')}

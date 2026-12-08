@@ -137,7 +137,7 @@ const summary = {
   approved_by: null, approved_at: null, published_by: null, published_at: null, retired_by: null, retired_at: null,
 }
 
-async function prepareAdmin(context: BrowserContext, canApprove: boolean) {
+async function prepareAdmin(context: BrowserContext, canApprove: boolean, approved = false) {
   const identity = await seedPortalSession(context, 'admin')
   const approvals: Record<string, unknown>[] = []
   await context.route('**/api/v1/**', async route => {
@@ -148,6 +148,12 @@ async function prepareAdmin(context: BrowserContext, canApprove: boolean) {
     if (path === `${base}/me`) return route.fulfill({ json: { permissions: canApprove ? ['APPROVE'] : ['AUTHOR'], can_manage_permissions: false, booking_requires_screen: true } })
     if (path === `${base}/versions`) return route.fulfill({ json: { versions: [summary] } })
     if (path === `${base}/grants`) return route.fulfill({ json: { grants: [] } })
+    if (approved && path === `${base}/versions/${versionId}`) return route.fulfill({ json: { ...summary, status: 'APPROVED', approved_by: 'Synthetic Approver',
+      approved_at: '2030-06-11T08:00:00Z', content, approved_sha256: sha, audit: [], can: { edit: false, approve: false, publish: true, retire: true } } })
+    if (path === `${base}/versions/${versionId}/publish`) {
+      approvals.push({ publish: request.postDataJSON() })
+      return route.fulfill({ json: { ...summary, status: 'ACTIVE', content, approved_sha256: sha, audit: [], can: { edit: false, approve: false, publish: false, retire: true } } })
+    }
     if (path === `${base}/versions/${versionId}`) return route.fulfill({ json: { ...summary, content, approved_sha256: null, audit: [{ action: 'CREATE_SAFETY_SCREEN_DRAFT', by: 'Synthetic Author', at: '2030-06-10T08:00:00Z', changes: null, reason: null }], can: { edit: !canApprove, approve: canApprove, publish: false, retire: !canApprove } } })
     if (path === `${base}/versions/${versionId}/approve`) {
       expect(request.headers()['x-qarevo-portal']).toBe('admin')
@@ -179,4 +185,23 @@ test('an approver confirms the review and approves exactly the fingerprinted con
   await approve.click()
   await expect(page.getByText('Approved. It goes live only when published.')).toBeVisible()
   expect(approvals).toEqual([{ lock_version: 2, content_sha256: sha, note: 'Synthetic approval note' }])
+})
+
+test('publishing asks in a dialog that repeats what changes for patients', async ({ page, context }) => {
+  const calls = await prepareAdmin(context, true, true)
+  await page.goto('/admin/clinical-safety')
+  await page.getByRole('button', { name: 'Open version 3', exact: true }).click()
+  const publish = page.getByRole('button', { name: 'Publish to patients', exact: true })
+  await publish.click()
+  const dialog = page.getByRole('dialog', { name: 'Publish v3 to patients now?' })
+  await expect(dialog).toContainText('Patients who passed the previous version must answer again.')
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(publish).toBeFocused()
+  expect(calls).toEqual([])
+  await publish.click()
+  await dialog.getByRole('button', { name: 'Publish to patients' }).click()
+  await expect(page.getByText('Published. Patients now see this version.')).toBeVisible()
+  expect(calls).toEqual([{ publish: { lock_version: 2 } }])
 })
