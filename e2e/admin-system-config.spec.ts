@@ -216,9 +216,9 @@ test('an administrator without write access is told why a change was refused', a
   await expect(dialog).toBeVisible()
 })
 
-test('a failed load offers a retry, and the page reads in German', async ({ page, context }) => {
+test('a failed load offers a retry, and the page reads in German', async ({ page, context, baseURL }) => {
   const state = await prepare(context, { failList: 1 })
-  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: 'http://127.0.0.1:3100' }])
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
   await page.goto('/admin/system-config')
   await expect(page.getByRole('alert').filter({ hasText: 'Die Systemeinstellungen konnten gerade nicht geladen werden.' })).toBeVisible()
   await page.getByRole('button', { name: 'Erneut versuchen' }).click()
