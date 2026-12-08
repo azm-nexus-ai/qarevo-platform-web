@@ -107,7 +107,7 @@ export default function AppointmentRescheduleDialog({ appointment, onClose, onSa
         </select>
       </label>
       {loading && <p role="status" className="mt-4">{t('loadingCurrentAvailability')}</p>}
-      {error && <p role="alert" className="mt-4 text-red-700 dark:text-red-300">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-[var(--danger)]">{error}</p>}
       <div className="mt-6 flex flex-wrap gap-3">
         <button type="submit" disabled={saving} className="font-semibold">{saving ? t('savingAppointment') : t('confirmReschedule')}</button>
         <button type="button" disabled={saving} onClick={onClose}>{t('keepCurrentAppointment')}</button>

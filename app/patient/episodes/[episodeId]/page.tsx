@@ -18,8 +18,9 @@ import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 const card = 'rounded-3xl border border-theme bg-surface p-6 md:p-8'
 const retryButton = 'min-h-11 rounded-xl border border-theme px-4 text-link'
 const REVIEW_TONE: Record<FieldReview, string> = {
-  confirmed: 'border-emerald-700/40 text-emerald-800 dark:border-emerald-300/40 dark:text-emerald-300',
-  notConfirmed: 'border-red-700/40 text-red-800 dark:border-red-300/40 dark:text-red-300',
+  // Theme tokens, not dark: variants: the portal's theme follows the person's choice, not only the OS.
+  confirmed: 'border-[color-mix(in_srgb,var(--success)_45%,transparent)] text-[var(--success)]',
+  notConfirmed: 'border-[color-mix(in_srgb,var(--danger)_45%,transparent)] text-[var(--danger)]',
   pending: 'border-theme text-muted',
 }
 

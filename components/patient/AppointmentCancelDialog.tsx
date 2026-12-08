@@ -41,10 +41,10 @@ export default function AppointmentCancelDialog({ summary, onClose, onConfirm }:
       <p className="mt-3 text-muted">{summary}</p>
       <label htmlFor="cancel-reason" className="mt-5 block font-medium">{t('reasonForCancellationOptional')}</label>
       <textarea id="cancel-reason" maxLength={500} value={reason} onChange={event => setReason(event.target.value)} className="mt-2 min-h-24 w-full rounded-xl border border-theme bg-surface-subtle p-3" />
-      {error && <p role="alert" className="mt-3 text-red-700 dark:text-red-300">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-[var(--danger)]">{error}</p>}
       <div className="mt-5 flex flex-wrap gap-3">
         <button type="button" disabled={busy} onClick={onClose} className="min-h-11 rounded-xl border border-theme px-4">{t('keepAppointment')}</button>
-        <button type="submit" disabled={busy} className="min-h-11 rounded-xl border border-theme px-4 font-semibold text-red-700 dark:text-red-300">{busy ? t('cancelling') : t('confirmCancel')}</button>
+        <button type="submit" disabled={busy} className="min-h-11 rounded-xl border border-theme px-4 font-semibold text-[var(--danger)]">{busy ? t('cancelling') : t('confirmCancel')}</button>
       </div>
     </form>
   </dialog>

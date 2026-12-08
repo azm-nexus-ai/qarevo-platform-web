@@ -77,6 +77,8 @@ test('the care episode shows labelled intake answers, reviewed details and a rea
 
   const details = page.getByRole('region', { name: 'Structured details' })
   await expect(details.getByText('Confirmed by your doctor', { exact: true })).toBeVisible()
+  // The theme's own success colour, not a dark: variant that follows only the OS setting.
+  await expect(details.getByText('Confirmed by your doctor', { exact: true })).toHaveCSS('color', 'rgb(119, 225, 178)')
   await expect(details.getByText('Awaiting review', { exact: true })).toBeVisible()
   await expect(details.getByText('Symptom pattern', { exact: true })).toBeVisible()
   await expect(details.getByText('Prepared with AI', { exact: true })).toHaveCount(2)
@@ -124,7 +126,7 @@ test('an episode without intake says so, and an unknown episode is reported as n
   await expect(page.getByRole('region', { name: 'Structured details' })).toHaveCount(0)
   await expect(page.getByText('Nothing has happened yet', { exact: true })).toBeVisible()
   await page.goto('/patient/episodes/99999999-9999-4999-8999-999999999999')
-  await expect(page.getByRole('alert')).toContainText('This care episode was not found.')
+  await expect(page.getByRole('alert').filter({ hasText: 'This care episode was not found.' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Back to appointments', exact: true })).toHaveAttribute('href', '/patient/appointments')
 })
 

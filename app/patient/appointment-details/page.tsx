@@ -166,7 +166,7 @@ function AppointmentDetails() {
           <div className="mt-5 flex flex-wrap gap-3">
             <button className="min-h-11 rounded-xl border border-theme px-4 text-link" onClick={addToCalendar}>{t('addToCalendar')}</button>
             <button className="min-h-11 rounded-xl border border-theme px-4 text-link" onClick={() => setRescheduleFor(id)}>{t('rescheduleAppointment')}</button>
-            {cancellable && <button className="min-h-11 rounded-xl border border-theme px-4 font-semibold text-red-700 dark:text-red-300" onClick={() => setCancelFor(id)}>{t('cancelAppointment')}</button>}
+            {cancellable && <button className="min-h-11 rounded-xl border border-theme px-4 font-semibold text-[var(--danger)]" onClick={() => setCancelFor(id)}>{t('cancelAppointment')}</button>}
           </div>
         </div>}
         {finished && <div className="border-t border-theme pt-6">
