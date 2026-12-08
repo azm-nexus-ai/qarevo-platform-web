@@ -111,7 +111,7 @@ function SafetyScreenContent() {
       {screen.intro && <p className='intro'>{screen.intro}</p>}
       <p className='emergency-line'><strong>{t('inAnEmergencyCall112')}</strong> {t('doNotWaitForAn')}</p>
       {attempted && unanswered.length > 0 && <div ref={summary} tabIndex={-1} role='alert' className='notice danger'>
-        Answer every question with yes or no. {unanswered.length === 1 ? '1 question is' : `${unanswered.length} questions are`} still open.
+        {t('unansweredSummary', { count: unanswered.length })}
       </div>}
       {submitError && <div role='alert' className='notice danger'>{submitError}</div>}
       <ol className='questions'>

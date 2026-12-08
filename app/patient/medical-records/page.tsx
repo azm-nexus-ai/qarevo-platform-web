@@ -446,7 +446,7 @@ function MedicalRecordsPageInner() {
 
   const handleDownloadRecord = (record: MedicalRecord) => {
     if (!isCurrentRecordsPage()) return
-    if (isUploading || activeDeleteRecord) { showToast('Close the upload or delete dialog before downloading a record.'); return }
+    if (isUploading || activeDeleteRecord) { showToast(t('closeDialogBeforeDownload')); return }
     if (!record.canDownload || !accountScope || accountScope !== readAccountScope('patient') || !records.some(item => item.id === record.id && item.canDownload)) return
     if (recordId) handledRecordLink.current = `${accountScope}:${recordId}`
     closePreview(); setSelectedRecord(null); setDownloadPickerScope(null)
@@ -461,8 +461,8 @@ function MedicalRecordsPageInner() {
 
   const handleDownloadRecords = () => {
     if (!isCurrentRecordsPage()) return
-    if (isUploading || activeDeleteRecord) { showToast('Close the upload or delete dialog before downloading a record.'); return }
-    if (downloadableRecords.length === 0) { showToast('No downloadable file attachments are available yet.'); return }
+    if (isUploading || activeDeleteRecord) { showToast(t('closeDialogBeforeDownload')); return }
+    if (downloadableRecords.length === 0) { showToast(t('noDownloadableAttachments')); return }
     if (downloadableRecords.length === 1) { handleDownloadRecord(downloadableRecords[0]); return }
     if (accountScope && accountScope === readAccountScope('patient')) {
       if (recordId) handledRecordLink.current = `${accountScope}:${recordId}`

@@ -1268,7 +1268,8 @@
     "aVideoConsultationIsNot": "A video consultation is not the right next step",
     "pleaseSeekCareInPerson": "Please seek care in person.",
     "checking": "Checking…",
-    "continue": "Continue"
+    "continue": "Continue",
+    "unansweredSummary": "Answer every question with yes or no. {count, plural, one {# question is} other {# questions are}} still open."
   },
   "bookingDateTime": {
     "retryDoctorDetails": "Retry doctor details",
@@ -3084,7 +3085,9 @@
     "refreshing": "Refreshing records…",
     "refresh": "Refresh records",
     "previewNamed": "{title} preview",
-    "previewType": "Preview ({type})"
+    "previewType": "Preview ({type})",
+    "closeDialogBeforeDownload": "Close the upload or delete dialog before downloading a record.",
+    "noDownloadableAttachments": "No downloadable file attachments are available yet."
   },
   "doctorAppointment": {
     "loadingAppointmentDetails": "Loading appointment details…",

@@ -1268,7 +1268,8 @@
     "aVideoConsultationIsNot": "Eine Videosprechstunde ist nicht der richtige nächste Schritt",
     "pleaseSeekCareInPerson": "Bitte lassen Sie sich persönlich behandeln.",
     "checking": "Wird geprüft…",
-    "continue": "Weiter"
+    "continue": "Weiter",
+    "unansweredSummary": "Beantworten Sie jede Frage mit Ja oder Nein. {count, plural, one {# Frage ist} other {# Fragen sind}} noch offen."
   },
   "bookingDateTime": {
     "retryDoctorDetails": "Arztangaben erneut laden",
@@ -3084,7 +3085,9 @@
     "refreshing": "Unterlagen werden aktualisiert…",
     "refresh": "Unterlagen aktualisieren",
     "previewNamed": "Vorschau: {title}",
-    "previewType": "Vorschau ({type})"
+    "previewType": "Vorschau ({type})",
+    "closeDialogBeforeDownload": "Schließen Sie den Upload- oder Löschdialog, bevor Sie einen Eintrag herunterladen.",
+    "noDownloadableAttachments": "Es sind noch keine herunterladbaren Dateianhänge verfügbar."
   },
   "doctorAppointment": {
     "loadingAppointmentDetails": "Termindetails werden geladen…",
