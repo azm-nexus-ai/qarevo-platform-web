@@ -22,8 +22,9 @@ const SETTINGS = {
 }
 const SECURITY = { password_change_available: true, mfa: { available: false, enabled: false, method: null, message: 'Not configured for this synthetic test.' }, sessions: [], sessions_total: 0 }
 const exception = (id: string, severity: string, status: string) => ({ id, type: 'notification_failed', severity, source: 'synthetic-source', source_type: 'consultation', status, created_at: NOW, details: {} })
-const EXCEPTIONS = { exceptions: [exception('e1', 'critical', 'open'), exception('e2', 'high', 'in_progress'), exception('e3', 'medium', 'resolved'), exception('e4', 'low', 'closed')], total: 4, limit: 20, offset: 0 }
-const STATS = { total: 4, by_status: { open: 1, in_progress: 1, resolved: 1, closed: 1 }, by_severity: { critical: 1, high: 1, medium: 1, low: 1 }, by_type: { notification_failed: 4 } }
+// The API reports statuses and severities in upper case.
+const EXCEPTIONS = { exceptions: [exception('e1', 'CRITICAL', 'PENDING'), exception('e2', 'HIGH', 'IN_PROGRESS'), exception('e3', 'MEDIUM', 'RESOLVED'), exception('e4', 'LOW', 'CLOSED')], total: 4, limit: 20, offset: 0 }
+const STATS = { total: 4, by_status: { PENDING: 1, IN_PROGRESS: 1, RESOLVED: 1, CLOSED: 1 }, by_severity: { CRITICAL: 1, HIGH: 1, MEDIUM: 1, LOW: 1 }, by_type: { notification_failed: 4 } }
 const config = (key: string, category: string, value: unknown, sensitive = false) => ({ config_id: key, key, value, description: 'Synthetic setting', category, is_sensitive: sensitive, created_at: NOW })
 const CONFIGS = { configs: [config('booking.window_days', 'booking', 30), config('features.voice_search', 'features', false), config('email.relay_password', 'email', '********', true)],
   total_count: 3, filtered_count: 3, page: 1, page_size: 20, has_next: false, has_previous: false }

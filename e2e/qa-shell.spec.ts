@@ -14,9 +14,9 @@ async function prepare(context: BrowserContext, role: 'PATIENT' | 'PROVIDER' | '
     if(path.includes('/exceptions')||path.includes('/audit-logs')) {
       state.requests++
       if(state.fail)return route.fulfill({status:503,headers,json:{detail:'Synthetic service unavailable'}})
-      if(path.endsWith('/stats/summary'))return route.fulfill({headers,json:{total:1,by_status:{open:1},by_severity:{high:1},by_type:{routing:1}}})
+      if(path.endsWith('/stats/summary'))return route.fulfill({headers,json:{total:1,by_status:{PENDING:1},by_severity:{HIGH:1},by_type:{routing:1}}})
       if(path.endsWith('/summary/actions'))return route.fulfill({headers,json:{actions:[{action:'UPDATE_PROFILE',count:1}]}})
-      if(path.includes('/exceptions'))return route.fulfill({headers,json:{total:1,limit:50,offset:0,exceptions:[{id:'synthetic-exception-1234',type:'routing',severity:'high',status:'open',source:'synthetic',source_type:'test',created_at:'2030-01-01T00:00:00Z'}]}})
+      if(path.includes('/exceptions'))return route.fulfill({headers,json:{total:1,limit:50,offset:0,exceptions:[{id:'synthetic-exception-1234',type:'routing',severity:'HIGH',status:'PENDING',source:'synthetic',source_type:'test',created_at:'2030-01-01T00:00:00Z'}]}})
       return route.fulfill({headers,json:{total:1,limit:50,offset:0,logs:[{id:'synthetic-audit-1234',admin_user_id:'synthetic-owner',action:'UPDATE_PROFILE',target_type:'user',created_at:'2030-01-01T00:00:00Z',changes:{status:'ACTIVE'}}]}})
     }
     if(path.includes('/patient/doctors'))return route.fulfill({headers,json:{doctors:[],total:0,filtered_count:0,page:1,page_size:20,has_next:false,has_previous:false}})
@@ -65,11 +65,11 @@ for(const [role,portal,home] of [
   })
 }
 
-for(const [path,heading] of [['/admin/exceptions','Exceptions Management'],['/admin/audit','Audit Logs']] as const) {
+for(const [path,heading,failure] of [['/admin/exceptions','Operational exceptions','could not be loaded'],['/admin/audit','Audit Logs','Unable to load']] as const) {
   test(`${path} renders canonical identifiers and retries the failed operation`,async({page,context})=>{
     const state=await prepare(context,'ADMIN');state.fail=true
     await page.goto(path)
-    await expect(page.getByRole('alert').filter({hasText:'Unable to load'})).toBeVisible()
+    await expect(page.getByRole('alert').filter({hasText:failure})).toBeVisible()
     const before=state.requests
     state.fail=false
     await page.getByRole('button',{name:'Try again',exact:true}).click()

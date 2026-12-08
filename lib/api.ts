@@ -2873,12 +2873,13 @@ export type AdminException = {
     source: string;
     source_type: string;
     status: string;
-    details?: Record<string, unknown>;
-    assigned_to?: string;
+    details?: Record<string, unknown> | null;
+    assigned_to?: string | null;
     assigned_to_name?: string;
     created_at: string;
     updated_at?: string;
-    resolved_at?: string;
+    resolved_at?: string | null;
+    closed_at?: string | null;
     resolution_notes?: string;
 };
 
@@ -3016,16 +3017,19 @@ export async function createAdminException(body: AdminCreateExceptionRequest): P
     return apiPost<AdminException, AdminCreateExceptionRequest>("/api/v1/admin/exceptions", body);
 }
 
-export async function assignException(exceptionId: string, assignedTo: string): Promise<{ message: string }> {
-    return apiPut<{ message: string }>(`/api/v1/admin/exceptions/${exceptionId}/assign?assigned_to=${assignedTo}`, {});
+export async function assignException(exceptionId: string, assignedTo: string): Promise<AdminException> {
+    const query = new URLSearchParams({ assigned_to: assignedTo });
+    return apiPut<AdminException>(`/api/v1/admin/exceptions/${encodeURIComponent(exceptionId)}/assign?${query.toString()}`, {});
 }
 
-export async function resolveException(exceptionId: string, resolutionNotes?: string): Promise<{ message: string }> {
-    return apiPut<{ message: string }>(`/api/v1/admin/exceptions/${exceptionId}/resolve`, { resolution_notes: resolutionNotes });
+/** The API reads the notes from the query string, not the body. */
+export async function resolveException(exceptionId: string, resolutionNotes?: string): Promise<AdminException> {
+    const query = resolutionNotes ? `?${new URLSearchParams({ resolution_notes: resolutionNotes }).toString()}` : "";
+    return apiPut<AdminException>(`/api/v1/admin/exceptions/${encodeURIComponent(exceptionId)}/resolve${query}`, {});
 }
 
-export async function closeException(exceptionId: string): Promise<{ message: string }> {
-    return apiPut<{ message: string }>(`/api/v1/admin/exceptions/${exceptionId}/close`, {});
+export async function closeException(exceptionId: string): Promise<AdminException> {
+    return apiPut<AdminException>(`/api/v1/admin/exceptions/${encodeURIComponent(exceptionId)}/close`, {});
 }
 
 // Admin System Config API Functions
