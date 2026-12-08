@@ -76,7 +76,7 @@ test('measurements show the latest reading per type and the full history', async
 test('adding checks the format, keeps the unit fixed and sends the reading time as an instant', async ({ page, context }) => {
   const state = await prepare(context, [])
   await page.goto('/patient/health-metrics')
-  await expect(page.getByRole('heading', { name: 'No measurements yet' })).toBeVisible()
+  await expect(page.getByText('No measurements yet', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Add measurement', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Add a measurement' })
   await expect(dialog).toBeVisible()
@@ -150,7 +150,7 @@ test('a failed load says so and recovers on retry', async ({ page, context }) =>
   await page.goto('/patient/health-metrics')
   const alert = page.getByRole('alert').filter({ hasText: 'Your measurements could not be loaded.' })
   await expect(alert).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'No measurements yet' })).toHaveCount(0)
+  await expect(page.getByText('No measurements yet', { exact: true })).toHaveCount(0)
   await alert.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByRole('region', { name: 'All measurements' }).getByRole('listitem')).toHaveCount(4)
 })
