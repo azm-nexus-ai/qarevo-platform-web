@@ -55,6 +55,7 @@ test('without a translator the English wording stays; with one, known text is tr
   assert.equal(errors.translateClientMessage('Your session changed. Reload this page.'), 'Ihre Sitzung hat sich geändert. Bitte laden Sie diese Seite neu.')
   assert.equal(errors.translateClientMessage('A message written on a page, already translated.'), 'A message written on a page, already translated.')
   assert.equal(errors.translateRefusal('BOOKING_TIME_TAKEN'), de.bookingTimeTaken)
+  assert.equal(errors.translateRefusal('PUBLICATION_VERSION_MISMATCH'), de.publicationVersionMismatch)
   assert.equal(errors.translateRefusal('SOMETHING_ELSE'), null)
   errors.registerErrorTranslator(null)
 })

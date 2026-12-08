@@ -8,7 +8,7 @@ const note = 'Synthetic unsaved clinical note'
 async function prepare(page: Page, context: BrowserContext) {
   const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }
   let draft: Record<string, unknown> | null = null
-  const controls = { failSave: false }
+  const controls = { failSave: false, refuseSave: false }
   const consultation = { consultation_id: consultationId, patient_name: 'Synthetic navigation patient',
     patient_id: 'synthetic-patient', status: 'STARTED', started_at: '2030-07-10T07:00:00Z',
     scheduled_time: '2030-07-10T07:00:00Z', waiting_duration_minutes: null }
@@ -21,6 +21,8 @@ async function prepare(page: Page, context: BrowserContext) {
     if (path.endsWith('/clinical-record')) {
       if (route.request().method() === 'PUT') {
         if (controls.failSave) return route.fulfill({ status: 503, headers, json: { detail: 'Synthetic save unavailable. Your text is still here.' } })
+        if (controls.refuseSave) return route.fulfill({ status: 409, headers, json: { detail: { error_code: 'RECORD_NOT_EDITABLE',
+          message: 'Documentation cannot be edited for this consultation status' } } })
         const body = route.request().postDataJSON()
         draft = { ...body, id: '77777777-7777-4777-8777-777777777777', revision: 1, version: 1,
           published_at: null, approved_by: null, updated_at: '2030-07-10T08:00:00Z' }
@@ -121,3 +123,18 @@ test('reloading after a failed save asks before replacing unsaved text', async (
   await expect(dialog).toBeHidden()
   await expect(page.locator('#record-summary')).toHaveValue('')
 })
+
+for (const [locale, save, reason] of [
+  ['en', 'Save draft', 'Documentation cannot be edited for this consultation status'],
+  ['de', 'Entwurf speichern', 'Bei diesem Status der Sprechstunde kann die Dokumentation nicht bearbeitet werden.'],
+]) {
+  test(`a coded refusal gives its reason in the interface language (${locale}) and keeps the text`, async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: 'qarevo_locale', value: locale, url: baseURL! }])
+    const controls = await prepare(page, context)
+    controls.refuseSave = true
+    await page.getByRole('button', { name: save, exact: true }).click()
+    await expect(page.getByRole('alert').filter({ hasText: reason })).toBeVisible()
+    if (locale === 'de') await expect(page.getByText('Documentation cannot be edited')).toHaveCount(0)
+    await expect(page.locator('#record-summary')).toHaveValue(note)
+  })
+}

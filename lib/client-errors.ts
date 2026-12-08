@@ -70,6 +70,20 @@ export const REFUSAL_CODES: Readonly<Record<string, string>> = {
   EPISODE_ALREADY_BOOKED: 'episodeAlreadyBooked', BOOKING_CHANGED: 'bookingChanged', BOOKING_SERVICE_UNAVAILABLE: 'bookingServiceUnavailable',
   TREATING_ENTITY_NOT_BOOKABLE: 'treatingEntityNotBookable', TREATING_ENTITY_REQUIRED: 'treatingEntityRequired',
   SELF_PAY_PRICE_CONFIRMATION_REQUIRED: 'selfPayPriceConfirmationRequired',
+  // Clinical records: authoring, publication, completion and publication history.
+  RECORD_CONTEXT_MISMATCH: 'recordContextMismatch', RECORD_CONSULTATION_MISMATCH: 'recordConsultationMismatch',
+  RECORD_NOT_EDITABLE: 'recordNotEditable', PUBLICATION_VERSION_MISMATCH: 'publicationVersionMismatch',
+  PUBLICATION_UNCONFIRMED: 'publicationUnconfirmed', CONSULTATION_EPISODE_MISSING: 'consultationEpisodeMissing',
+  CONSULTATION_NOT_STARTED: 'consultationNotStarted', APPOINTMENT_NOT_COMPLETABLE: 'appointmentNotCompletable',
+  VIDEO_SESSION_ACTIVE: 'videoSessionActive', CLINICAL_RECORD_REQUEST_REFUSED: 'clinicalRecordRequestRefused',
+  CLINICAL_RECORD_SERVICE_UNAVAILABLE: 'clinicalRecordServiceUnavailable',
+  CLINICAL_RECORD_ACCESS_DENIED: 'clinicalRecordAccessDenied', PUBLICATION_NOT_FOUND: 'publicationNotFound',
+  PUBLICATION_HISTORY_CONFLICT: 'publicationHistoryConflict',
+  CLINICAL_RECORD_ACCESS_ENDED: 'clinicalRecordAccessEnded',
+  PUBLICATION_REQUEST_INVALID: 'publicationRequestInvalid',
+  PUBLICATION_HISTORY_UNAVAILABLE: 'publicationHistoryUnavailable',
+  PUBLICATION_RECEIPT_MISMATCH: 'publicationReceiptMismatch', RECORD_REVIEW_REQUIRED: 'recordReviewRequired',
+  RECORD_NOT_PUBLISHED: 'recordNotPublished', COMPLETION_UNCONFIRMED: 'completionUnconfirmed',
 }
 
 type Translate = (key: string) => string
