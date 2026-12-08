@@ -51,9 +51,9 @@ test('deleting a consultation service asks first and keeps focus on the page', a
   expect(state.deletes).toEqual(['svc-1'])
 })
 
-test('a failed delete keeps the dialog open with the reason, in German too', async ({ page, context }) => {
+test('a failed delete keeps the dialog open with the reason, in German too', async ({ page, context, baseURL }) => {
   const state = await prepare(context, true)
-  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: 'http://127.0.0.1:3100' }])
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
   await page.goto('/doctor/profile')
   await page.getByRole('button', { name: 'Synthetic first visit löschen' }).click()
   const dialog = page.getByRole('dialog', { name: 'Synthetic first visit löschen?' })
