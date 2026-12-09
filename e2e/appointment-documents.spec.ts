@@ -1,6 +1,9 @@
-import { expect, test, type BrowserContext } from '@playwright/test'
+import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { seedPortalSession, testSessionTiming } from './helpers/portal-session'
 import { expectNoSeriousA11yIssues } from './helpers/axe'
+
+/** Alerts the page raised itself; Next.js keeps an empty route announcer with the same role. */
+const alerts = (page: Page) => page.locator('[role="alert"]:not(#__next-route-announcer__)')
 
 const ID = 'eeeeeeee-5555-4555-8555-555555555555'
 const OWN = 'aaaaaaaa-1111-4111-8111-111111111111', SECOND = 'aaaaaaaa-2222-4222-8222-222222222222', CARE = 'bbbbbbbb-1111-4111-8111-111111111111'
@@ -23,6 +26,7 @@ async function patientAppointment(context: BrowserContext, options: Options = {}
   const payload = () => ({ enabled: true, can_share: !options.ended, limit: options.limit ?? 10, documents: state.documents })
   await context.route('**/api/v1/**', route => {
     const path = new URL(route.request().url()).pathname, method = route.request().method()
+    if (path.endsWith('/browser-csrf')) return route.fulfill({ json: { csrf_token: 'synthetic-csrf' } })
     if (path.startsWith('/api/v1/session')) return route.fulfill({ json: testSessionTiming(identity) })
     if (path === `/api/v1/patient/appointments/${ID}`) return route.fulfill({ json: { id: ID, consultation_id: null, provider_id: 'p1', provider_name: 'Dr. Synthetic Doctor', specialty: 'Allgemeinmedizin', start_at: start.toISOString(), end_at: new Date(start.getTime() + 30 * 60_000).toISOString(), time_zone: 'Europe/Berlin', status: options.status ?? (options.ended ? 'COMPLETED' : 'BOOKED') } })
     if (path === DOCS) {
@@ -95,7 +99,7 @@ test('an API without the feature leaves the page as it was', async ({ page, cont
   await page.goto(PAGE)
   await expect(page.getByRole('heading', { name: 'Prepare for your consultation' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Documents for this appointment' })).toHaveCount(0)
-  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(alerts(page)).toHaveCount(0)
 })
 
 test('after the visit the patient confirms before withdrawing, and the limit is explained', async ({ page, context }) => {
@@ -137,7 +141,7 @@ test.describe('in German', () => {
     const toggle = page.getByRole('button', { name: 'Dokument teilen', exact: true })
     await toggle.click()
     await page.getByRole('button', { name: 'Synthetic blood count teilen', exact: true }).click()
-    await expect(page.getByRole('alert')).toHaveText('Dokumente können bis zum Ende des Termins geteilt werden.')
+    await expect(alerts(page)).toHaveText('Dokumente können bis zum Ende des Termins geteilt werden.')
     expect(state.shares).toEqual([OWN])
     await expect(page.getByText('Sie haben noch keine Dokumente mit diesem Termin geteilt.')).toBeVisible()
     await expectNoSeriousA11yIssues(page)
@@ -153,6 +157,7 @@ async function clinicianAppointment(context: BrowserContext, enabled: boolean | 
   await context.route('https://storage.example.invalid/**', route => { state.storageReads++; return route.fulfill({ contentType: 'application/pdf', body: '%PDF-1.4\nSynthetic test document only\n%%EOF' }) })
   await context.route('**/api/v1/**', route => {
     const path = new URL(route.request().url()).pathname
+    if (path.endsWith('/browser-csrf')) return route.fulfill({ json: { csrf_token: 'synthetic-csrf' } })
     if (path.startsWith('/api/v1/session')) return route.fulfill({ json: testSessionTiming(identity) })
     if (path.endsWith('/doctor/profile')) return route.fulfill({ json: { full_name: 'Synthetic Clinician', specialty: 'General practice' } })
     if (path === `/api/v1/doctor/appointments/${ID}`) return route.fulfill({ json: { appointment_id: ID, patient_id: 'synthetic-patient', patient_name: 'Synthetic Patient', status: 'BOOKED', start_at: '2030-07-10T08:00:00Z', end_at: '2030-07-10T08:30:00Z', created_at: '2030-07-09T08:00:00Z', consultation_id: null, episode_id: null } })
@@ -192,7 +197,7 @@ for (const enabled of [false, null]) {
     await page.goto(`/doctor/appointments/${ID}`)
     await expect(page.getByRole('heading', { name: 'Patient Information' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Documents shared by the patient' })).toHaveCount(0)
-    await expect(page.getByRole('alert')).toHaveCount(0)
+    await expect(alerts(page)).toHaveCount(0)
   })
 }
 
