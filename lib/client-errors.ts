@@ -144,6 +144,13 @@ export const REFUSAL_CODES: Readonly<Record<string, string>> = {
   INVALID_SAFETY_CONTENT: 'invalidSafetyContent', VERSION_CHANGED: 'versionChanged', CONTENT_CHANGED: 'contentChanged',
   FOUR_EYES_REQUIRED: 'fourEyesRequired', TIME_OFF_APPOINTMENT_CONFLICT: 'timeOffAppointmentConflict',
   SETTLEMENT_DISABLED: 'settlementDisabled', DOCUMENT_STORAGE_NOT_CONFIGURED: 'documentStorageNotConfigured',
+  // Clinical records, lab plans, clinical-content versions and settlement statements
+  INTAKE_ALREADY_SUBMITTED: 'intakeAlreadySubmitted', LAB_NAME_REQUIRED: 'labNameRequired',
+  LAB_VISIT_TIME_INVALID: 'labVisitTimeInvalid', AVAILABILITY_SETTINGS_INCOMPLETE: 'availabilitySettingsIncomplete',
+  SAVED_RECORD_NEEDS_REVIEW: 'savedRecordNeedsReview', LAB_RESULT_CHANGED: 'labResultChanged',
+  PERMISSION_ALREADY_HELD: 'permissionAlreadyHeld', VERSION_STATUS_NOT_ALLOWED: 'versionStatusNotAllowed',
+  VERSION_CREATED_CONCURRENTLY: 'versionCreatedConcurrently', SETTLEMENT_PERIOD_INVALID: 'settlementPeriodInvalid',
+  STATEMENT_ALREADY_ISSUED: 'statementAlreadyIssued', STATEMENT_EMPTY: 'statementEmpty',
 }
 
 type Translate = (key: string) => string

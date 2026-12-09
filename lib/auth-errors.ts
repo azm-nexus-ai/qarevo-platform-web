@@ -32,7 +32,7 @@ const CODES: Record<string, string> = {
   EMAIL_ALREADY_VERIFIED: 'emailAlreadyVerified', EMAIL_VERIFICATION_LOCKED: 'codeSendLimit', LINK_REPLACED: 'linkReplaced',
   LINK_USED: 'linkUsed', LINK_EXPIRED: 'linkExpired', LINK_INVALID: 'linkInvalid', TOO_MANY_LOGIN_ATTEMPTS: 'tooManyLoginAttempts',
   ACCOUNT_NOT_ACTIVE: 'accountNotActive', EMAIL_VERIFICATION_PENDING: 'emailVerificationPending',
-  CLINICIAN_APPROVAL_REQUIRED: 'clinicianApprovalRequired', MFA_EMAIL_RESEND_FAILED: 'resendFailed', MFA_PHONE_RESEND_FAILED: 'resendFailed',
+  CLINICIAN_APPROVAL_REQUIRED: 'clinicianApprovalRequired', MFA_EMAIL_RESEND_FAILED: 'resendFailed', MFA_PHONE_RESEND_FAILED: 'resendFailed', MFA_PHONE_LOCKED: 'codeSendLimit',
   // Registration with an email that already has an account (no role is named).
   ACCOUNT_EXISTS: 'accountExists', USERNAME_TAKEN: 'usernameTaken', ROLE_NOT_AVAILABLE: 'roleNotAvailable',
   EMAIL_VERIFICATION_FAILED: 'verificationResendFailed', EMAIL_VERIFICATION_NOT_PENDING: 'verificationNotPending', EMAIL_VERIFICATION_NOT_ALLOWED: 'verificationNotPending',

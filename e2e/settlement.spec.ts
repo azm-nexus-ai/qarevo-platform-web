@@ -31,6 +31,7 @@ async function prepare(context: BrowserContext, options: { issued?: boolean } = 
   }, { identities })
   const state = {
     statements: [] as Row[], writes: [] as { path: string; body: unknown; ifMatch?: string }[], invoiceOpened: 0, changedElsewhere: false,
+    issueRefusal: null as { error_code: string; message: string } | null,
   }
   const issuedRow = (row: Row): Row => ({ ...row, status: 'ISSUED', invoice_number: 'QH-2026-000001', invoice_sha256: 'b'.repeat(64), issued_at: '2026-11-02T08:00:00+00:00', version: row.version + 1 })
   const draft = (): Row => ({ id: STATEMENT, practice_id: PRACTICE, practice_name: 'Synthetic Praxis Mitte', period: '2026-10', currency: 'EUR', status: 'DRAFT', line_count: 3, invoice_number: null, invoice_sha256: null, issued_at: null, version: 1, ...totals })
@@ -65,6 +66,7 @@ async function prepare(context: BrowserContext, options: { issued?: boolean } = 
       if (admin[2] === 'invoice') return row.status === 'ISSUED' ? respond({ url: INVOICE_URL, expires_in: 300 }) : respond({ detail: 'Not issued' }, 409)
       if (admin[2] === 'issue') {
         const ifMatch = request.headers()['if-match']; state.writes.push({ path, body: request.postDataJSON(), ifMatch })
+        if (state.issueRefusal) return respond({ detail: state.issueRefusal }, 409)
         if (state.changedElsewhere || ifMatch !== `"${row.version}"`) return respond({ detail: { error_code: 'SETTLEMENT_STATEMENT_CHANGED', message: 'This statement changed. Refresh it before issuing.' } }, 412)
         state.statements[index] = issuedRow(row)
         return respond({ ...state.statements[index], lines })
@@ -216,6 +218,22 @@ test.describe('in German', () => {
     await expect(table.getByRole('row').nth(1)).toContainText('6 Min. 52 Sek.')
     await expect(table.getByRole('row').nth(3)).toContainText('28.10.2026')
     await expect(page.getByRole('button', { name: 'Rechnung (PDF) öffnen' })).toBeVisible()
+  })
+
+  test('an invoice with nothing to bill is refused in German', async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
+    const state = await prepare(context)
+    state.issueRefusal = { error_code: 'STATEMENT_EMPTY', message: 'There is nothing to invoice for this period.' }
+    await page.goto('/admin/settlement')
+    await page.getByLabel('Monat').fill('2026-10')
+    await page.getByLabel(/Behandelnde Einrichtung/).selectOption({ label: 'Synthetic Praxis Mitte' })
+    await page.getByRole('button', { name: 'Entwurf erstellen oder aktualisieren' }).click()
+    await page.getByRole('button', { name: 'Rechnung stellen', exact: true }).click()
+    await page.getByLabel(/Ich habe diese Abrechnung geprüft/).check()
+    await page.getByRole('button', { name: 'Bestätigen und Rechnung stellen' }).click()
+    await expect(page.getByText('Für diesen Zeitraum gibt es nichts abzurechnen.')).toBeVisible()
+    await expect(page.getByText('There is nothing to invoice for this period.')).toHaveCount(0)
+    expect(state.statements[0].status).toBe('DRAFT')
   })
 })
 

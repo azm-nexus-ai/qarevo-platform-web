@@ -7375,7 +7375,19 @@
     "fourEyesRequired": "Inhalte, die Sie verfasst oder bearbeitet haben, muss eine andere Person aus der Administration freigeben.",
     "timeOffAppointmentConflict": "Bestehende Termine überschneiden sich mit dieser Abwesenheit. Klären Sie diese, bevor Sie die Abwesenheit genehmigen.",
     "settlementDisabled": "Die Abrechnung ist hier nicht aktiviert.",
-    "documentStorageNotConfigured": "Die Dokumentablage ist hier noch nicht eingerichtet."
+    "documentStorageNotConfigured": "Die Dokumentablage ist hier noch nicht eingerichtet.",
+    "intakeAlreadySubmitted": "Diese Anamnese wurde bereits mit anderen Antworten eingereicht. Prüfen Sie die gespeicherte Anamnese, bevor Sie etwas ändern.",
+    "labNameRequired": "Geben Sie den Namen des Labors ein (1–220 Zeichen).",
+    "labVisitTimeInvalid": "Geben Sie ein gültiges Datum und eine gültige Uhrzeit für den Labortermin ein.",
+    "availabilitySettingsIncomplete": "Legen Sie eine gültige Zeitzone, Arbeitszeiten und Termindauer fest, bevor Sie Verfügbarkeiten veröffentlichen.",
+    "savedRecordNeedsReview": "Dieser gespeicherte Eintrag muss geprüft werden, bevor er geändert werden kann. Bitte kontaktieren Sie den Support.",
+    "labResultChanged": "Das Ergebnis wurde geändert. Laden Sie den Laborauftrag neu, bevor Sie ihn prüfen.",
+    "permissionAlreadyHeld": "Diese Person aus der Administration hat diese Berechtigung bereits.",
+    "versionStatusNotAllowed": "Diese Aktion ist im aktuellen Status dieser Fassung nicht verfügbar.",
+    "versionCreatedConcurrently": "Gleichzeitig wurde eine andere Fassung erstellt. Bitte versuchen Sie es erneut.",
+    "settlementPeriodInvalid": "Geben Sie einen Zeitraum im Format 2026-11 an.",
+    "statementAlreadyIssued": "Für diese Abrechnung wurde bereits eine Rechnung gestellt.",
+    "statementEmpty": "Für diesen Zeitraum gibt es nichts abzurechnen."
   },
   "intakeAnswers": {
     "fields": {

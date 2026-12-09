@@ -7375,7 +7375,19 @@
     "fourEyesRequired": "A different administrator must approve content you wrote or edited.",
     "timeOffAppointmentConflict": "Existing appointments overlap this absence. Resolve them before approving it.",
     "settlementDisabled": "Settlement is not enabled here.",
-    "documentStorageNotConfigured": "Document storage is not set up here yet."
+    "documentStorageNotConfigured": "Document storage is not set up here yet.",
+    "intakeAlreadySubmitted": "This intake was already submitted with different answers. Review the saved intake before making changes.",
+    "labNameRequired": "Enter the laboratory name (1–220 characters).",
+    "labVisitTimeInvalid": "Enter a valid date and time for the lab visit.",
+    "availabilitySettingsIncomplete": "Set a valid time zone, working hours and appointment length before publishing availability.",
+    "savedRecordNeedsReview": "This saved record needs a review before it can be changed. Please contact support.",
+    "labResultChanged": "The result changed. Reload the lab request before reviewing it.",
+    "permissionAlreadyHeld": "This administrator already holds that permission.",
+    "versionStatusNotAllowed": "This action is not available in the version's current status.",
+    "versionCreatedConcurrently": "Another version was created at the same time. Please try again.",
+    "settlementPeriodInvalid": "Use a period like 2026-11.",
+    "statementAlreadyIssued": "This statement has already been issued.",
+    "statementEmpty": "There is nothing to invoice for this period."
   },
   "intakeAnswers": {
     "fields": {
