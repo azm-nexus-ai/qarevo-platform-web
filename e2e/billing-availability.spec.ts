@@ -141,6 +141,9 @@ test.describe('in German', () => {
 test('invoice dates follow the page language, not the browser', async ({ page, context }) => {
   // The browser here reports en-US; the English page still writes the day first.
   const state = await prepare(context)
+  // Invoices are listed only on the ready page, which the legacy flags still produce.
+  state.legacyReady = true
+  state.includeReadiness = false
   state.invoices = [{ id: 'INV-SYNTHETIC-1', appointment: 'Synthetic consultation', date: '2030-07-10T10:00:00Z', status: 'Paid', amount: '€40.00' }]
   await page.goto('/patient/billing')
   await expect(page.getByText('INV-SYNTHETIC-1', { exact: true })).toBeVisible()
