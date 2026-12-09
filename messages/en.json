@@ -6677,7 +6677,8 @@
   "profileAvatar": {
     "doctor": "Doctor",
     "admin": "Administrator",
-    "patient": "Patient"
+    "patient": "Patient",
+    "imageLabel": "{name} profile image"
   },
   "sidebarToggle": {
     "show": "Show sidebar",

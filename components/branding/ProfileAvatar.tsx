@@ -34,7 +34,7 @@ export default function ProfileAvatar({ name, src, size = 42, kind = 'patient' }
   const source = profileImageSource(src)
   const label = name.trim() || (kind === 'doctor' ? t('doctor') : kind === 'admin' ? t('admin') : t('patient'))
   const initials = profileInitials(name, kind)
-  return <span role='img' aria-label={`${label} profile image`} style={{ display: 'inline-grid', placeItems: 'center', width: size, height: size, flexShrink: 0, borderRadius: '50%', overflow: 'hidden', background: 'var(--surface-hover)', color: 'var(--text)', border: '1px solid var(--border)', fontWeight: 700 }}>
+  return <span role='img' aria-label={t('imageLabel', { name: label })} style={{ display: 'inline-grid', placeItems: 'center', width: size, height: size, flexShrink: 0, borderRadius: '50%', overflow: 'hidden', background: 'var(--surface-hover)', color: 'var(--text)', border: '1px solid var(--border)', fontWeight: 700 }}>
     {source && failedSource !== source ? <img src={source} alt='' width={size} height={size} loading='lazy' decoding='async' referrerPolicy='no-referrer' onError={() => setFailedSource(source)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : initials}
   </span>
 }

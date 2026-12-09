@@ -6677,7 +6677,8 @@
   "profileAvatar": {
     "doctor": "Ärztin/Arzt",
     "admin": "Administrator",
-    "patient": "Patient/in"
+    "patient": "Patient/in",
+    "imageLabel": "Profilbild von {name}"
   },
   "sidebarToggle": {
     "show": "Seitenleiste einblenden",
