@@ -21,9 +21,19 @@ import {
 } from '@/lib/api'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { intlLocale } from '@/lib/intl-locale'
+import { AUDIT_TARGETS, auditActionKey, auditDayRange, auditTargetKey, auditTime } from '@/lib/admin-audit'
+
+/** Stored codes as words; a code this web does not know yet is shown as it is. */
+function useAuditLabels() {
+  const t = useTranslations('adminAudit')
+  return {
+    action: (code: string) => { const key = auditActionKey(code); return key && t.has(key) ? t(key) : code },
+    target: (code: string) => { const key = auditTargetKey(code); return key && t.has(key) ? t(key) : code },
+  }
+}
 
 function AuditLogCard({ log }: { log: AdminAuditLog }) {
-  const t = useTranslations('adminAudit'), locale = useLocale();
+  const t = useTranslations('adminAudit'), locale = useLocale(), labels = useAuditLabels(), when = auditTime(log.created_at)
   return (
     <div style={{
       background: "var(--surface-glass)",
@@ -40,14 +50,15 @@ function AuditLogCard({ log }: { log: AdminAuditLog }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <span style={{ fontSize: "13px", color: T.slate2 }}>
-            {new Date(log.created_at).toLocaleString(intlLocale(locale), { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE })}
+            {when ? <time dateTime={when.toISOString()}>{when.toLocaleString(intlLocale(locale), { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE })}</time> : log.created_at}
           </span>
           <span style={{ fontSize: "13px", color: T.slate }}>
             #{log.id.slice(-8)}
           </span>
         </div>
-        <span style={{ fontSize: "13px", fontWeight: 600, color: T.link }}>
-          {log.action}
+        <span style={{ display: 'grid', justifyItems: 'end', gap: '2px', textAlign: 'end' }}>
+          <span style={{ fontSize: "13px", fontWeight: 600, color: T.link }}>{labels.action(log.action)}</span>
+          {labels.action(log.action) !== log.action && <code style={{ fontSize: '12px', color: T.slate2, overflowWrap: 'anywhere' }}>{t('actionCode', { code: log.action })}</code>}
         </span>
       </div>
 
@@ -56,7 +67,7 @@ function AuditLogCard({ log }: { log: AdminAuditLog }) {
           {log.admin_user_name || log.admin_user_id}
         </p>
         <p style={{ margin: '4px 0 0', fontSize: '13px', color: T.slate2 }}>
-          {t('targetLine', { target: `${log.target_type}${log.target_id ? ` #${log.target_id.slice(-8)}` : ''}` })}
+          {t('targetLine', { target: `${labels.target(log.target_type)}${log.target_id ? ` #${log.target_id.slice(-8)}` : ''}` })}
         </p>
         {log.ip_address && (
           <p style={{ margin: '4px 0 0', fontSize: "13px", color: T.slate }}>
@@ -80,11 +91,12 @@ function AuditLogCard({ log }: { log: AdminAuditLog }) {
 }
 
 function AdminActionAuditPanel() {
-  const t = useTranslations('adminAudit');
+  const t = useTranslations('adminAudit'), locale = useLocale(), labels = useAuditLabels()
   const router = useRouter()
   const [logs, setLogs] = useState<AdminAuditLog[]>([])
   const [actionSummary, setActionSummary] = useState<AdminActionSummary[]>([])
   const [loading, setLoading] = useState(true)
+  const [loaded, setLoaded] = useState(false)
   const [retry, setRetry] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [actionFilter, setActionFilter] = useState('')
@@ -111,15 +123,18 @@ function AdminActionAuditPanel() {
     async function fetchData() {
       setLoading(true)
       try {
+        // The date inputs name Berlin days, both included; the API compares stored UTC times.
+        const range = auditDayRange(dateFrom, dateTo)
         const [logsData, summaryData] = await Promise.all([
-          getAdminAuditLogs(undefined, actionFilter, targetTypeFilter, undefined, dateFrom, dateTo),
-          getActionSummary(dateFrom, dateTo),
+          getAdminAuditLogs(undefined, actionFilter || undefined, targetTypeFilter || undefined, undefined, range.from, range.to),
+          getActionSummary(range.from, range.to),
         ])
         if (!Array.isArray(logsData.logs) || !Array.isArray(summaryData.actions)) throw new Error('Unexpected audit service response')
         if (!cancelled) {
           setLogs(logsData.logs)
           setActionSummary(summaryData.actions)
           setError(null)
+          setLoaded(true)
         }
       } catch (err) {
         if (isAuthError(err)) {
@@ -146,7 +161,8 @@ function AdminActionAuditPanel() {
     if (exporting) return
     setExporting(true); setExportNotice(null)
     try {
-      const data = await exportAdminAuditLogs(dateFrom || undefined, dateTo || undefined, 'json')
+      const range = auditDayRange(dateFrom, dateTo)
+      const data = await exportAdminAuditLogs(range.from, range.to, 'json')
       const total = typeof data.total === 'number' ? data.total : Array.isArray(data.logs) ? data.logs.length : 0
       const link = document.createElement('a'), href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' }))
       link.href = href
@@ -160,11 +176,18 @@ function AdminActionAuditPanel() {
     } finally { setExporting(false) }
   }
 
-  if (loading) {
+  // The skeleton is for the first load only: later loads keep the filters in place, so focus stays put.
+  if (loading && !loaded) {
     return (
       <LoadingSkeleton label={t('loadingAuditLogs')} rows={6} />
     )
   }
+
+  // Filters offer the codes the API stores; the action list comes from the summary for the chosen days.
+  const byLabel = (a: { label: string }, b: { label: string }) => a.label.localeCompare(b.label, intlLocale(locale))
+  const actionOptions = [...actionSummary, ...(actionFilter && !actionSummary.some(item => item.action === actionFilter) ? [{ action: actionFilter, count: 0 }] : [])]
+    .map(item => ({ ...item, label: labels.action(item.action) })).sort(byLabel)
+  const targetOptions = AUDIT_TARGETS.map(code => ({ code, label: labels.target(code) })).sort(byLabel)
 
   if (error) {
     return (
@@ -222,7 +245,7 @@ function AdminActionAuditPanel() {
             {t('actionSummary')}
           </h3>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
-            {actionSummary.map((item) => (
+            {actionOptions.filter(item => item.count > 0).map((item) => (
               <div key={item.action} style={{
                 padding: '8px 16px',
                 borderRadius: '10px',
@@ -231,7 +254,7 @@ function AdminActionAuditPanel() {
                 fontSize: '13px',
                 color: T.navy,
               }}>
-                {item.action}: {item.count}
+                {item.label}: {item.count}
               </div>
             ))}
           </div>
@@ -254,11 +277,7 @@ function AdminActionAuditPanel() {
           }}
         >
           <option value="">{t('allActions')}</option>
-          <option value="create">{t('create')}</option>
-          <option value="update">{t('update')}</option>
-          <option value="delete">{t('delete')}</option>
-          <option value="login">{t('login')}</option>
-          <option value="logout">{t('logout')}</option>
+          {actionOptions.map(item => <option key={item.action} value={item.action}>{t('actionOption', { label: item.label, count: item.count })}</option>)}
         </select>
         <select
           aria-label={t('filterTarget')}
@@ -275,11 +294,7 @@ function AdminActionAuditPanel() {
           }}
         >
           <option value="">{t('allTargets')}</option>
-          <option value="user">{t('user')}</option>
-          <option value="doctor">{t('doctor')}</option>
-          <option value="patient">{t('patient')}</option>
-          <option value="admin">{t('admin')}</option>
-          <option value="config">{t('config')}</option>
+          {targetOptions.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}
         </select>
         <label style={{ display: 'grid', gap: '4px', fontSize: '12px', fontWeight: 600, color: T.slate2 }}>
           {t('dateFrom')}
@@ -317,7 +332,7 @@ function AdminActionAuditPanel() {
         </label>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <div aria-busy={loading || undefined} style={{ display: 'flex', flexDirection: 'column', gap: '12px', opacity: loading ? 0.6 : 1 }}>
         {logs.length === 0 ? (
           <div style={{ padding: '48px', textAlign: 'center', color: T.slate2, fontSize: '14px' }}>
             {t('noAuditLogsFound')}
