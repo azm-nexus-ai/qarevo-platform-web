@@ -21,7 +21,9 @@ test('clinical publication identifies every missing field and preserves bounded 
   const { recordErrors, emptyRecord, contentOf } = recordModule.exports
   assert.equal(Object.keys(recordErrors(emptyRecord, true)).length, 6)
   assert.equal(Object.keys(recordErrors(emptyRecord, false)).length, 0)
-  assert.match(recordErrors({ ...emptyRecord, summary: 'x'.repeat(5001) }, false).summary, /5,000/)
+  assert.equal(recordErrors({ ...emptyRecord, summary: 'x'.repeat(5001) }, false).summary, 'tooLong')
+  assert.equal(recordErrors({ ...emptyRecord, summary: 'x'.repeat(5000) }, true).summary, undefined)
+  assert.equal(recordErrors(emptyRecord, true).plan, 'required')
   assert.equal(contentOf(null).summary, '')
 })
 

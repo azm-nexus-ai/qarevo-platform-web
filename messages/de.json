@@ -5117,7 +5117,7 @@
         "label": "Behandlungsplan",
         "hint": "Dokumentieren Sie die vereinbarte Behandlung und Nachsorge. Diese Zusammenfassung ist kein elektronisches Rezept."
       },
-      "safety_net": {
+      "safetyNet": {
         "label": "Warnzeichen und Hinweise zur Nachsorge",
         "hint": "Dokumentieren Sie Warnzeichen und wann und wo die Patientin oder der Patient weitere Hilfe suchen sollte."
       }

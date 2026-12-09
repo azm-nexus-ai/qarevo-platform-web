@@ -5117,7 +5117,7 @@
         "label": "Care plan",
         "hint": "Record the agreed treatment and follow-up. This summary does not issue an electronic prescription."
       },
-      "safety_net": {
+      "safetyNet": {
         "label": "Safety and follow-up advice",
         "hint": "Record warning signs and when and where the patient should seek further help."
       }

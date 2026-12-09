@@ -1,11 +1,11 @@
-/** Labels and hints are in messages (`recordEditor.fields.<key>`). */
+/** Labels and hints are in messages: `recordEditor.fields.<message>.label` and `.hint`. */
 export const clinicalFields = [
-  { key: 'summary', max: 5000 },
-  { key: 'history', max: 10000 },
-  { key: 'findings', max: 10000 },
-  { key: 'assessment', max: 10000 },
-  { key: 'plan', max: 10000 },
-  { key: 'safety_net', max: 5000 },
+  { key: 'summary', message: 'summary', max: 5000 },
+  { key: 'history', message: 'history', max: 10000 },
+  { key: 'findings', message: 'findings', max: 10000 },
+  { key: 'assessment', message: 'assessment', max: 10000 },
+  { key: 'plan', message: 'plan', max: 10000 },
+  { key: 'safety_net', message: 'safetyNet', max: 5000 },
 ] as const
 export type ClinicalField = typeof clinicalFields[number]['key']
 export type RecordContent = Record<ClinicalField, string> & { language: 'en' | 'de' }
