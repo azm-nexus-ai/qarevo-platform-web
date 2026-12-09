@@ -21,7 +21,8 @@ import {
 } from '@/lib/api'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { intlLocale } from '@/lib/intl-locale'
-import { AUDIT_TARGETS, auditActionKey, auditDayRange, auditTargetKey, auditTime } from '@/lib/admin-audit'
+import { AUDIT_TARGETS, auditActionKey, auditDayRange, auditTargetKey } from '@/lib/admin-audit'
+import { utcTime } from '@/lib/utc-time'
 
 /** Stored codes as words; a code this web does not know yet is shown as it is. */
 function useAuditLabels() {
@@ -33,7 +34,7 @@ function useAuditLabels() {
 }
 
 function AuditLogCard({ log }: { log: AdminAuditLog }) {
-  const t = useTranslations('adminAudit'), locale = useLocale(), labels = useAuditLabels(), when = auditTime(log.created_at)
+  const t = useTranslations('adminAudit'), locale = useLocale(), labels = useAuditLabels(), when = utcTime(log.created_at)
   return (
     <div style={{
       background: "var(--surface-glass)",

@@ -142,3 +142,19 @@ test('German labels', async ({ page, context, baseURL }) => {
   await items.nth(0).getByRole('button', { name: 'Ausnahme 0000a001 lösen' }).click()
   await expect(page.getByRole('dialog', { name: 'Ausnahme 0000a001 lösen' }).getByLabel('Was wurde getan')).toBeVisible()
 })
+
+test.describe('in Berlin', () => {
+  test.use({ timezoneId: 'Europe/Berlin' })
+
+  test('times the API sends without a zone are read as UTC', async ({ page, context }) => {
+    const state = await prepare(context)
+    state.items[0].created_at = '2030-07-08T08:00:00'
+    state.items[2].resolved_at = '2030-07-08T09:00:00'
+    await page.goto('/admin/exceptions')
+    const items = page.getByRole('list', { name: 'Exceptions' }).getByRole('listitem')
+    // 08:00 UTC is 10:00 in Berlin in summer; read as local time it would show 08:00.
+    await expect(items.nth(0)).toContainText('8 Jul 2030, 10:00')
+    await expect(items.nth(1)).toContainText('8 Jul 2030, 10:00')
+    await expect(items.nth(2)).toContainText('Resolved 8 Jul 2030, 11:00')
+  })
+})

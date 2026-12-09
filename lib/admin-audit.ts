@@ -49,19 +49,6 @@ export function auditTargetKey(code: unknown): string | null {
   return TARGETS.has(value) ? `target.${camel(value)}` : null
 }
 
-/**
- * The API writes `created_at` from a UTC column without a zone ("2030-07-08T09:00:00"). JavaScript reads
- * such a string as the browser's local time, which put German readers one or two hours early. A time
- * without a zone is read as UTC; one with a zone is kept.
- */
-export function auditTime(value: unknown): Date | null {
-  if (typeof value !== 'string' || !value.trim()) return null
-  const text = value.trim()
-  const zoned = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(text) || !text.includes('T') ? text : `${text}Z`
-  const date = new Date(zoned)
-  return Number.isNaN(date.getTime()) ? null : date
-}
-
 const WALL = new Intl.DateTimeFormat('en-CA', {
   timeZone: TIME_ZONE, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
 })

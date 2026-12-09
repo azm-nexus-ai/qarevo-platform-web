@@ -4,13 +4,17 @@ const fs = require('node:fs')
 const ts = require('typescript')
 
 // lib/admin-audit.ts imports TIME_ZONE from '@/i18n/locale'; the test supplies it.
-const source = ts.transpileModule(fs.readFileSync('lib/admin-audit.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
-const module_ = { exports: {} }
-new Function('module', 'exports', 'require', source)(module_, module_.exports, name => {
-  if (name === '@/i18n/locale') return { TIME_ZONE: 'Europe/Berlin' }
-  throw new Error(`unexpected import ${name}`)
-})
-const { AUDIT_ACTIONS, AUDIT_TARGETS, auditActionKey, auditTargetKey, auditTime, auditDayRange } = module_.exports
+const load = file => {
+  const source = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
+  const module_ = { exports: {} }
+  new Function('module', 'exports', 'require', source)(module_, module_.exports, name => {
+    if (name === '@/i18n/locale') return { TIME_ZONE: 'Europe/Berlin' }
+    throw new Error(`unexpected import ${name}`)
+  })
+  return module_.exports
+}
+const { AUDIT_ACTIONS, AUDIT_TARGETS, auditActionKey, auditTargetKey, auditDayRange } = load('lib/admin-audit.ts')
+const { utcTime } = load('lib/utc-time.ts')
 const messages = { en: JSON.parse(fs.readFileSync('messages/en.json', 'utf8')), de: JSON.parse(fs.readFileSync('messages/de.json', 'utf8')) }
 const lookup = (catalogue, key) => key.split('.').reduce((node, part) => node?.[part], catalogue.adminAudit)
 
@@ -35,12 +39,12 @@ test('every stored action and target type has an English and a German label', ()
 })
 
 test('stored UTC times without a zone are read as UTC', () => {
-  assert.equal(auditTime('2030-07-08T09:00:00').toISOString(), '2030-07-08T09:00:00.000Z')
-  assert.equal(auditTime('2030-07-08T09:00:00.123456').toISOString(), '2030-07-08T09:00:00.123Z')
-  assert.equal(auditTime('2030-07-08T09:00:00+02:00').toISOString(), '2030-07-08T07:00:00.000Z')
-  assert.equal(auditTime('2030-07-08T09:00:00Z').toISOString(), '2030-07-08T09:00:00.000Z')
-  assert.equal(auditTime('not a time'), null)
-  assert.equal(auditTime(null), null)
+  assert.equal(utcTime('2030-07-08T09:00:00').toISOString(), '2030-07-08T09:00:00.000Z')
+  assert.equal(utcTime('2030-07-08T09:00:00.123456').toISOString(), '2030-07-08T09:00:00.123Z')
+  assert.equal(utcTime('2030-07-08T09:00:00+02:00').toISOString(), '2030-07-08T07:00:00.000Z')
+  assert.equal(utcTime('2030-07-08T09:00:00Z').toISOString(), '2030-07-08T09:00:00.000Z')
+  assert.equal(utcTime('not a time'), null)
+  assert.equal(utcTime(null), null)
 })
 
 test('the date range covers whole Berlin days, both included', () => {
