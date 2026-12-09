@@ -5095,7 +5095,35 @@
     "reloadTitle": "Replace your unsaved text?",
     "reloadText": "Reloading shows the record as last saved. Text you typed since then on this page is lost.",
     "reloadDiscard": "Discard and reload",
-    "reloadKeep": "Keep my text"
+    "reloadKeep": "Keep my text",
+    "fields": {
+      "summary": {
+        "label": "Patient summary",
+        "hint": "Explain the consultation and agreed next steps in language the patient understands."
+      },
+      "history": {
+        "label": "History",
+        "hint": "Record the history discussed and relevant limitations."
+      },
+      "findings": {
+        "label": "Findings",
+        "hint": "Record observed findings. State what could not be assessed remotely."
+      },
+      "assessment": {
+        "label": "Clinical assessment",
+        "hint": "Record your assessment and any uncertainty."
+      },
+      "plan": {
+        "label": "Care plan",
+        "hint": "Record the agreed treatment and follow-up. This summary does not issue an electronic prescription."
+      },
+      "safety_net": {
+        "label": "Safety and follow-up advice",
+        "hint": "Record warning signs and when and where the patient should seek further help."
+      }
+    },
+    "fieldRequired": "{label} is required before publication.",
+    "fieldTooLong": "{label} must be {max} characters or fewer."
   },
   "doctorLabNotifications": {
     "retryMarkNamed": "Retry marking result update {id} as read",

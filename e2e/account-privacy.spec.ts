@@ -1173,6 +1173,32 @@ test('clinician draft persists and requires explicit review, with recoverable pu
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
 
+test('the clinical record form reads in German: field names, guidance, problems and the published view', async ({ page, context, baseURL }) => {
+  const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
+  await seedRole(context, 'doctor', { user_id: 'synthetic-role-owner' })
+  let published: PublishedClinicalRecord | null = null
+  await context.route('**/api/v1/doctor/profile', route => route.fulfill({ headers, json: { full_name: 'Synthetic Doctor', specialty: 'General Medicine' } }))
+  await context.route(`**/api/v1/doctor/workspace/${recordConsultation}**`, route => {
+    const request = route.request()
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
+    if (new URL(request.url()).pathname.endsWith('/clinical-record')) return route.fulfill({ headers, json: { draft: null, published } })
+    return route.fulfill({ headers, json: { consultation: { consultation_id: recordConsultation, patient_name: 'Synthetic Patient', patient_id: 'synthetic-patient', status: 'STARTED', started_at: '2030-07-10T07:00:00Z' }, can_join_video: false, can_complete: true } })
+  })
+  await page.goto(`/doctor/workspace/${recordConsultation}`)
+  await expect(page.getByLabel(/^Anamnese/)).toBeVisible()
+  await expect(page.getByText('Dokumentieren Sie die erhobenen Befunde. Geben Sie an, was aus der Ferne nicht beurteilt werden konnte.')).toBeVisible()
+  await page.getByRole('button', { name: 'Freigeben und veröffentlichen', exact: true }).click()
+  await expect(page.getByText('Zusammenfassung für die Patientin oder den Patienten ist vor der Veröffentlichung erforderlich.', { exact: true })).toBeVisible()
+  await expect(page.locator('#record-summary')).toHaveAccessibleDescription(/ist vor der Veröffentlichung erforderlich/)
+  await expect(page.getByText('Patient summary', { exact: false })).toHaveCount(0)
+
+  published = { ...approvedRecord }
+  await page.reload()
+  await expect(page.getByRole('term').filter({ hasText: 'Warnzeichen und Hinweise zur Nachsorge' })).toBeVisible()
+  await expect(page.getByRole('term').filter({ hasText: 'Ärztliche Beurteilung' })).toBeVisible()
+})
+
 test('patient sees no unsigned summary and reads the approved version after refresh', async ({ page, context }) => {
   let published = false
   await context.route('**/api/v1/patient/consultation-summary**', route => route.fulfill({

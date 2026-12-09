@@ -5095,7 +5095,35 @@
     "reloadTitle": "Ungespeicherten Text ersetzen?",
     "reloadText": "Beim Neuladen wird der zuletzt gespeicherte Eintrag angezeigt. Text, den Sie seitdem auf dieser Seite eingegeben haben, geht verloren.",
     "reloadDiscard": "Verwerfen und neu laden",
-    "reloadKeep": "Meinen Text behalten"
+    "reloadKeep": "Meinen Text behalten",
+    "fields": {
+      "summary": {
+        "label": "Zusammenfassung für die Patientin oder den Patienten",
+        "hint": "Erklären Sie die Sprechstunde und die vereinbarten nächsten Schritte so, dass die Patientin oder der Patient sie versteht."
+      },
+      "history": {
+        "label": "Anamnese",
+        "hint": "Dokumentieren Sie die besprochene Anamnese und relevante Einschränkungen."
+      },
+      "findings": {
+        "label": "Befund",
+        "hint": "Dokumentieren Sie die erhobenen Befunde. Geben Sie an, was aus der Ferne nicht beurteilt werden konnte."
+      },
+      "assessment": {
+        "label": "Ärztliche Beurteilung",
+        "hint": "Dokumentieren Sie Ihre Beurteilung und bestehende Unsicherheiten."
+      },
+      "plan": {
+        "label": "Behandlungsplan",
+        "hint": "Dokumentieren Sie die vereinbarte Behandlung und Nachsorge. Diese Zusammenfassung ist kein elektronisches Rezept."
+      },
+      "safety_net": {
+        "label": "Warnzeichen und Hinweise zur Nachsorge",
+        "hint": "Dokumentieren Sie Warnzeichen und wann und wo die Patientin oder der Patient weitere Hilfe suchen sollte."
+      }
+    },
+    "fieldRequired": "{label} ist vor der Veröffentlichung erforderlich.",
+    "fieldTooLong": "{label} darf höchstens {max} Zeichen lang sein."
   },
   "doctorLabNotifications": {
     "retryMarkNamed": "Befundmitteilung {id} erneut als gelesen markieren",

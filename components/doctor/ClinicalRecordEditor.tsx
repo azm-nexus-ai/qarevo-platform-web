@@ -10,7 +10,8 @@ import SupportReference from '@/components/ui/SupportReference'
 import UnsavedChangesDialog from '@/components/ui/UnsavedChangesDialog'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import { apiGet, apiPost, apiPut, completeDoctorConsultation } from '@/lib/api'
-import { clinicalFields, contentOf, emptyRecord, recordErrors, type ClinicalRecordState, type PublishedClinicalRecord, type RecordContent } from '@/lib/clinical-record'
+import { clinicalFields, contentOf, emptyRecord, recordErrors, type ClinicalRecordState, type PublishedClinicalRecord, type RecordContent, type RecordProblem } from '@/lib/clinical-record'
+import { intlLocale } from '@/lib/intl-locale'
 import { publicationHref } from '@/lib/clinical-publications'
 import { isSaveChord } from '@/lib/doctor-queue'
 
@@ -21,7 +22,10 @@ const AUTOSAVE_DELAY_MS = 4000
 const secondary = 'rounded-xl border border-theme bg-surface px-4 py-3 font-semibold text-ink hover:bg-surface-subtle disabled:opacity-60'
 
 export default function ClinicalRecordEditor({ consultationId, consultationStatus, onPublished, onStage }: Props) {
-  const t = useTranslations('recordEditor'), timeLocale = useLocale().startsWith('de') ? 'de-DE' : []
+  const t = useTranslations('recordEditor'), locale = useLocale(), timeLocale = intlLocale(locale)
+  const problemText = (field: (typeof clinicalFields)[number], problem: RecordProblem | undefined) => !problem ? ''
+    : problem === 'required' ? t('fieldRequired', { label: t(`fields.${field.key}.label`) })
+      : t('fieldTooLong', { label: t(`fields.${field.key}.label`), max: field.max.toLocaleString(timeLocale) })
   const path = `/api/v1/doctor/workspace/${encodeURIComponent(consultationId)}/clinical-record`
   const [state, setState] = useState<ClinicalRecordState>({ draft: null, published: null })
   const [form, setForm] = useState<RecordContent>({ ...emptyRecord })
@@ -173,12 +177,12 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
         <div><label htmlFor='record-language' className='font-semibold text-ink'>{t('language')} <span className='text-sm font-normal text-muted'>{t('requiredSuffix')}</span></label>
           <select id='record-language' value={form.language} className={control} onChange={event => { setForm({ ...form, language: event.target.value as 'en' | 'de' }); setDirty(true); setReviewed(false) }}><option value='en'>English</option><option value='de'>Deutsch</option></select></div>
         {clinicalFields.map(field => <div key={field.key}>
-          <label htmlFor={`record-${field.key}`} className='font-semibold text-ink'>{field.label} <span className='text-sm font-normal text-muted'>{t('requiredToPublish')}</span></label>
-          <p id={`record-${field.key}-hint`} className='mt-1 text-sm leading-6 text-muted'>{field.hint}</p>
+          <label htmlFor={`record-${field.key}`} className='font-semibold text-ink'>{t(`fields.${field.key}.label`)} <span className='text-sm font-normal text-muted'>{t('requiredToPublish')}</span></label>
+          <p id={`record-${field.key}-hint`} className='mt-1 text-sm leading-6 text-muted'>{t(`fields.${field.key}.hint`)}</p>
           <textarea id={`record-${field.key}`} rows={field.key === 'summary' ? 4 : 3} maxLength={field.max} value={form[field.key]}
             aria-invalid={Boolean(errors[field.key])} aria-describedby={`record-${field.key}-hint${errors[field.key] ? ` record-${field.key}-error` : ''}`}
             className={control} onChange={event => { setForm({ ...form, [field.key]: event.target.value }); setDirty(true); setReviewed(false); setErrors(previous => ({ ...previous, [field.key]: undefined })) }} />
-          {errors[field.key] && <p id={`record-${field.key}-error`} className='mt-2 text-sm font-semibold text-ink'>{errors[field.key]}</p>}
+          {errors[field.key] && <p id={`record-${field.key}-error`} className='mt-2 text-sm font-semibold text-ink'>{problemText(field, errors[field.key])}</p>}
         </div>)}
         {state.published && <div><label htmlFor='record-amendment' className='font-semibold text-ink'>{t('amendmentReason')}</label>
           <p className='mt-1 text-sm text-muted'>{t('n4500CharactersTheOriginal')}</p>
@@ -198,7 +202,7 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
       </fieldset>
     </form> : state.published && <>
       <p className='text-sm text-muted'>{t('approvedOn', { date: new Date(state.published.published_at!).toLocaleString(timeLocale, { dateStyle: 'medium', timeStyle: 'short' }) })} · {state.published.language === 'de' ? 'Deutsch' : 'English'}</p>
-      <dl className='mt-6 space-y-6'>{clinicalFields.map(field => <div key={field.key}><dt className='font-semibold text-ink'>{field.label}</dt><dd className='mt-2 whitespace-pre-wrap break-words leading-7 text-secondary'>{state.published![field.key]}</dd></div>)}</dl>
+      <dl className='mt-6 space-y-6'>{clinicalFields.map(field => <div key={field.key}><dt className='font-semibold text-ink'>{t(`fields.${field.key}.label`)}</dt><dd className='mt-2 whitespace-pre-wrap break-words leading-7 text-secondary'>{state.published![field.key]}</dd></div>)}</dl>
       <div className='mt-6 flex flex-wrap gap-3'><button type='button' className={secondary} onClick={() => { setEditing(true); setAmendment(''); setReviewed(false); setNotice('') }}>{t('createAmendment')}</button>
         {consultationStatus !== 'ENDED' && <button type='button' className={secondary} disabled={Boolean(busy)} onClick={() => void reconcile()}>{busy === 'reconcile' ? t('confirming') : t('confirmCompletion')}</button>}</div>
     </>}

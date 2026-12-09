@@ -1,10 +1,11 @@
+/** Labels and hints are in messages (`recordEditor.fields.<key>`). */
 export const clinicalFields = [
-  { key: 'summary', label: 'Patient summary', max: 5000, hint: 'Explain the consultation and agreed next steps in language the patient understands.' },
-  { key: 'history', label: 'History', max: 10000, hint: 'Record the history discussed and relevant limitations.' },
-  { key: 'findings', label: 'Findings', max: 10000, hint: 'Record observed findings. State what could not be assessed remotely.' },
-  { key: 'assessment', label: 'Clinical assessment', max: 10000, hint: 'Record your assessment and any uncertainty.' },
-  { key: 'plan', label: 'Care plan', max: 10000, hint: 'Record the agreed treatment and follow-up. This summary does not issue an electronic prescription.' },
-  { key: 'safety_net', label: 'Safety and follow-up advice', max: 5000, hint: 'Record warning signs and when and where the patient should seek further help.' },
+  { key: 'summary', max: 5000 },
+  { key: 'history', max: 10000 },
+  { key: 'findings', max: 10000 },
+  { key: 'assessment', max: 10000 },
+  { key: 'plan', max: 10000 },
+  { key: 'safety_net', max: 5000 },
 ] as const
 export type ClinicalField = typeof clinicalFields[number]['key']
 export type RecordContent = Record<ClinicalField, string> & { language: 'en' | 'de' }
@@ -18,12 +19,14 @@ export const emptyRecord: RecordContent = { language: 'en', summary: '', history
 export function contentOf(record: PublishedClinicalRecord | null): RecordContent {
   return record ? Object.fromEntries(['language', ...clinicalFields.map(field => field.key)].map(key => [key, record[key as keyof RecordContent]])) as RecordContent : { ...emptyRecord }
 }
-export function recordErrors(content: RecordContent, publishing: boolean): Partial<Record<ClinicalField, string>> {
-  const errors: Partial<Record<ClinicalField, string>> = {}
+export type RecordProblem = 'required' | 'tooLong'
+/** Which fields stop a save or publication; the editor words each problem in the page language. */
+export function recordErrors(content: RecordContent, publishing: boolean): Partial<Record<ClinicalField, RecordProblem>> {
+  const errors: Partial<Record<ClinicalField, RecordProblem>> = {}
   for (const field of clinicalFields) {
     const value = content[field.key].trim()
-    if (publishing && !value) errors[field.key] = `${field.label} is required before publication.`
-    else if (value.length > field.max) errors[field.key] = `${field.label} must be ${field.max.toLocaleString('en')} characters or fewer.`
+    if (publishing && !value) errors[field.key] = 'required'
+    else if (value.length > field.max) errors[field.key] = 'tooLong'
   }
   return errors
 }
