@@ -32,10 +32,10 @@ const CODES: Record<string, string> = {
   EMAIL_ALREADY_VERIFIED: 'emailAlreadyVerified', EMAIL_VERIFICATION_LOCKED: 'codeSendLimit', LINK_REPLACED: 'linkReplaced',
   LINK_USED: 'linkUsed', LINK_EXPIRED: 'linkExpired', LINK_INVALID: 'linkInvalid', TOO_MANY_LOGIN_ATTEMPTS: 'tooManyLoginAttempts',
   ACCOUNT_NOT_ACTIVE: 'accountNotActive', EMAIL_VERIFICATION_PENDING: 'emailVerificationPending',
-  CLINICIAN_APPROVAL_REQUIRED: 'clinicianApprovalRequired', MFA_EMAIL_RESEND_FAILED: 'resendFailed',
+  CLINICIAN_APPROVAL_REQUIRED: 'clinicianApprovalRequired', MFA_EMAIL_RESEND_FAILED: 'resendFailed', MFA_PHONE_RESEND_FAILED: 'resendFailed',
   // Registration with an email that already has an account (no role is named).
   ACCOUNT_EXISTS: 'accountExists', USERNAME_TAKEN: 'usernameTaken', ROLE_NOT_AVAILABLE: 'roleNotAvailable',
-  EMAIL_VERIFICATION_FAILED: 'verificationResendFailed', EMAIL_VERIFICATION_NOT_PENDING: 'verificationNotPending',
+  EMAIL_VERIFICATION_FAILED: 'verificationResendFailed', EMAIL_VERIFICATION_NOT_PENDING: 'verificationNotPending', EMAIL_VERIFICATION_NOT_ALLOWED: 'verificationNotPending',
   SOCIAL_ACCOUNT_EXISTS: 'socialAccountExists', SOCIAL_EMAIL_MISMATCH: 'socialEmailMismatch',
   SOCIAL_IDENTITY_IN_USE: 'socialIdentityInUse', SOCIAL_TICKET_INVALID: 'socialTicketInvalid',
   // Practice sign-in, registration and invitations (API practice_auth / practices).
@@ -64,6 +64,9 @@ export function useAuthErrorMessage() {
     if (key === 'codeInvalid' && info.attemptsRemaining !== null) return t('codeInvalid', { count: info.attemptsRemaining })
     if (key === 'emailAlreadyVerified' && info.approvalPending) return t('emailAlreadyVerifiedApproval')
     if (key) return t(key, { wait: wait(info.retryAfter), count: info.attemptsRemaining ?? 0 })
+    // Other coded refusals (practice, booking, records) are translated from clientErrors.
+    const refusal = translateRefusal(info.code)
+    if (refusal) return refusal
     if (info.status === 401) return fallback === 'signIn' ? t('invalidCredentials') : t('sessionExpired')
     if (info.status === 429) return t('rateLimited', { wait: wait(info.retryAfter) })
     if (info.status === 503) return t('serviceUnavailable')
@@ -82,9 +85,6 @@ export function useApiErrorMessage() {
   return useCallback((error: unknown, englishDetail: string | null) => {
     const info = apiErrorInfo(error)
     if (info.code && CODES[info.code]) return describe(error)
-    // Refusals outside sign-in (practice, booking, records) are translated from clientErrors.
-    const refusal = translateRefusal(info.code)
-    if (refusal) return refusal
     if (info.status !== null && english && englishDetail) return englishDetail
     return describe(error)
   }, [describe, english])

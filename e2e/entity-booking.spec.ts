@@ -159,3 +159,14 @@ test('a time the calendar no longer offers is refused in German', async ({ page,
   await expect(page.getByRole('alert').filter({ hasText: 'Dieser Termin ist nicht mehr verfügbar. Bitte wählen Sie eine andere Uhrzeit.' })).toBeVisible()
   await expect(page.getByText('This appointment time is no longer available.')).toHaveCount(0)
 })
+
+test('a self-pay booking the patient has not confirmed is refused in German', async ({ page, context, baseURL }) => {
+  const refusal = { detail: { error_code: 'SELF_PAY_CONFIRMATION_REQUIRED', message: 'Confirm that this consultation is self-pay, or add your insurance, before booking.' } }
+  await prepare(context, { verification_required: false, coverage_type: 'SELF_PAY', entities: [] }, { appointmentStatus: 409, appointmentBody: refusal })
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
+  await page.goto(review)
+  await page.getByLabel('Ich habe meine synthetischen Buchungsdaten geprüft').check()
+  await page.getByRole('button', { name: 'Termin bestätigen', exact: true }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'dass Sie diese Sprechstunde selbst bezahlen' })).toBeVisible()
+  await expect(page.getByText('Confirm that this consultation is self-pay', { exact: false })).toHaveCount(0)
+})
