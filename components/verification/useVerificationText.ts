@@ -30,8 +30,8 @@ export function useVerificationText() {
     legal: (kind: string) => known('legal', kind, LEGAL_KIND_LABELS[kind] ?? kind),
     /** A label inside a sentence: English lower-cases it ("Read platform agreement"); German keeps its nouns. */
     inline: (label: string) => (german ? label : label.toLowerCase()),
-    /** German dates for German; English keeps the browser's own format. */
-    dateLocale: german ? 'de-DE' : undefined,
+    /** German dates for German; English writes the day first (en-GB), whatever the browser's language. */
+    dateLocale: german ? 'de-DE' : 'en-GB',
     status: (status: SubmissionStatus) => known('status', status, STATUS_LABELS[status]),
     document: (key: string, fallback: string) => known('document', key, fallback),
   }

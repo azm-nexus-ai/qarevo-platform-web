@@ -140,7 +140,7 @@ function DocumentAccessDialogContent({ documentTitle, documentKind = 'Document',
           <div><dt className='font-semibold text-secondary'>{t('formatAndSize')}</dt><dd className='mt-1 break-words text-ink'>{state.access.contentType} · {documentFileSize(state.access.fileSizeBytes)}</dd></div>
           <div><dt className='font-semibold text-secondary'>{t('uploadSource')}</dt><dd className='mt-1 text-ink'>{state.access.uploadedBy === 'patient' ? t('uploadedByPatient') : state.access.uploadedBy === 'care_team' ? t('uploadedByCareTeam') : t('uploadSourceUnavailable')}</dd></div>
         </dl>
-        <p className='my-4 text-sm leading-6 text-muted'>{t.rich('expiresAt', { time: new Date(state.access.expiresAt).toLocaleString(german ? 'de-DE' : undefined, { dateStyle: 'medium', timeStyle: 'short' }), stamp: chunks => <time dateTime={new Date(state.access.expiresAt).toISOString()}>{chunks}</time> })}</p>
+        <p className='my-4 text-sm leading-6 text-muted'>{t.rich('expiresAt', { time: new Date(state.access.expiresAt).toLocaleString(german ? 'de-DE' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }), stamp: chunks => <time dateTime={new Date(state.access.expiresAt).toISOString()}>{chunks}</time> })}</p>
         <a className='portal-button portal-button-primary q-button q-button-primary inline-flex min-h-11 max-w-full items-center justify-center rounded-xl px-4 py-2 text-center text-sm font-semibold' href={state.access.downloadUrl} target='_blank' rel='noopener noreferrer' referrerPolicy='no-referrer'
           onClick={event => {
             const action = originAction.current

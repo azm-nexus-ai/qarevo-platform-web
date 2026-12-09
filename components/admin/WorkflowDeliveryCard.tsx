@@ -10,6 +10,7 @@ import { usePortalAction } from '@/lib/portal-action'
 import { usePortalResource } from '@/lib/use-portal-resource'
 import { WORKFLOW_DELIVERY_PATH, WORKFLOW_DELIVERY_PAGE_SIZE, workflowDelivery, workflowDeliveryPath, workflowRetry } from '@/lib/workflow-delivery'
 import SupportReference from '@/components/ui/SupportReference'
+import { intlLocale } from '@/lib/intl-locale'
 
 const readScope = () => readAccountScope('admin')
 const subscribe = (changed: () => void) => {
@@ -26,7 +27,7 @@ export default function WorkflowDeliveryCard() {
 }
 
 function WorkflowDeliveryView({ scope, pathname }: Owner) {
-  const t = useTranslations('workflowDelivery'), dateLocale = useLocale().startsWith('de') ? 'de-DE' : undefined
+  const t = useTranslations('workflowDelivery'), dateLocale = intlLocale(useLocale())
   const captureAction = usePortalAction(), owner = useMemo(() => ({ scope, pathname }), [scope, pathname])
   const [page, setPage] = useState({ offset: 0, feedback: '', entered: false })
   const [permission, setPermission] = useState<boolean | null>(null)

@@ -6,6 +6,7 @@ import { apiPost, getApiErrorDetail } from '@/lib/api'
 import { readAccountScope } from '@/lib/account-storage'
 import { usePortalAction } from '@/lib/portal-action'
 import { usePortalResource } from '@/lib/use-portal-resource'
+import { intlLocale } from '@/lib/intl-locale'
 
 type Job = {
   event_id: string; record_id: string | null; revision: number | null
@@ -21,7 +22,7 @@ const path = '/api/v1/admin/clinical-notification-delivery'
 const pageSize = 25
 
 export default function ClinicalNotificationDeliveryCard() {
-  const t = useTranslations('noticeDelivery'), dateLocale = useLocale().startsWith('de') ? 'de-DE' : undefined
+  const t = useTranslations('noticeDelivery'), dateLocale = intlLocale(useLocale())
   const captureAction = usePortalAction()
   const renderedScope = readAccountScope('admin')
   const [offset, setOffset] = useState(0)

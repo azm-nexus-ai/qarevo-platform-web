@@ -4,8 +4,8 @@ import { useId, useMemo, useState, type FormEvent } from 'react'
 import { useLocale } from 'next-intl'
 import { useVerificationText } from './useVerificationText'
 
-/** German dates for German; English keeps the browser's own format. */
-const useDateLocale = () => (useLocale().startsWith('de') ? 'de-DE' : undefined)
+/** German dates for German; English writes the day first (en-GB), whatever the browser's language. */
+const useDateLocale = () => intlLocale(useLocale())
 import { apiGet, apiPost, apiUpload, getApiErrorDetail } from '@/lib/api'
 import { usePortalResource } from '@/lib/use-portal-resource'
 import { usePracticeAction } from '@/lib/use-practice-action'
@@ -18,6 +18,7 @@ import {
 import { PortalBadge, PortalButton, PortalCard } from '@/components/patient/PatientPortalPrimitives'
 import { FieldFeedback, ValidationSummary, focusValidation } from '@/components/ui/ValidationFeedback'
 import { ActionFeedback, PracticeReadState } from '@/components/practice/PracticeShared'
+import { intlLocale } from '@/lib/intl-locale'
 
 type Props = { base: string; entityKind: 'practice' | 'independent' }
 

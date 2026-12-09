@@ -8,6 +8,7 @@ import { ACCOUNT_CHANGED, readAccountScope } from '@/lib/account-storage'
 import { usePortalAction } from '@/lib/portal-action'
 import SupportReference from '@/components/ui/SupportReference'
 import { PortalBadge, PortalButton } from '@/components/patient/PatientPortalPrimitives'
+import { intlLocale } from '@/lib/intl-locale'
 
 type HistoryKind = 'access' | 'publication' | 'document'
 type ClinicalEvent = {
@@ -40,7 +41,7 @@ export default function ClinicalAccessAuditPanel() {
 }
 
 function ClinicalHistoryContent() {
-  const t = useTranslations('clinicalHistory'), dateLocale = useLocale().startsWith('de') ? 'de-DE' : undefined
+  const t = useTranslations('clinicalHistory'), dateLocale = intlLocale(useLocale())
   const displayId = (value: unknown) => typeof value === 'string' && uuidPattern.test(value) ? value : t('unavailable')
   const displayTime = (value: string | null | undefined) => value && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString(dateLocale) : t('timeUnavailable')
   const documentActionLabel = (value: unknown) => value === 'uploaded' ? t('docUploaded') : value === 'access_issued' ? t('docAccess') : value === 'removed' ? t('docRemoved') : t('docUnknown')

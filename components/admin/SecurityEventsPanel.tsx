@@ -8,6 +8,7 @@ import { ACCOUNT_CHANGED, readAccountScope } from '@/lib/account-storage'
 import { usePortalAction } from '@/lib/portal-action'
 import SupportReference from '@/components/ui/SupportReference'
 import { PortalBadge, PortalButton } from '@/components/patient/PatientPortalPrimitives'
+import { intlLocale } from '@/lib/intl-locale'
 
 /** Sign-ins and account security (API /admin/audit-logs/security-events): super and compliance admins only. */
 type SecurityEvent = {
@@ -34,7 +35,7 @@ export default function SecurityEventsPanel() {
 }
 
 function SecurityEventsContent() {
-  const t = useTranslations('securityEvents'), dateLocale = useLocale().startsWith('de') ? 'de-DE' : undefined
+  const t = useTranslations('securityEvents'), dateLocale = intlLocale(useLocale())
   const router = useRouter()
   const captureAction = usePortalAction()
   const [account, setAccount] = useState('')

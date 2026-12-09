@@ -1657,7 +1657,7 @@ function localDate(value: string, german: boolean) {
   return new Date(value).toLocaleDateString(german ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 function localDateTime(value: string, german: boolean) {
-  return new Date(value).toLocaleString(german ? 'de-DE' : undefined)
+  return new Date(value).toLocaleString(german ? 'de-DE' : 'en-GB')
 }
 function formatAuditEvent(eventType: string) {
   return eventType.toLowerCase().split('_').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ')

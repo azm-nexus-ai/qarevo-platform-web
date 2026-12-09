@@ -11,6 +11,7 @@ import { usePortalResource } from '@/lib/use-portal-resource'
 import { absenceRequest, TIME_OFF_PAGE_SIZE, TIME_OFF_STATUSES, timeOffPage, timeOffPath, timeOffRecord, timeOffReference, type TimeOff } from '@/lib/doctor-time-off'
 import { FieldFeedback, ValidationSummary, focusValidation } from '@/components/ui/ValidationFeedback'
 import SupportReference from '@/components/ui/SupportReference'
+import { intlLocale } from '@/lib/intl-locale'
 
 const readScope = () => readAccountScope('admin')
 const subscribe = (changed: () => void) => {
@@ -27,7 +28,7 @@ export default function DoctorTimeOffPanel({ providerId }: { providerId: string 
 }
 
 function TimeOffView({ providerId, scope, pathname }: { providerId: string; scope: string | null; pathname: string }) {
-  const t = useTranslations('doctorTimeOff'), dateLocale = useLocale().startsWith('de') ? 'de-DE' : undefined
+  const t = useTranslations('doctorTimeOff'), dateLocale = intlLocale(useLocale())
   const statusLabel = (status: keyof typeof STATUS_KEY) => t(`status.${STATUS_KEY[status]}`)
   const id = useId(), captureAction = usePortalAction()
   const [open, setOpen] = useState(false), [page, setPage] = useState({ offset: 0, status: '' })
