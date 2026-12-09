@@ -3129,8 +3129,8 @@
     "noShow": "No Show",
     "updating": "Updating…",
     "extra": {
-      "loadFailed": "Failed to fetch appointment details",
-      "statusFailed": "Failed to update status",
+      "loadFailed": "The appointment details could not be loaded.",
+      "statusFailed": "The appointment could not be changed.",
       "viewDraft": "View AI Draft",
       "viewIntake": "View Intake & AI Draft",
       "draftUnavailable": "AI draft status is temporarily unavailable. Your saved appointment and intake remain accessible; open intake to retry clinical review.",
@@ -3159,7 +3159,33 @@
         "referral": "Referral",
         "medicalDocument": "Medical document"
       }
-    }
+    },
+    "reference": "Reference {id}",
+    "actions": {
+      "title": "Change this appointment",
+      "recordNoShow": "Record no-show",
+      "noShowFrom": "You can record a no-show from {time}, once the appointment has started.",
+      "cancel": "Cancel appointment",
+      "complete": "To complete the appointment, finish and publish the visit record in the consultation workspace.",
+      "closed": "Status: {status}. This appointment can no longer be changed here.",
+      "cancelTitle": "Cancel this appointment?",
+      "cancelText": "The appointment with {patient} on {time} will be cancelled. The patient is notified and the time becomes free for other bookings.",
+      "reasonLabel": "Reason for the cancellation",
+      "reasonHint": "Saved with the appointment. Up to 500 characters.",
+      "reasonRequired": "Enter a reason for the cancellation.",
+      "cancelConfirm": "Cancel appointment",
+      "cancelling": "Cancelling…",
+      "keep": "Keep appointment",
+      "noShowTitle": "Record that {patient} did not attend?",
+      "noShowText": "Use this only if the patient did not come to the appointment on {time}. It cannot be undone here.",
+      "noShowConfirm": "Record no-show",
+      "recording": "Recording…",
+      "goBack": "Go back",
+      "cancelled": "The appointment is cancelled and the patient has been notified.",
+      "noShowRecorded": "The no-show is recorded."
+    },
+    "loadErrorTitle": "The appointment could not be loaded",
+    "retry": "Try again"
   },
   "doctorLabOrders": {
     "resultSelectedFromNotifications": "Result selected from notifications",
@@ -7430,7 +7456,13 @@
     "documentNotShareable": "Only documents you uploaded yourself can be shared with an appointment.",
     "appointmentDocumentsClosed": "Documents can be shared until the appointment ends.",
     "appointmentDocumentLimit": "Share at most 10 documents with one appointment.",
-    "documentAccessUnrecorded": "Access to this document could not be recorded. Please try again."
+    "documentAccessUnrecorded": "Access to this document could not be recorded. Please try again.",
+    "appointmentCompletesInWorkspace": "Complete the visit in the consultation workspace once the record is published.",
+    "cancellationReasonRequired": "Enter a reason for the cancellation.",
+    "appointmentNotChangeable": "This appointment can no longer be changed: it is no longer scheduled, or the consultation has already started.",
+    "noShowTooEarly": "A no-show can be recorded once the appointment has started.",
+    "patientJoinedVideo": "The patient joined the video room, so this appointment cannot be recorded as a no-show.",
+    "appointmentStatusNotAllowed": "An appointment can be cancelled or marked as a no-show here."
   },
   "intakeAnswers": {
     "fields": {

@@ -166,6 +166,9 @@ export const REFUSAL_CODES: Readonly<Record<string, string>> = {
   APPOINTMENT_DOCUMENTS_DISABLED: 'appointmentDocumentsDisabled', DOCUMENT_NOT_SHAREABLE: 'documentNotShareable',
   APPOINTMENT_DOCUMENTS_CLOSED: 'appointmentDocumentsClosed', APPOINTMENT_DOCUMENT_LIMIT: 'appointmentDocumentLimit',
   DOCUMENT_ACCESS_UNRECORDED: 'documentAccessUnrecorded',
+  APPOINTMENT_COMPLETES_IN_WORKSPACE: 'appointmentCompletesInWorkspace', CANCELLATION_REASON_REQUIRED: 'cancellationReasonRequired',
+  APPOINTMENT_NOT_CHANGEABLE: 'appointmentNotChangeable', NO_SHOW_TOO_EARLY: 'noShowTooEarly', PATIENT_JOINED_VIDEO: 'patientJoinedVideo',
+  APPOINTMENT_STATUS_NOT_ALLOWED: 'appointmentStatusNotAllowed',
 }
 
 type Translate = (key: string) => string

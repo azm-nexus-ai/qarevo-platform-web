@@ -1346,12 +1346,15 @@ export async function getDoctorAppointment(appointmentId: string): Promise<Docto
     return apiGet<DoctorAppointmentDetail>(`/api/v1/doctor/appointments/${appointmentId}`);
 }
 
+/** Cancels (a reason is required) or records a no-show; completion happens in the consultation workspace. */
 export async function updateDoctorAppointmentStatus(
     appointmentId: string,
-    status: string,
+    status: 'CANCELLED' | 'NO_SHOW',
+    reason?: string,
 ): Promise<DoctorAppointmentDetail> {
-    return apiPut<DoctorAppointmentDetail, { status: string }>(`/api/v1/doctor/appointments/${appointmentId}/status`, {
+    return apiPut<DoctorAppointmentDetail, { status: string; reason?: string }>(`/api/v1/doctor/appointments/${appointmentId}/status`, {
         status,
+        ...(reason ? { reason } : {}),
     });
 }
 

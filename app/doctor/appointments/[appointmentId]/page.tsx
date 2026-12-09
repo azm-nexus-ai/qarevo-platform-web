@@ -1,31 +1,51 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
-import { getApiErrorDetail } from '@/lib/api'
+import { useLocale, useNow, useTranslations } from 'next-intl'
 import '@/components/doctor/doctor-clinical.css'
 import AppointmentSharedDocuments from '@/components/doctor/AppointmentSharedDocuments'
+import ClinicalStatusBadge from '@/components/ui/ClinicalStatusBadge'
+import ConfirmDialog from '@/components/ui/ConfirmDialog'
+import { PortalBadge } from '@/components/patient/PatientPortalPrimitives'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import {
   clearPortalSession,
+  getApiErrorDetail,
   getDoctorAppointment,
   isAuthError,
   readSessionMarker,
   updateDoctorAppointmentStatus,
   type DoctorAppointmentDetail,
 } from '@/lib/api'
+import { appointmentStatusKey } from '@/lib/appointment-status'
+
+/** Statuses a clinician can still cancel or record as a no-show; the API applies the same rule. */
+const CHANGEABLE = new Set(['BOOKED', 'SCHEDULED', 'CONFIRMED'])
+const REASON_LIMIT = 500
+
+type Action = 'cancel' | 'noShow'
 
 export default function AppointmentDetailPage() {
-  const t = useTranslations('doctorAppointment');
+  const t = useTranslations('doctorAppointment')
+  const tStatus = useTranslations('appointmentStatus')
+  const locale = useLocale(), dateLocale = locale.startsWith('de') ? 'de-DE' : 'en-GB'
+  const now = useNow({ updateInterval: 30_000 })
   const router = useRouter()
   const params = useParams()
   const appointmentId = params.appointmentId as string
+  const reasonId = useId()
 
   const [appointmentData, setAppointmentData] = useState<DoctorAppointmentDetail | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [updatingStatus, setUpdatingStatus] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [reload, setReload] = useState(0)
+  const [action, setAction] = useState<Action | null>(null)
+  const [reason, setReason] = useState('')
+  const [reasonMissing, setReasonMissing] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [actionError, setActionError] = useState('')
+  const [notice, setNotice] = useState('')
 
   useEffect(() => {
     if (!readSessionMarker()) {
@@ -39,14 +59,14 @@ export default function AppointmentDetailPage() {
     async function fetchAppointment() {
       try {
         const data = await getDoctorAppointment(appointmentId)
-        if (!cancelled) setAppointmentData(data)
+        if (!cancelled) { setAppointmentData(data); setLoadError(null) }
       } catch (err) {
         if (isAuthError(err)) {
           clearPortalSession()
           router.replace('/auth/doctor/login')
           return
         }
-        setError(getApiErrorDetail(err) || t('extra.loadFailed'))
+        if (!cancelled) setLoadError(getApiErrorDetail(err) || t('extra.loadFailed'))
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -57,33 +77,44 @@ export default function AppointmentDetailPage() {
     return () => {
       cancelled = true
     }
-  }, [appointmentId, router, t])
+  }, [appointmentId, reload, router, t])
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    })
+  const formatDate = (dateString: string) => new Date(dateString).toLocaleString(dateLocale, { dateStyle: 'medium', timeStyle: 'short' })
+  const statusLabel = (status: string | null | undefined) => {
+    const key = appointmentStatusKey(status)
+    return key ? tStatus(key) : status?.replaceAll('_', ' ') || tStatus('unavailable')
   }
 
-  const handleStatusUpdate = async (newStatus: string) => {
-    setUpdatingStatus(true)
+  const openAction = (next: Action) => {
+    setAction(next); setReason(''); setReasonMissing(false); setActionError(''); setNotice('')
+  }
+  const closeAction = () => { if (!busy) setAction(null) }
+
+  const confirmAction = async () => {
+    if (!action || busy) return
+    const text = reason.split(/\s+/).filter(Boolean).join(' ')
+    if (action === 'cancel' && !text) {
+      setReasonMissing(true)
+      document.getElementById(reasonId)?.focus()
+      return
+    }
+    setBusy(true); setActionError('')
     try {
-      const data = await updateDoctorAppointmentStatus(appointmentId, newStatus)
+      const data = action === 'cancel'
+        ? await updateDoctorAppointmentStatus(appointmentId, 'CANCELLED', text)
+        : await updateDoctorAppointmentStatus(appointmentId, 'NO_SHOW')
       setAppointmentData(data)
-      setError(null)
+      setNotice(action === 'cancel' ? t('actions.cancelled') : t('actions.noShowRecorded'))
+      setAction(null)
     } catch (err) {
       if (isAuthError(err)) {
         clearPortalSession()
         router.replace('/auth/doctor/login')
         return
       }
-      setError(getApiErrorDetail(err) || t('extra.statusFailed'))
+      setActionError(getApiErrorDetail(err) || t('extra.statusFailed'))
     } finally {
-      setUpdatingStatus(false)
+      setBusy(false)
     }
   }
 
@@ -105,47 +136,53 @@ export default function AppointmentDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
+      <div className="flex items-center justify-center h-64" role="status">
         <div className="text-muted">{t('loadingAppointmentDetails')}</div>
       </div>
     )
   }
 
-  if (error) {
+  if (loadError || !appointmentData) {
     return (
-      <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-        <div className="text-red-800">Error: {error}</div>
-        <button
-          onClick={handleBack}
-          className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
-        >
-          {t('backToAppointments')}
-        </button>
-      </div>
+      <section role="alert" aria-labelledby="appointment-load-error" className="rounded-2xl border border-theme bg-surface p-6">
+        <h1 id="appointment-load-error" className="m-0 text-xl font-semibold text-ink">{t('loadErrorTitle')}</h1>
+        <p className="mt-2 text-[var(--danger)] [overflow-wrap:anywhere]">{loadError || t('extra.loadFailed')}</p>
+        <div className="clinical-actions mt-4">
+          <button type="button" className="clinical-action clinical-action--primary" onClick={() => { setLoading(true); setLoadError(null); setReload(value => value + 1) }}>
+            {t('retry')}
+          </button>
+          <button type="button" className="clinical-action" onClick={handleBack}>{t('backToAppointments')}</button>
+        </div>
+      </section>
     )
   }
 
-  if (!appointmentData) return null
+  const status = (appointmentData.status || '').trim().toUpperCase()
+  const changeable = CHANGEABLE.has(status)
+  const started = new Date(appointmentData.start_at).getTime() <= now.getTime()
+  const initials = appointmentData.patient_name.split(/\s+/).filter(Boolean).map(part => part[0]).join('').slice(0, 3).toUpperCase()
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
-        <div className="flex items-center space-x-4 flex-1 min-w-0">
+        <div className="flex items-center gap-4 flex-1 min-w-0">
           <button
+            type="button"
             onClick={handleBack}
             className="p-2 hover:bg-surface-subtle rounded-lg transition-colors flex-shrink-0"
           >
             {t('back')}
           </button>
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold text-ink truncate">{t('appointmentDetails')}</h1>
-            <p className="text-muted mt-1 text-sm truncate">ID: {appointmentData.appointment_id}</p>
+            <h1 className="text-2xl font-bold text-ink [overflow-wrap:anywhere]">{t('appointmentDetails')}</h1>
+            <p className="text-muted mt-1 text-sm [overflow-wrap:anywhere]">{t('reference', { id: appointmentData.appointment_id })}</p>
           </div>
         </div>
-        <div className="flex items-center space-x-3 flex-shrink-0">
+        <div className="clinical-actions">
           {appointmentData.consultation_id && (
             <button
+              type="button"
               onClick={handleGoToConsultation}
               className="clinical-action clinical-action--primary"
             >
@@ -154,6 +191,7 @@ export default function AppointmentDetailPage() {
           )}
           {appointmentData.episode_id && (
             <button
+              type="button"
               onClick={handleGoToEpisode}
               className="clinical-action clinical-action--ai"
             >
@@ -166,22 +204,20 @@ export default function AppointmentDetailPage() {
       {appointmentData.ai_available === false && <p className="clinical-info" role="status">{t('extra.draftUnavailable')}</p>}
       {appointmentData.clinical_context_available === false && <p className="clinical-info" role="status">{t('extra.contextUnchecked')}</p>}
       {/* Patient Information */}
-      <div className="bg-surface rounded-lg shadow-sm border border-theme">
+      <section aria-labelledby="appointment-patient" className="bg-surface rounded-lg shadow-sm border border-theme">
         <div className="p-6 border-b border-theme">
-          <h3 className="text-lg font-semibold text-ink">{t('patientInformation')}</h3>
+          <h2 id="appointment-patient" className="text-lg font-semibold text-ink">{t('patientInformation')}</h2>
         </div>
         <div className="p-6">
-          <div className="flex items-start space-x-4 flex-col sm:flex-row">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
-              <span className="text-blue-600 font-bold text-xl">
-                {appointmentData.patient_name.split(' ').map(n => n[0]).join('').toUpperCase()}
-              </span>
+          <div className="flex items-start gap-4 flex-col sm:flex-row">
+            <div aria-hidden className="w-16 h-16 flex-shrink-0 rounded-full flex items-center justify-center bg-[var(--primary-soft)] text-[var(--link)]">
+              <span className="font-bold text-xl">{initials}</span>
             </div>
-            <div className="flex-1">
-              <h4 className="text-xl font-semibold text-ink truncate">{appointmentData.patient_name}</h4>
+            <div className="flex-1 min-w-0">
+              <p className="text-xl font-semibold text-ink [overflow-wrap:anywhere]">{appointmentData.patient_name}</p>
               <div className="mt-2 space-y-1">
                 {appointmentData.patient_email && (
-                  <p className="text-sm text-secondary">
+                  <p className="text-sm text-secondary [overflow-wrap:anywhere]">
                     <span className="font-medium">{t('email')}</span> {appointmentData.patient_email}
                   </p>
                 )}
@@ -190,77 +226,73 @@ export default function AppointmentDetailPage() {
                     <span className="font-medium">{t('phone')}</span> {appointmentData.patient_phone}
                   </p>
                 )}
-                <p className="text-sm text-secondary">
+                <p className="text-sm text-secondary [overflow-wrap:anywhere]">
                   <span className="font-medium">{t('patientId')}</span> {appointmentData.patient_id}
                 </p>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Appointment Details */}
-      <div className="bg-surface rounded-lg shadow-sm border border-theme">
+      <section aria-labelledby="appointment-facts" className="bg-surface rounded-lg shadow-sm border border-theme">
         <div className="p-6 border-b border-theme">
-          <h3 className="text-lg font-semibold text-ink">{t('appointmentDetails')}</h3>
+          <h2 id="appointment-facts" className="text-lg font-semibold text-ink">{t('appointmentDetails')}</h2>
         </div>
         <div className="p-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <dl className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <p className="text-sm font-medium text-secondary">{t('status')}</p>
-              <p className="mt-1 text-ink">{appointmentData.status.replace('_', ' ').toUpperCase()}</p>
+              <dt className="text-sm font-medium text-secondary">{t('status')}</dt>
+              <dd className="mt-1"><ClinicalStatusBadge status={appointmentData.status} domain="appointment" label={statusLabel(appointmentData.status)} /></dd>
             </div>
             <div>
-              <p className="text-sm font-medium text-secondary">{t('consultationModality')}</p>
-              <p className="mt-1 text-ink">{appointmentData.consultation_modality || t('extra.notSpecified')}</p>
+              <dt className="text-sm font-medium text-secondary">{t('consultationModality')}</dt>
+              <dd className="mt-1 text-ink">{appointmentData.consultation_modality || t('extra.notSpecified')}</dd>
             </div>
             <div>
-              <p className="text-sm font-medium text-secondary">{t('startTime')}</p>
-              <p className="mt-1 text-ink">{formatDate(appointmentData.start_at)}</p>
+              <dt className="text-sm font-medium text-secondary">{t('startTime')}</dt>
+              <dd className="mt-1 text-ink">{formatDate(appointmentData.start_at)}</dd>
             </div>
             <div>
-              <p className="text-sm font-medium text-secondary">{t('endTime')}</p>
-              <p className="mt-1 text-ink">{formatDate(appointmentData.end_at)}</p>
+              <dt className="text-sm font-medium text-secondary">{t('endTime')}</dt>
+              <dd className="mt-1 text-ink">{formatDate(appointmentData.end_at)}</dd>
             </div>
             <div>
-              <p className="text-sm font-medium text-secondary">{t('consultationId')}</p>
-              <p className="mt-1 text-ink">{appointmentData.consultation_id || t('extra.none')}</p>
+              <dt className="text-sm font-medium text-secondary">{t('consultationId')}</dt>
+              <dd className="mt-1 text-ink [overflow-wrap:anywhere]">{appointmentData.consultation_id || t('extra.none')}</dd>
             </div>
             <div>
-              <p className="text-sm font-medium text-secondary">{t('consultationStatus')}</p>
-              <p className="mt-1 text-ink">{appointmentData.consultation_status || t('extra.none')}</p>
+              <dt className="text-sm font-medium text-secondary">{t('consultationStatus')}</dt>
+              <dd className="mt-1">{appointmentData.consultation_status ? <ClinicalStatusBadge status={appointmentData.consultation_status} domain="consultation" /> : <span className="text-ink">{t('extra.none')}</span>}</dd>
             </div>
             <div>
-              <p className="text-sm font-medium text-secondary">{t('createdAt')}</p>
-              <p className="mt-1 text-ink">{formatDate(appointmentData.created_at)}</p>
+              <dt className="text-sm font-medium text-secondary">{t('createdAt')}</dt>
+              <dd className="mt-1 text-ink">{formatDate(appointmentData.created_at)}</dd>
             </div>
             {appointmentData.cancelled_at && (
               <div>
-                <p className="text-sm font-medium text-secondary">{t('cancelledAt')}</p>
-                <p className="mt-1 text-ink">{formatDate(appointmentData.cancelled_at)}</p>
+                <dt className="text-sm font-medium text-secondary">{t('cancelledAt')}</dt>
+                <dd className="mt-1 text-ink">{formatDate(appointmentData.cancelled_at)}</dd>
               </div>
             )}
-          </div>
-          {appointmentData.status.toLowerCase() === 'cancelled' && appointmentData.cancellation_reason && (
+          </dl>
+          {status === 'CANCELLED' && appointmentData.cancellation_reason && (
             <div className="mt-6 pt-6 border-t border-theme">
               <p className="text-sm font-medium text-secondary">{t('cancellationReason')}</p>
-              <p className="mt-1 text-ink">{appointmentData.cancellation_reason}</p>
+              <p className="mt-1 text-ink [overflow-wrap:anywhere]">{appointmentData.cancellation_reason}</p>
             </div>
           )}
         </div>
-      </div>
+      </section>
 
       {/* Patient Intake Information */}
       {appointmentData.episode_id && (
-        <div className="bg-surface rounded-lg shadow-sm border border-theme">
+        <section aria-labelledby="appointment-intake" className="bg-surface rounded-lg shadow-sm border border-theme">
           <div className="p-6 border-b border-theme">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-ink">{t('patientIntakeInformation')}</h3>
-              {appointmentData.ai_draft_ready && (
-                <span className="px-3 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-full">
-                  {t('aiDraftReady')}
-                </span>
-              )}
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <h2 id="appointment-intake" className="text-lg font-semibold text-ink">{t('patientIntakeInformation')}</h2>
+              {appointmentData.ai_draft_ready && <PortalBadge tone="success">{t('aiDraftReady')}</PortalBadge>}
             </div>
           </div>
           <div className="p-6">
@@ -268,7 +300,7 @@ export default function AppointmentDetailPage() {
               <div className="space-y-4">
                 <div>
                   <p className="text-sm font-medium text-secondary">{t('chiefComplaint')}</p>
-                  <p className="mt-1 text-ink">{appointmentData.chief_complaint}</p>
+                  <p className="mt-1 text-ink [overflow-wrap:anywhere]">{appointmentData.chief_complaint}</p>
                 </div>
                 {appointmentData.intake_submitted_at && (
                   <div>
@@ -278,6 +310,7 @@ export default function AppointmentDetailPage() {
                 )}
                 <div className="pt-4 border-t border-theme">
                   <button
+                    type="button"
                     onClick={handleGoToEpisode}
                     className="clinical-action clinical-action--ai"
                   >
@@ -291,35 +324,86 @@ export default function AppointmentDetailPage() {
               </div>
             )}
           </div>
-        </div>
+        </section>
       )}
 
       <AppointmentSharedDocuments appointmentId={appointmentId} />
 
-      {/* Status Update */}
-      <div className="bg-surface rounded-lg shadow-sm border border-theme">
+      {/* Cancel or record a no-show; completion happens in the consultation workspace. */}
+      <section aria-labelledby="appointment-actions" className="bg-surface rounded-lg shadow-sm border border-theme">
         <div className="p-6 border-b border-theme">
-          <h3 className="text-lg font-semibold text-ink">{t('updateStatus')}</h3>
+          <h2 id="appointment-actions" tabIndex={-1} className="text-lg font-semibold text-ink outline-none">{t('actions.title')}</h2>
         </div>
-        <div className="p-6">
-          <div className="flex items-center space-x-4 flex-col sm:flex-row w-full">
-            <select
-              value={appointmentData.status}
-              onChange={(e) => handleStatusUpdate(e.target.value)}
-              disabled={updatingStatus}
-              className="px-4 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 w-full sm:w-auto"
-            >
-              <option value="booked">{t('booked')}</option>
-              <option value="completed">{t('completed')}</option>
-              <option value="cancelled">{t('cancelled')}</option>
-              <option value="no_show">{t('noShow')}</option>
-            </select>
-            {updatingStatus && (
-              <span className="text-sm text-muted">{t('updating')}</span>
-            )}
-          </div>
+        <div className="p-6 space-y-4">
+          {changeable ? (
+            <>
+              <div className="clinical-actions">
+                {started && (
+                  <button type="button" className="clinical-action" onClick={() => openAction('noShow')}>
+                    {t('actions.recordNoShow')}
+                  </button>
+                )}
+                <button type="button" className="clinical-action clinical-action--danger" onClick={() => openAction('cancel')}>
+                  {t('actions.cancel')}
+                </button>
+              </div>
+              {!started && <p className="text-sm text-secondary">{t('actions.noShowFrom', { time: formatDate(appointmentData.start_at) })}</p>}
+              <p className="text-sm text-secondary">{t('actions.complete')}</p>
+            </>
+          ) : (
+            <p className="text-sm text-secondary">{t('actions.closed', { status: statusLabel(appointmentData.status) })}</p>
+          )}
+          <p role="status" className={notice ? 'clinical-info m-0' : 'sr-only'}>{notice}</p>
         </div>
-      </div>
+      </section>
+
+      {action === 'cancel' && (
+        <ConfirmDialog
+          title={t('actions.cancelTitle')}
+          tone="danger"
+          busy={busy}
+          error={actionError}
+          confirmLabel={t('actions.cancelConfirm')}
+          busyLabel={t('actions.cancelling')}
+          cancelLabel={t('actions.keep')}
+          fallbackId="appointment-actions"
+          onConfirm={confirmAction}
+          onCancel={closeAction}
+          fields={<>
+            <label htmlFor={reasonId} className="block font-medium text-ink">{t('actions.reasonLabel')}</label>
+            <textarea
+              id={reasonId}
+              value={reason}
+              maxLength={REASON_LIMIT}
+              required
+              aria-invalid={reasonMissing || undefined}
+              aria-describedby={`${reasonId}-hint${reasonMissing ? ` ${reasonId}-error` : ''}`}
+              onChange={event => { setReason(event.target.value); if (reasonMissing && event.target.value.trim()) setReasonMissing(false) }}
+              className="mt-2 min-h-24 w-full rounded-xl border border-theme bg-surface-subtle p-3 text-ink"
+            />
+            <p id={`${reasonId}-hint`} className="m-0 mt-1 text-sm text-muted">{t('actions.reasonHint')}</p>
+            {reasonMissing && <p id={`${reasonId}-error`} className="m-0 mt-1 text-sm text-[var(--danger)]">{t('actions.reasonRequired')}</p>}
+          </>}
+        >
+          {t('actions.cancelText', { patient: appointmentData.patient_name, time: formatDate(appointmentData.start_at) })}
+        </ConfirmDialog>
+      )}
+
+      {action === 'noShow' && (
+        <ConfirmDialog
+          title={t('actions.noShowTitle', { patient: appointmentData.patient_name })}
+          busy={busy}
+          error={actionError}
+          confirmLabel={t('actions.noShowConfirm')}
+          busyLabel={t('actions.recording')}
+          cancelLabel={t('actions.goBack')}
+          fallbackId="appointment-actions"
+          onConfirm={confirmAction}
+          onCancel={closeAction}
+        >
+          {t('actions.noShowText', { time: formatDate(appointmentData.start_at) })}
+        </ConfirmDialog>
+      )}
     </div>
   )
 }

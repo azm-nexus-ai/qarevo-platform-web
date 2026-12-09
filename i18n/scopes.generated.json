@@ -63,6 +63,7 @@
     "doctor": [
       "accountMenu",
       "accountSecurity",
+      "appointmentStatus",
       "authErrors",
       "clinicalRecordsView",
       "clinicalStatus",

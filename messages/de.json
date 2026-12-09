@@ -3129,15 +3129,15 @@
     "noShow": "Nicht erschienen",
     "updating": "Wird aktualisiert…",
     "extra": {
-      "loadFailed": "Termindetails konnten nicht geladen werden",
-      "statusFailed": "Status konnte nicht aktualisiert werden",
+      "loadFailed": "Die Termindetails konnten nicht geladen werden.",
+      "statusFailed": "Der Termin konnte nicht geändert werden.",
       "viewDraft": "KI-Entwurf anzeigen",
       "viewIntake": "Anamnese und KI-Entwurf anzeigen",
       "draftUnavailable": "Der Status des KI-Entwurfs ist vorübergehend nicht verfügbar. Termin und Anamnese bleiben zugänglich; öffnen Sie die Anamnese, um die Prüfung erneut zu starten.",
       "contextUnchecked": "Der klinische Kontext konnte nicht geprüft werden. Der Termin bleibt gespeichert; öffnen Sie die Anamnese, um es erneut zu versuchen.",
       "notSpecified": "Nicht angegeben",
       "none": "Keine",
-      "noIntakeInformationAvailableClick": "Keine Angaben aus der Aufnahme verfügbar. Klicken Sie auf „Aufnahme und KI-Entwurf ansehen“, um alle Details des Behandlungsfalls zu sehen."
+      "noIntakeInformationAvailableClick": "Keine Angaben aus der Anamnese verfügbar. Öffnen Sie „Anamnese und KI-Entwurf anzeigen“, um alle Details des Behandlungsfalls zu sehen."
     },
     "documents": {
       "title": "Für diesen Termin geteilte Dokumente",
@@ -3159,7 +3159,33 @@
         "referral": "Überweisung",
         "medicalDocument": "Medizinisches Dokument"
       }
-    }
+    },
+    "reference": "Referenz {id}",
+    "actions": {
+      "title": "Termin ändern",
+      "recordNoShow": "Nichterscheinen erfassen",
+      "noShowFrom": "Ein Nichterscheinen können Sie ab {time} erfassen, sobald der Termin begonnen hat.",
+      "cancel": "Termin absagen",
+      "complete": "Um den Termin abzuschließen, schließen Sie die Dokumentation im Sprechstunden-Arbeitsbereich ab und veröffentlichen Sie sie.",
+      "closed": "Status: {status}. Dieser Termin kann hier nicht mehr geändert werden.",
+      "cancelTitle": "Diesen Termin absagen?",
+      "cancelText": "Der Termin mit {patient} am {time} wird abgesagt. Die Patientin oder der Patient wird benachrichtigt, und die Zeit wird für andere Buchungen frei.",
+      "reasonLabel": "Grund der Absage",
+      "reasonHint": "Wird mit dem Termin gespeichert. Bis zu 500 Zeichen.",
+      "reasonRequired": "Geben Sie einen Grund für die Absage an.",
+      "cancelConfirm": "Termin absagen",
+      "cancelling": "Wird abgesagt …",
+      "keep": "Termin behalten",
+      "noShowTitle": "Erfassen, dass {patient} nicht erschienen ist?",
+      "noShowText": "Nutzen Sie dies nur, wenn die Person nicht zum Termin am {time} erschienen ist. Dies lässt sich hier nicht rückgängig machen.",
+      "noShowConfirm": "Nichterscheinen erfassen",
+      "recording": "Wird erfasst …",
+      "goBack": "Zurück",
+      "cancelled": "Der Termin ist abgesagt, und die Patientin oder der Patient wurde benachrichtigt.",
+      "noShowRecorded": "Das Nichterscheinen ist erfasst."
+    },
+    "loadErrorTitle": "Der Termin konnte nicht geladen werden",
+    "retry": "Erneut versuchen"
   },
   "doctorLabOrders": {
     "resultSelectedFromNotifications": "Aus Benachrichtigungen gewählter Befund",
@@ -7430,7 +7456,13 @@
     "documentNotShareable": "Nur Dokumente, die Sie selbst hochgeladen haben, können mit einem Termin geteilt werden.",
     "appointmentDocumentsClosed": "Dokumente können bis zum Ende des Termins geteilt werden.",
     "appointmentDocumentLimit": "Teilen Sie höchstens 10 Dokumente mit einem Termin.",
-    "documentAccessUnrecorded": "Der Zugriff auf dieses Dokument konnte nicht protokolliert werden. Bitte versuchen Sie es erneut."
+    "documentAccessUnrecorded": "Der Zugriff auf dieses Dokument konnte nicht protokolliert werden. Bitte versuchen Sie es erneut.",
+    "appointmentCompletesInWorkspace": "Schließen Sie den Besuch im Sprechstunden-Arbeitsbereich ab, sobald die Dokumentation veröffentlicht ist.",
+    "cancellationReasonRequired": "Geben Sie einen Grund für die Absage an.",
+    "appointmentNotChangeable": "Dieser Termin kann nicht mehr geändert werden: Er ist nicht mehr geplant oder die Sprechstunde hat bereits begonnen.",
+    "noShowTooEarly": "Ein Nichterscheinen kann erst ab Terminbeginn erfasst werden.",
+    "patientJoinedVideo": "Die Patientin oder der Patient war im Videoraum. Der Termin kann daher nicht als nicht wahrgenommen erfasst werden.",
+    "appointmentStatusNotAllowed": "Hier kann ein Termin abgesagt oder als nicht wahrgenommen erfasst werden."
   },
   "intakeAnswers": {
     "fields": {
