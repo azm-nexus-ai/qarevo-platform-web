@@ -80,32 +80,15 @@ export default function ConsultationDetailPage() {
     router.push('/doctor/workspace')
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-muted">{t('loading')}</div>
-      </div>
-    )
-  }
+  const consultation = !loading && !error ? consultationData?.consultation ?? null : null
+  const canJoinVideo = Boolean(consultation && consultationData?.can_join_video)
 
-  if (error) {
-    return (
-      <div role="alert" className="rounded-2xl border border-theme bg-surface-subtle p-5 text-ink">
-        <p>{error}</p>
-        <button type="button" onClick={handleBack} className="clinical-action mt-4">
-          {t('backToWorkspace')}
-        </button>
-      </div>
-    )
-  }
-
-  if (!consultationData) return null
-
-  const { consultation, can_join_video } = consultationData
-
+  // One tree for loading and ready, so the patient navigator stays mounted while the next patient
+  // loads: a shortcut pressed then (D for documentation) is not lost.
   return (
     <div className="space-y-6">
       {/* Header */}
+      {consultation ? (
       <div className="flex items-start justify-between flex-wrap gap-4">
         <div className="flex items-center space-x-4">
           <button type="button" onClick={handleBack} className="clinical-action">
@@ -117,7 +100,7 @@ export default function ConsultationDetailPage() {
           </div>
         </div>
         <div className="flex items-center space-x-3">
-          {can_join_video && (
+          {canJoinVideo && (
             <button
               onClick={handleJoinVideo}
               className="clinical-action clinical-action--primary"
@@ -128,9 +111,22 @@ export default function ConsultationDetailPage() {
           {consultation.episode_id && <button type="button" className="clinical-action clinical-action--ai" onClick={()=>router.push(`/doctor/episodes/${consultation.episode_id}`)}>{t('viewIntake')}</button>}
         </div>
       </div>
+      ) : null}
 
-      <ConsultationNavigator consultationId={consultationId} onJoinVideo={can_join_video ? handleJoinVideo : null} documentationId="clinical-record" />
+      {error ? null : <ConsultationNavigator consultationId={consultationId} onJoinVideo={canJoinVideo ? handleJoinVideo : null} documentationId="clinical-record" />}
 
+      {loading ? (
+        <div className="flex items-center justify-center h-64">
+          <div className="text-muted">{t('loading')}</div>
+        </div>
+      ) : error ? (
+        <div role="alert" className="rounded-2xl border border-theme bg-surface-subtle p-5 text-ink">
+          <p>{error}</p>
+          <button type="button" onClick={handleBack} className="clinical-action mt-4">
+            {t('backToWorkspace')}
+          </button>
+        </div>
+      ) : consultation ? <>
       <CaseStatusLine consultationStatus={consultation.status} record={recordStage} />
 
       {/* Patient Information */}
@@ -209,6 +205,7 @@ export default function ConsultationDetailPage() {
       <ClinicalRecordEditor key={consultationId} consultationId={consultationId} consultationStatus={consultation.status}
         onPublished={async () => { setConsultationData(await getDoctorConsultation(consultationId)) }} onStage={setRecordStage} />
       <div className="mt-6"><WorkCertificates consultationId={consultationId} started={['STARTED', 'COMPLETED', 'ENDED'].includes(String(consultation.status).toUpperCase())} /></div>
+      </> : null}
     </div>
   )
 }

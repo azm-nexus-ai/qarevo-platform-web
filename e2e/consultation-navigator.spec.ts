@@ -67,6 +67,23 @@ test('the physician moves to the next, previous and longest-waiting patient with
   await expect(page.locator('#record-language')).toBeFocused()
 })
 
+test('pressing D right after moving to the next patient, while that patient still loads, focuses the documentation', async ({ page, context }) => {
+  await prepare(context)
+  let release = () => {}
+  const loaded = new Promise<void>(resolve => { release = resolve })
+  await context.route(`**/api/v1/doctor/workspace/${ids.third}`, async route => { await loaded; return route.fallback() })
+  await page.goto(`/doctor/workspace/${ids.second}`)
+  await expect(navigator(page).getByRole('heading', { name: 'Patient 2 of 3 today' })).toBeVisible()
+  await page.locator('body').press('w')
+  await expect(page).toHaveURL(new RegExp(`/doctor/workspace/${ids.third}$`))
+  // The patient's details are still loading; the navigator is already there and takes the key.
+  await expect(page.getByText('Loading consultation details…')).toBeVisible()
+  await expect(navigator(page).getByRole('heading', { name: 'Patient 3 of 3 today' })).toBeVisible()
+  await page.locator('body').press('d')
+  release()
+  await expect(page.locator('#record-language')).toBeFocused()
+})
+
 test('pressing D while the documentation is still loading focuses it once it appears', async ({ page, context }) => {
   let release = () => {}
   await prepare(context, { recordReady: new Promise<void>(resolve => { release = resolve }) })
