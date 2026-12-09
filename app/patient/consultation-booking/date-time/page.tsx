@@ -24,6 +24,7 @@ import {
   type PatientBookingAvailabilityDay,
   type PatientBookingWorkingHours,
 } from '@/lib/api'
+import { intlLocale } from '@/lib/intl-locale'
 
 /** Message key for the consultation type shown to the patient. */
 function serviceKey(service: string | null) {
@@ -45,7 +46,7 @@ function formatDateKey(date: Date) {
 }
 
 function formatDateLabel(date: Date, locale = 'en', timeZone?: string) {
-  return date.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric', timeZone })
+  return date.toLocaleDateString(intlLocale(locale), { month: 'short', day: 'numeric', year: 'numeric', timeZone })
 }
 
 const WEEKDAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']

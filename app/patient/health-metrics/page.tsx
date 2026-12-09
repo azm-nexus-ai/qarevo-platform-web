@@ -10,6 +10,7 @@ import { cancelUnlessBusy, useModalDialog } from '@/lib/use-modal-dialog'
 import PatientPortalShell from '@/components/patient/PatientPortalShell'
 import { PortalEmptyState } from '@/components/patient/PatientPortalPrimitives'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
+import { intlLocale } from '@/lib/intl-locale'
 
 const PATH = '/api/v1/patient/health-metrics'
 type Editing = { mode: 'add' } | { mode: 'edit'; metric: HealthMetric }
@@ -28,7 +29,7 @@ function useMetricText() {
     },
     time: (iso: string) => {
       const date = new Date(iso)
-      return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE })
+      return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(intlLocale(locale), { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE })
     },
     value: (metric: Pick<HealthMetric, 'value' | 'unit'>) => `${formatMetricValue(metric.value, locale)} ${metric.unit}`.trim(),
   }), [t, locale, english])

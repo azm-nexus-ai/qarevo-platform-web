@@ -14,6 +14,7 @@ import {
 } from '@/lib/admin-exceptions'
 import { cancelUnlessBusy, useModalDialog } from '@/lib/use-modal-dialog'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
+import { intlLocale } from '@/lib/intl-locale'
 
 const card = 'grid min-w-0 gap-3 rounded-2xl border border-theme bg-surface p-4 shadow-sm sm:p-5'
 const select = 'mt-1.5 block min-h-11 w-full rounded-xl border border-theme bg-surface px-3 text-ink'
@@ -76,7 +77,7 @@ export default function AdminExceptionsPage() {
   const when = (iso?: string | null) => {
     if (!iso) return ''
     const date = new Date(iso)
-    return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE })
+    return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(intlLocale(locale), { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE })
   }
   const statusLabel = (value: unknown) => { const status = exceptionStatus(value); return status ? t(`status.${exceptionKey(status)}`) : t('status.unknown') }
   const severityLabel = (value: unknown) => { const severity = exceptionSeverity(value); return severity ? t(`severity.${exceptionKey(severity)}`) : t('severity.unknown') }

@@ -20,6 +20,7 @@ import {
   type AdminActionSummary,
 } from '@/lib/api'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
+import { intlLocale } from '@/lib/intl-locale'
 
 function AuditLogCard({ log }: { log: AdminAuditLog }) {
   const t = useTranslations('adminAudit'), locale = useLocale();
@@ -39,7 +40,7 @@ function AuditLogCard({ log }: { log: AdminAuditLog }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <span style={{ fontSize: "13px", color: T.slate2 }}>
-            {new Date(log.created_at).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE })}
+            {new Date(log.created_at).toLocaleString(intlLocale(locale), { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE })}
           </span>
           <span style={{ fontSize: "13px", color: T.slate }}>
             #{log.id.slice(-8)}

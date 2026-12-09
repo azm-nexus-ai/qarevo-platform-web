@@ -1,6 +1,6 @@
 import {seedPortalSession} from './helpers/portal-session'
 import { test, expect, type BrowserContext } from '@playwright/test'
-import type { PatientBillingReadiness } from '../lib/api'
+import type { PatientBillingInvoice, PatientBillingReadiness } from '../lib/api'
 
 const pending = (reason_code: string, message: string) => ({ status: 'not_configured' as const, reason_code, message })
 const readiness: PatientBillingReadiness = {
@@ -18,7 +18,7 @@ const readiness: PatientBillingReadiness = {
 }
 
 async function prepare(context: BrowserContext) {
-  const state = { status: 200, hold: Promise.resolve(), insuranceStatus: 'unverified', legacyReady: false, includeReadiness: true, financialMutations: 0 }
+  const state = { status: 200, hold: Promise.resolve(), insuranceStatus: 'unverified', legacyReady: false, includeReadiness: true, financialMutations: 0, invoices: [] as PatientBillingInvoice[] }
   const identity = await seedPortalSession(context, 'patient', {user_id:'synthetic-patient'})
   await context.route('**/api/v1/**', async route => {
     const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }
@@ -31,7 +31,7 @@ async function prepare(context: BrowserContext) {
       await state.hold
       if (state.status !== 200) return route.fulfill({ status: state.status, headers, json: { detail: 'Synthetic billing service unavailable.' } })
       return route.fulfill({ headers, json: { status: state.legacyReady ? 'ready' : 'not_configured', current_balance: null, insurance_coverage: null, amount_due: state.legacyReady ? 10 : null,
-        currency: 'EUR', payment_provider_enabled: state.legacyReady, payment_methods: [], invoices: [], payment_history: [], upcoming_charges: [],
+        currency: 'EUR', payment_provider_enabled: state.legacyReady, payment_methods: [], invoices: state.invoices, payment_history: [], upcoming_charges: [],
         ...(state.includeReadiness ? {readiness} : {}),
         insurance_summary: { status: state.insuranceStatus, provider_name: 'Synthetic insurer', claims: [], authorizations: [] } } })
     }
@@ -136,4 +136,14 @@ test.describe('in German', () => {
     await expect(page.getByText('Billing & Payments')).toHaveCount(0)
     await expect(page.getByText('Not verified')).toHaveCount(0)
   })
+})
+
+test('invoice dates follow the page language, not the browser', async ({ page, context }) => {
+  // The browser here reports en-US; the English page still writes the day first.
+  const state = await prepare(context)
+  state.invoices = [{ id: 'INV-SYNTHETIC-1', appointment: 'Synthetic consultation', date: '2030-07-10T10:00:00Z', status: 'Paid', amount: '€40.00' }]
+  await page.goto('/patient/billing')
+  await expect(page.getByText('INV-SYNTHETIC-1', { exact: true })).toBeVisible()
+  await expect(page.getByText('10 Jul 2030', { exact: true })).toBeVisible()
+  await expect(page.getByText('Jul 10, 2030', { exact: true })).toHaveCount(0)
 })

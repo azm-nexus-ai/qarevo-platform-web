@@ -27,6 +27,7 @@ import {
   type AdminDashboardDoctorsSummary,
   type AdminDashboardPatientsSummary,
 } from '@/lib/api'
+import { intlLocale } from '@/lib/intl-locale'
 
 function StatCard({ title, value, subtitle, icon, color, trend }: {
   title: string
@@ -127,7 +128,7 @@ function HealthCard({ data }: { data: AdminDashboardHealth }) {
 
 function ActivityCard({ data }: { data: AdminDashboardActivity }) {
   const t = useTranslations('adminDashboard'), locale = useLocale()
-  const day = (value: string) => new Date(value).toLocaleDateString(locale, { timeZone: TIME_ZONE })
+  const day = (value: string) => new Date(value).toLocaleDateString(intlLocale(locale), { timeZone: TIME_ZONE })
   return (
     <div style={{
       background: "var(--surface-glass)",

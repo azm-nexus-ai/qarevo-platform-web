@@ -9,6 +9,7 @@ import { usePortalAction } from '@/lib/portal-action'
 import ActionLink from '@/components/ui/ActionLink'
 import PasswordField from './PasswordField'
 import styles from './AccountSecurity.module.css'
+import { intlLocale } from '@/lib/intl-locale'
 
 type Session = { id: string; current: boolean; device_name: string; browser_name: string | null; operating_system: string | null; last_seen_at: string; created_at: string; expires_at: string }
 type Security = { password_change_available: boolean; mfa: { available: boolean; enabled: boolean; method: string | null; message: string }; sessions: Session[]; sessions_total: number }
@@ -45,7 +46,7 @@ function lastActive(value: string, locale: string | undefined, unavailable: stri
 
 /** `twoFactor` replaces the generic second-step summary where a portal has its own (administrators). */
 export default function AccountSecurity({ twoFactor }: { twoFactor?: ReactNode } = {}) {
-  const t = useTranslations('accountSecurity'), locale = useLocale().startsWith('de') ? 'de-DE' : undefined
+  const t = useTranslations('accountSecurity'), locale = intlLocale(useLocale())
   const router = useRouter()
   const pathname = usePathname()
   const captureAction = usePortalAction()

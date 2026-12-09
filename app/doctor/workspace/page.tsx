@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { ApiError, getApiErrorDetail, getDoctorEpisodes, getDoctorWorkspace, isAuthError, type DoctorEpisodeListResponse, type DoctorWorkspaceResponse } from '@/lib/api'
 import ClinicalStatusBadge from '@/components/ui/ClinicalStatusBadge'
 import { PortalBadge, PortalButton } from '@/components/patient/PatientPortalPrimitives'
+import { intlLocale } from '@/lib/intl-locale'
 
 type PageMetadata = { page: number; filtered_count: number; has_previous: boolean; has_next: boolean }
 function formatDate(value: string | null, empty: string, locale: string | undefined) {
@@ -47,7 +48,7 @@ function Pagination({ data, count, name, onPage }: { data: PageMetadata; count: 
 }
 
 export default function PhysicianWorkspace() {
-  const t = useTranslations('doctorWorkspace'), dateLocale = useLocale().startsWith('de') ? 'de-DE' : undefined
+  const t = useTranslations('doctorWorkspace'), dateLocale = intlLocale(useLocale())
   const router = useRouter()
   const [workspace, setWorkspace] = useState<{key: string; data: DoctorWorkspaceResponse | null; error: string} | null>(null)
   const [episodes, setEpisodes] = useState<{key: string; data: DoctorEpisodeListResponse | null; error: string} | null>(null)

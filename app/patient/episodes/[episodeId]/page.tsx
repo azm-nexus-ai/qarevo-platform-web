@@ -14,6 +14,7 @@ import PatientPortalShell from '@/components/patient/PatientPortalShell'
 import IntakeAnswerList from '@/components/patient/IntakeAnswerList'
 import { PortalEmptyState } from '@/components/patient/PatientPortalPrimitives'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
+import { intlLocale } from '@/lib/intl-locale'
 
 const card = 'rounded-3xl border border-theme bg-surface p-6 md:p-8'
 const retryButton = 'min-h-11 rounded-xl border border-theme px-4 text-link'
@@ -57,7 +58,7 @@ export default function PatientEpisodeDetailPage() {
 
   const format = (value: string | null | undefined, withTime = true) => {
     if (!value || Number.isNaN(Date.parse(value))) return ''
-    return new Date(value).toLocaleString(locale, withTime ? { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE } : { dateStyle: 'medium', timeZone: TIME_ZONE })
+    return new Date(value).toLocaleString(intlLocale(locale), withTime ? { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE } : { dateStyle: 'medium', timeZone: TIME_ZONE })
   }
   const stageName = (status: unknown) => t(`stage.${episodeStage(status) ?? 'unknown'}`)
   const english = locale.startsWith('en')

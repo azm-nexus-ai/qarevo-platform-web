@@ -14,6 +14,7 @@ import {
 } from '@/lib/admin-system-config'
 import { cancelUnlessBusy, useModalDialog } from '@/lib/use-modal-dialog'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
+import { intlLocale } from '@/lib/intl-locale'
 
 const card = 'grid min-w-0 gap-3 rounded-2xl border border-theme bg-surface p-4 shadow-sm sm:p-5'
 const field = 'mt-1.5 block min-h-11 w-full rounded-xl border border-theme bg-surface px-3 text-ink'
@@ -58,7 +59,7 @@ export default function SystemConfigPage() {
     if (!iso) return ''
     // The API stores naive UTC timestamps.
     const date = new Date(/[zZ]|[+-]\d\d:\d\d$/.test(iso) ? iso : `${iso}Z`)
-    return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE })
+    return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(intlLocale(locale), { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE })
   }
   const categoryLabel = (value: unknown) => { const known = configCategory(value); return known ? t(`categories.${categoryKey(known)}`) : t('otherCategory') }
   const finished = (message: string, removedId?: string) => {

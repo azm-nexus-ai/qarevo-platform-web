@@ -10,6 +10,7 @@ import { ICONS } from '@/constants/icons'
 import { clearPortalSession, getApiErrorDetail, getPatientBilling, isAuthError, type PatientBillingInvoice, type PatientBillingPaymentMethod, type PatientBillingReadiness, type PatientBillingResponse } from '@/lib/api'
 import { T } from '@/lib/tokens'
 import { useInsurancePresentation } from '@/lib/use-insurance-presentation'
+import { intlLocale } from '@/lib/intl-locale'
 
 const EMPTY_BILLING: PatientBillingResponse = {
   status: 'not_configured',
@@ -135,7 +136,7 @@ function BillingReadinessDetails({ readiness }: { readiness?: PatientBillingRead
 }
 
 export default function PatientBillingPage() {
-  const t = useTranslations('patientBilling'), numberLocale = useLocale().startsWith('de') ? 'de-DE' : undefined, presentInsurance = useInsurancePresentation()
+  const t = useTranslations('patientBilling'), numberLocale = intlLocale(useLocale()), presentInsurance = useInsurancePresentation()
   const [loading, setLoading] = useState(true)
   const [billing, setBilling] = useState<PatientBillingResponse>(EMPTY_BILLING)
   const [notice, setNotice] = useState<{ title: string; body: string } | null>(null)

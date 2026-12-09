@@ -19,6 +19,7 @@ import {
 } from '@/lib/api'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { PortalButton, PortalEmptyState, PortalLinkButton } from '@/components/patient/PatientPortalPrimitives'
+import { intlLocale } from '@/lib/intl-locale'
 
 export default function PatientsPage() {
   const t = useTranslations('doctorPatients'), tWorkflow = useTranslations('workflowLabels'), locale = useLocale()
@@ -86,7 +87,7 @@ export default function PatientsPage() {
   const visiblePatients = patientsData.patients
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString(locale, {
+    return new Date(dateString).toLocaleDateString(intlLocale(locale), {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
