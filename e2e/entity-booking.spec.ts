@@ -148,3 +148,14 @@ test('a booking refusal is explained in the interface language', async ({ page, 
   await expect(page.getByRole('alert').filter({ hasText: 'Diese Zeit überschneidet sich mit einem bestehenden Termin.' })).toBeVisible()
   await expect(page.getByText('This time overlaps an existing appointment.')).toHaveCount(0)
 })
+
+test('a time the calendar no longer offers is refused in German', async ({ page, context, baseURL }) => {
+  const refusal = { detail: { error_code: 'BOOKING_TIME_UNAVAILABLE', message: 'This appointment time is no longer available. Choose another time.' } }
+  await prepare(context, { verification_required: false, coverage_type: 'SELF_PAY', entities: [] }, { appointmentStatus: 409, appointmentBody: refusal })
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
+  await page.goto(review)
+  await page.getByLabel('Ich habe meine synthetischen Buchungsdaten geprüft').check()
+  await page.getByRole('button', { name: 'Termin bestätigen', exact: true }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Dieser Termin ist nicht mehr verfügbar. Bitte wählen Sie eine andere Uhrzeit.' })).toBeVisible()
+  await expect(page.getByText('This appointment time is no longer available.')).toHaveCount(0)
+})

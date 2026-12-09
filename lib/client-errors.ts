@@ -89,6 +89,23 @@ export const REFUSAL_CODES: Readonly<Record<string, string>> = {
   PROFILE_CONFLICT: 'profileConflict', PASSKEY_ALREADY_REGISTERED: 'passkeyAlreadyRegistered',
   PUBLICATION_RECEIPT_MISMATCH: 'publicationReceiptMismatch', RECORD_REVIEW_REQUIRED: 'recordReviewRequired',
   RECORD_NOT_PUBLISHED: 'recordNotPublished', COMPLETION_UNCONFIRMED: 'completionUnconfirmed',
+  // Booking calendar, profile images, uploads, medication reports, social sign-in and work certificates.
+  CLINICIAN_ABSENCE_INVALID: 'clinicianAbsenceInvalid', CLINICIAN_CALENDAR_INCOMPLETE: 'clinicianCalendarIncomplete',
+  BOOKING_TIME_NOT_PUBLISHED: 'bookingTimeNotPublished', BOOKING_TIME_UNAVAILABLE: 'bookingTimeUnavailable',
+  PROFILE_IMAGE_TYPE: 'profileImageType', PROFILE_IMAGE_TOO_LARGE: 'profileImageTooLarge',
+  PROFILE_IMAGE_DIMENSIONS: 'profileImageDimensions', PROFILE_IMAGE_ANIMATED: 'profileImageAnimated',
+  PROFILE_IMAGE_UNREADABLE: 'profileImageUnreadable', PROFILE_IMAGE_EXTERNAL_URL: 'profileImageExternalUrl',
+  UPLOAD_ID_REUSED: 'uploadIdReused', DOCUMENT_CHANGE_UNCONFIRMED: 'documentChangeUnconfirmed',
+  FILE_STORAGE_UNAVAILABLE: 'fileStorageUnavailable', UPLOAD_CHANGED: 'uploadChanged',
+  UPLOAD_UNCONFIRMED: 'uploadUnconfirmed', DOCUMENT_DELETE_NOT_ALLOWED: 'documentDeleteNotAllowed',
+  LAB_RESULT_NOTE_TOO_LONG: 'labResultNoteTooLong', MEDICATION_ID_MISMATCH: 'medicationIdMismatch',
+  MEDICATION_AMBIGUOUS: 'medicationAmbiguous', MEDICATION_NEEDS_CLARIFICATION: 'medicationNeedsClarification',
+  ADHERENCE_REPORT_INVALID: 'adherenceReportInvalid', SOCIAL_PROVIDER_UNAVAILABLE: 'socialProviderUnavailable',
+  SOCIAL_SIGN_IN_EXPIRED: 'socialRequestExpired', SOCIAL_SIGN_IN_UNVERIFIED: 'socialSignInUnverified',
+  SOCIAL_IDENTITY_IN_USE: 'socialIdentityInUse', SOCIAL_PROVIDER_ALREADY_LINKED: 'socialProviderAlreadyLinked',
+  SOCIAL_IDENTITY_CONFLICT: 'socialIdentityConflict', SOCIAL_PORTAL_NOT_ALLOWED: 'socialPortalNotAllowed',
+  WORK_CERTIFICATE_TOO_EARLY: 'workCertificateTooEarly', WORK_CERTIFICATE_KIND_REQUIRED: 'workCertificateKindRequired',
+  WORK_CERTIFICATE_DATES_INVERTED: 'workCertificateDatesInverted',
 }
 
 type Translate = (key: string) => string
