@@ -12,7 +12,7 @@ const upload = (id: string, title: string, own = true) => ({
 })
 const shared = (fileId: string, title: string) => ({ file_id: fileId, title, record_type: 'Lab Result', content_type: 'application/pdf', file_size: 2048, shared_at: '2026-12-01T09:00:00Z' })
 
-type Options = { enabled?: boolean | null; ended?: boolean; refuseShare?: string; documents?: ReturnType<typeof shared>[]; limit?: number }
+type Options = { enabled?: boolean | null; ended?: boolean; status?: string; refuseShare?: string; documents?: ReturnType<typeof shared>[]; limit?: number }
 
 /** A synthetic patient appointment; `enabled: null` answers the documents route with 404, as an API without the feature does. */
 async function patientAppointment(context: BrowserContext, options: Options = {}) {
@@ -24,7 +24,7 @@ async function patientAppointment(context: BrowserContext, options: Options = {}
   await context.route('**/api/v1/**', route => {
     const path = new URL(route.request().url()).pathname, method = route.request().method()
     if (path.startsWith('/api/v1/session')) return route.fulfill({ json: testSessionTiming(identity) })
-    if (path === `/api/v1/patient/appointments/${ID}`) return route.fulfill({ json: { id: ID, consultation_id: null, provider_id: 'p1', provider_name: 'Dr. Synthetic Doctor', specialty: 'Allgemeinmedizin', start_at: start.toISOString(), end_at: new Date(start.getTime() + 30 * 60_000).toISOString(), time_zone: 'Europe/Berlin', status: options.ended ? 'COMPLETED' : 'BOOKED' } })
+    if (path === `/api/v1/patient/appointments/${ID}`) return route.fulfill({ json: { id: ID, consultation_id: null, provider_id: 'p1', provider_name: 'Dr. Synthetic Doctor', specialty: 'Allgemeinmedizin', start_at: start.toISOString(), end_at: new Date(start.getTime() + 30 * 60_000).toISOString(), time_zone: 'Europe/Berlin', status: options.status ?? (options.ended ? 'COMPLETED' : 'BOOKED') } })
     if (path === DOCS) {
       if (options.enabled === null) return route.fulfill({ status: 404, json: { detail: 'Not Found' } })
       if (options.enabled === false) return route.fulfill({ json: { enabled: false, can_share: false, limit: 10, documents: [] } })
@@ -105,13 +105,21 @@ test('after the visit the patient confirms before withdrawing, and the limit is 
   await expect(page.getByRole('button', { name: 'Share a document' })).toHaveCount(0)
   const stop = page.getByRole('button', { name: 'Stop sharing Synthetic blood count', exact: true })
   await stop.click()
-  await expect(page.getByText('The visit has ended, so you cannot share this document with it again.', { exact: false })).toBeVisible()
+  await expect(page.getByText('You cannot share this document with this appointment again afterwards.', { exact: false })).toBeVisible()
   expect(state.withdrawals).toEqual([])
   await page.getByRole('button', { name: 'Keep sharing', exact: true }).click()
-  await expect(page.getByText('The visit has ended, so you cannot share this document with it again.', { exact: false })).toHaveCount(0)
+  await expect(page.getByText('You cannot share this document with this appointment again afterwards.', { exact: false })).toHaveCount(0)
   await stop.click(); await stop.click()
   await expect.poll(() => state.withdrawals).toEqual([OWN])
   await expect(page.getByRole('heading', { name: 'Documents for this appointment' })).toHaveCount(0)
+})
+
+test('a cancelled appointment says its clinicians can no longer open the shares', async ({ page, context }) => {
+  await patientAppointment(context, { ended: true, status: 'CANCELLED', documents: [shared(OWN, 'Synthetic blood count')] })
+  await page.goto(PAGE)
+  const section = page.getByRole('region', { name: 'Documents for this appointment' })
+  await expect(section.getByText('This appointment did not take place, so its clinicians can no longer open these documents.', { exact: false })).toBeVisible()
+  await expect(section.getByRole('button', { name: 'Stop sharing Synthetic blood count', exact: true })).toBeVisible()
 })
 
 test('a full appointment explains the limit instead of offering another share', async ({ page, context }) => {

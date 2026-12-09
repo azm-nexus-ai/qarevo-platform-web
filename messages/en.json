@@ -7465,7 +7465,7 @@
     "untitled": "Untitled document",
     "withdraw": "Stop sharing",
     "withdrawLabel": "Stop sharing {title}",
-    "confirmWithdraw": "The visit has ended, so you cannot share this document with it again. Select Stop sharing again to confirm.",
+    "confirmWithdraw": "You cannot share this document with this appointment again afterwards. Select Stop sharing again to confirm.",
     "keepSharing": "Keep sharing",
     "saving": "Saving…",
     "share": "Share a document",
@@ -7493,6 +7493,7 @@
       "diagnosis": "Diagnosis",
       "referral": "Referral",
       "medicalDocument": "Medical document"
-    }
+    },
+    "notHeldIntro": "This appointment did not take place, so its clinicians can no longer open these documents. You can still stop sharing them."
   }
 }

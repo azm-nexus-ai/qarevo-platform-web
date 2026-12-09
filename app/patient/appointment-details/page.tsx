@@ -152,7 +152,7 @@ function AppointmentDetails() {
           <div><dt className="text-sm text-muted">{t('bookingReference')}</dt><dd className="mt-1 break-all">QRV-{appointment.id.slice(0, 8)}</dd></div>
         </dl>
         {appointment.episode_id && <AppointmentIntake episodeId={appointment.episode_id} upcoming={Boolean(active)} />}
-        <AppointmentDocuments appointmentId={appointment.id} doctor={doctor} />
+        <AppointmentDocuments appointmentId={appointment.id} doctor={doctor} visitNotHeld={Boolean(missed)} />
         {active && <div className="border-t border-theme pt-6">
           <h3 className="text-lg font-semibold">{t('prepareForYourConsultation')}</h3>
           <p className="mt-2 max-w-2xl text-muted">{t('haveYourIdentificationAndMedication')}</p>

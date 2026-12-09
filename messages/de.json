@@ -7465,7 +7465,7 @@
     "untitled": "Dokument ohne Titel",
     "withdraw": "Teilen beenden",
     "withdrawLabel": "Teilen von {title} beenden",
-    "confirmWithdraw": "Der Termin ist vorbei, daher können Sie dieses Dokument nicht erneut mit ihm teilen. Wählen Sie zur Bestätigung noch einmal „Teilen beenden“.",
+    "confirmWithdraw": "Sie können dieses Dokument danach nicht erneut mit diesem Termin teilen. Wählen Sie zur Bestätigung noch einmal „Teilen beenden“.",
     "keepSharing": "Weiter teilen",
     "saving": "Wird gespeichert …",
     "share": "Dokument teilen",
@@ -7493,6 +7493,7 @@
       "diagnosis": "Diagnose",
       "referral": "Überweisung",
       "medicalDocument": "Medizinisches Dokument"
-    }
+    },
+    "notHeldIntro": "Dieser Termin hat nicht stattgefunden, daher können die Behandelnden diese Dokumente nicht mehr öffnen. Sie können das Teilen trotzdem beenden."
   }
 }

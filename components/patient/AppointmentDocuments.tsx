@@ -31,7 +31,7 @@ const button = 'inline-flex min-h-11 items-center rounded-xl border border-theme
  * clinicians on this appointment can open them, and the patient can stop sharing at any time.
  * Hidden while the feature is off or the API does not offer it yet.
  */
-export default function AppointmentDocuments({ appointmentId, doctor }: { appointmentId: string; doctor: string }) {
+export default function AppointmentDocuments({ appointmentId, doctor, visitNotHeld = false }: { appointmentId: string; doctor: string; visitNotHeld?: boolean }) {
   const t = useTranslations('appointmentDocuments')
   const locale = useLocale(), dateLocale = locale.startsWith('de') ? 'de-DE' : 'en-GB'
   const resource = usePatientResource<unknown>(patientAppointmentDocumentsPath(appointmentId), true)
@@ -78,7 +78,7 @@ export default function AppointmentDocuments({ appointmentId, doctor }: { appoin
   }
   const share = (item: Upload) => run(item.id, item.title, () => shareAppointmentDocument(appointmentId, item.id), 'sharedNotice')
   const withdraw = (item: SharedDocument) => {
-    // After the visit a withdrawn document cannot be shared again, so that case asks first.
+    // Once sharing has closed a withdrawn document cannot be shared again, so that case asks first.
     if (!state.canShare && confirming !== item.fileId) { setConfirming(item.fileId); return }
     return run(item.fileId, item.title, () => withdrawAppointmentDocument(appointmentId, item.fileId), 'withdrawnNotice')
   }
@@ -88,7 +88,7 @@ export default function AppointmentDocuments({ appointmentId, doctor }: { appoin
       <h3 id={headingId} className="text-lg font-semibold">{t('title')}</h3>
       {state.canShare && <p className="m-0 text-sm text-muted">{t('count', { count: state.documents.length, limit: state.limit })}</p>}
     </div>
-    <p className="mt-2 max-w-2xl text-muted">{state.canShare ? t('intro', { doctor }) : t('closedIntro')}</p>
+    <p className="mt-2 max-w-2xl text-muted">{state.canShare ? t('intro', { doctor }) : visitNotHeld ? t('notHeldIntro') : t('closedIntro')}</p>
     <p role="status" className={notice ? 'mt-4 rounded-2xl border border-theme bg-surface-subtle p-3 text-sm' : 'sr-only'}>{notice}</p>
     {failure && <p role="alert" className="mt-4 rounded-2xl border p-3 text-sm" style={{ borderColor: 'var(--danger)' }}>{failure}</p>}
     {state.documents.length ? <ul className="mt-4 grid gap-3" aria-label={t('sharedList')}>
