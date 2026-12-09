@@ -4990,7 +4990,12 @@
       "Afternoon": "Mittags",
       "Evening": "Abends",
       "Night": "Nachts"
-    }
+    },
+    "problemRequired": "{label} ist ein Pflichtfeld.",
+    "problemTooLong": "{label} darf höchstens {max} Zeichen lang sein.",
+    "problemInvalidEpisode": "Geben Sie eine gültige Episoden-UUID ein oder lassen Sie dieses optionale Feld leer.",
+    "problemInvalidTimes": "Verwenden Sie bis zu 24 verschiedene Tageszeiten oder Uhrzeiten im 24-Stunden-Format (HH:MM). Trennen Sie Uhrzeiten mit Kommas.",
+    "problemInvalidProgress": "Der Fortschritt muss eine ganze Zahl von 0 bis 100 sein oder leer bleiben, wenn er nicht erfasst ist."
   },
   "instructionRecords": {
     "takenToday": "Von der Person gemeldet: heute eingenommen{detail}. Der klinische Status ändert sich dadurch nicht.",

@@ -169,3 +169,21 @@ for (const width of [320, 820, 1440]) test(`clinical instructions remain respons
     await page.getByRole('button', { name: 'Close form', exact: true }).click()
   }
 })
+
+test('in German the medication form words its own problems in German and keeps a server refusal exact', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
+  const state = await prepare(context)
+  await page.goto('/doctor/prescriptions')
+  await page.getByLabel('Patient/in auswählen', { exact: true }).selectOption(ALPHA)
+  await page.getByRole('button', { name: 'Medikament hinzufügen', exact: true }).click()
+  await page.locator('form[novalidate]').getByRole('button', { name: 'Medikament hinzufügen', exact: true }).click()
+  await expect(page.locator('#instruction-name-error')).toHaveText('Medikament ist ein Pflichtfeld.')
+  await expect(page.locator('#instruction-strength-error')).toHaveText('Wirkstärke ist ein Pflichtfeld.')
+  await fillMedication(page); await page.locator('#instruction-times').fill('25:00')
+  await page.locator('form[novalidate]').getByRole('button', { name: 'Medikament hinzufügen', exact: true }).click()
+  await expect(page.locator('#instruction-times-error')).toHaveText(/^Verwenden Sie bis zu 24 verschiedene Tageszeiten/)
+  await page.locator('#instruction-times').fill('08:00'); state.failWrite = true
+  await page.locator('form[novalidate]').getByRole('button', { name: 'Medikament hinzufügen', exact: true }).click()
+  await expect(page.locator('#instruction-dosage-error')).toHaveText('Synthetic exact clinician validation error')
+  expect(state.writes).toHaveLength(1)
+})

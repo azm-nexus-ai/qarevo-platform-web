@@ -4990,7 +4990,12 @@
       "Afternoon": "Afternoon",
       "Evening": "Evening",
       "Night": "Night"
-    }
+    },
+    "problemRequired": "{label} is required.",
+    "problemTooLong": "{label} must be {max} characters or fewer.",
+    "problemInvalidEpisode": "Enter a valid episode UUID or leave this optional field blank.",
+    "problemInvalidTimes": "Use up to 24 unique dayparts or 24-hour HH:MM times. Separate clock times with commas.",
+    "problemInvalidProgress": "Progress must be a whole number from 0 to 100, or blank when not recorded."
   },
   "instructionRecords": {
     "takenToday": "Patient-reported: taken today{detail}. This does not change the clinical status.",

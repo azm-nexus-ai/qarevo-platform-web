@@ -64,16 +64,16 @@ test('edits send only changed fields and optional clears, without resending norm
   assert.equal(Object.keys(result.errors).length, 0)
   assert.deepEqual(Object.keys(result.payload), ['instructions']); assert.equal(result.payload.instructions, '')
   const requiredClear = { ...baseline, values: { ...baseline.values, name: '  ' } }
-  assert.equal(forms.authoringChanges('medication', requiredClear, baseline, true).errors.name, 'Medication Name is required.')
+  assert.equal(forms.authoringChanges('medication', requiredClear, baseline, true).errors.name, 'required')
   const plan = forms.savedAuthoringForm('care-plan', { title: 'Synthetic plan', progress: 20, status: 'Monitoring', description: 'Details' })
   assert.equal(forms.authoringChanges('care-plan', { ...plan, values: { ...plan.values, progress: '' } }, plan, true).payload.progress, null)
 })
 
 test('invalid, repeated or excessive schedules and invalid progress receive exact inline errors', () => {
   const empty = forms.emptyAuthoringForm('medication')
-  for (const clockTimes of ['9:00', '25:00', 'Morning', '08:00, 08:00']) assert.ok(forms.authoringChanges('medication', { ...empty, times: ['Morning'], clockTimes }, empty, false).errors.times)
+  for (const clockTimes of ['9:00', '25:00', 'Morning', '08:00, 08:00']) assert.equal(forms.authoringChanges('medication', { ...empty, times: ['Morning'], clockTimes }, empty, false).errors.times, 'invalidTimes')
   const plan = forms.emptyAuthoringForm('care-plan')
-  for (const progress of ['1.5', '-1', '101', 'not numeric']) assert.ok(forms.authoringChanges('care-plan', { ...plan, values: { ...plan.values, progress } }, plan, false).errors.progress)
+  for (const progress of ['1.5', '-1', '101', 'not numeric']) assert.equal(forms.authoringChanges('care-plan', { ...plan, values: { ...plan.values, progress } }, plan, false).errors.progress, 'invalidProgress')
 })
 
 test('Pydantic field errors remain exact and map nested schedule errors to the visible field', () => {
