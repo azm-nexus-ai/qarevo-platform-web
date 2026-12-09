@@ -48,7 +48,31 @@ const domains: Record<ClinicalStatusDomain, Record<string, StatusDescription>> =
     COMPLETED: { label: 'Completed', tone: 'success' },
   },
   record: { AVAILABLE: { label: 'Available', tone: 'success' }, PUBLISHED: { label: 'Published', tone: 'info' } },
-  episode: {},
+  // Clinical workflow service episode states (CONFIG_EPISODE.STATUS); amber marks a step that waits on someone.
+  episode: {
+    CREATED: { label: 'Created', tone: 'neutral' },
+    ELIGIBILITY_PENDING: { label: 'Eligibility check', tone: 'warning' },
+    ELIGIBLE: { label: 'Eligible', tone: 'info' },
+    MATCHED: { label: 'Matched', tone: 'info' },
+    BOOKED: { label: 'Booked', tone: 'info' },
+    INTAKE_IN_PROGRESS: { label: 'Intake in progress', tone: 'info' },
+    UPCOMING: { label: 'Upcoming', tone: 'info' },
+    READY_FOR_DOCTOR: { label: 'Ready for physician', tone: 'warning' },
+    READY_FOR_CLINICIAN: { label: 'Ready for physician', tone: 'warning' },
+    IN_CONSULTATION: { label: 'In consultation', tone: 'info' },
+    PHYSICIAN_REVIEW: { label: 'Physician review', tone: 'warning' },
+    NEEDS_DOCUMENTATION: { label: 'Needs documentation', tone: 'warning' },
+    PAYMENT_PENDING: { label: 'Payment pending', tone: 'warning' },
+    PAYMENT_CAPTURED: { label: 'Payment received', tone: 'success' },
+    CARE_COMPLETED: { label: 'Care completed', tone: 'success' },
+    COMPLETED: { label: 'Completed', tone: 'success' },
+    OUTCOME_PENDING: { label: 'Outcome pending', tone: 'warning' },
+    CARE_CLOSED: { label: 'Care closed', tone: 'neutral' },
+    TERMINAL_NON_CARE: { label: 'Closed without care', tone: 'neutral' },
+    EXPIRED: { label: 'Expired', tone: 'neutral' },
+    NO_SHOW: { label: 'Not attended', tone: 'warning' },
+    ON_HOLD: { label: 'On hold', tone: 'warning' },
+  },
 }
 
 /** An unknown state is visible and neutral, never an inferred success. */

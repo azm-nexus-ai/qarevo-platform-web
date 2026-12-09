@@ -101,7 +101,8 @@
       "unsavedChanges",
       "verification",
       "videoRoom",
-      "workCertificates"
+      "workCertificates",
+      "workflowLabels"
     ],
     "patient": [
       "accountMenu",

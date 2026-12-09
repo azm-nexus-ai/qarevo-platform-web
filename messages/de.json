@@ -3096,7 +3096,9 @@
     "previewNamed": "Vorschau: {title}",
     "previewType": "Vorschau ({type})",
     "closeDialogBeforeDownload": "Schließen Sie den Upload- oder Löschdialog, bevor Sie einen Eintrag herunterladen.",
-    "noDownloadableAttachments": "Es sind noch keine herunterladbaren Dateianhänge verfügbar."
+    "noDownloadableAttachments": "Es sind noch keine herunterladbaren Dateianhänge verfügbar.",
+    "openLatestSummary": "Die aktuelle ärztlich veröffentlichte Fassung finden Sie in der Zusammenfassung.",
+    "deleteRecordExplanation": "„{title}“ wird aus Ihrer Liste der Unterlagen entfernt. Sie können die Unterlage hier nicht wiederherstellen. Dies bestätigt keine endgültige Löschung aus dem Speicher. Bereits ausgegebene Dateilinks können bis zu ihrem Ablauf (höchstens eine Stunde) weiter nutzbar sein."
   },
   "doctorAppointment": {
     "loadingAppointmentDetails": "Termindetails werden geladen…",
@@ -4767,25 +4769,42 @@
     "available": "Verfügbar",
     "booked": "Gebucht",
     "cancelled": "Storniert",
+    "careClosed": "Fall abgeschlossen",
+    "careCompleted": "Behandlung abgeschlossen",
+    "closedWithoutCare": "Ohne Behandlung beendet",
     "collected": "Probe entnommen",
     "completed": "Abgeschlossen",
+    "created": "Angelegt",
     "discontinued": "Abgesetzt",
     "draft": "Entwurf",
+    "eligibilityCheck": "Eignungsprüfung",
+    "eligible": "Geeignet",
     "ended": "Beendet",
+    "expired": "Abgelaufen",
     "failed": "Fehlgeschlagen",
+    "inConsultation": "In der Sprechstunde",
     "inProgress": "Läuft",
+    "intakeInProgress": "Anamnese läuft",
+    "matched": "Zugeordnet",
     "monitoring": "Beobachtung",
+    "needsDocumentation": "Dokumentation offen",
     "notAttended": "Nicht wahrgenommen",
     "onHold": "Pausiert",
     "ordered": "Beauftragt",
+    "outcomePending": "Ergebnis ausstehend",
+    "paymentPending": "Zahlung ausstehend",
+    "paymentReceived": "Zahlung eingegangen",
     "pending": "Ausstehend",
+    "physicianReview": "Ärztliche Prüfung",
     "processing": "In Bearbeitung",
     "published": "Veröffentlicht",
+    "readyForPhysician": "Bereit für die Sprechstunde",
     "requested": "Angefordert",
     "resultsAvailable": "Befund verfügbar",
     "scheduled": "Geplant",
     "statusUnavailable": "Status nicht verfügbar",
-    "stopped": "Beendet"
+    "stopped": "Beendet",
+    "upcoming": "Bevorstehend"
   },
   "doctorAuthoring": {
     "loadNamed": "{items} laden",
@@ -5852,6 +5871,35 @@
     "video": "Videosprechstunde",
     "inPerson": "Vor Ort",
     "phone": "Telefon"
+  },
+  "workflowLabels": {
+    "aiJob": {
+      "created": "Entwurf angefordert",
+      "queued": "Entwurf in Warteschlange",
+      "processing": "Entwurf wird erstellt",
+      "completed": "Entwurf fertig",
+      "cancelled": "Entwurf abgebrochen",
+      "failed": "Entwurf fehlgeschlagen"
+    },
+    "verification": {
+      "unverified": "Nicht geprüft",
+      "verified": "Bestätigt",
+      "edited": "Korrigiert",
+      "rejected": "Abgelehnt"
+    },
+    "patient": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
+    "job": "Entwurfsauftrag {id}",
+    "byRole": "durch {role}",
+    "role": {
+      "physician": "Ärztin/Arzt",
+      "patient": "Patientin/Patient",
+      "admin": "Administration",
+      "practice": "Praxis",
+      "system": "das System"
+    }
   },
   "treatingEntityChoice": {
     "coverage": {

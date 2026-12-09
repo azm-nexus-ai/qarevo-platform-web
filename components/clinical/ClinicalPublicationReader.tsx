@@ -3,7 +3,7 @@
 import PagerText from '@/components/ui/PagerText'
 import Link from 'next/link'
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { EmptyRecords, RecordFields, RecordLoadState } from '@/components/patient/ClinicalRecords'
 import { PortalButton, PortalCard } from '@/components/patient/PatientPortalPrimitives'
 import SupportReference from '@/components/ui/SupportReference'
@@ -23,6 +23,7 @@ type Props = { portal: PublicationPortal; consultationId: string | null; recordI
 /** Read-only published records. Draft content is never requested by this reader. */
 export default function ClinicalPublicationReader({ portal, consultationId, recordId, invalidLink }: Props) {
   const t = useTranslations('publicationReader')
+  const locale = useLocale()
   const readScope = useCallback(() => readAccountScope(portal), [portal])
   const scope = useSyncExternalStore(subscribeAccount, readScope, () => null)
   const key = JSON.stringify([portal, scope, consultationId])
@@ -77,7 +78,7 @@ export default function ClinicalPublicationReader({ portal, consultationId, reco
           </section>
           <dl className='my-5 grid gap-4 rounded-xl border border-theme bg-surface-subtle p-4 text-sm sm:grid-cols-3'>
             <div><dt className='font-semibold text-secondary'>{t('publishedRevision')}</dt><dd className='mt-1 text-ink'>{t('revision', { revision: record.revision })}</dd></div>
-            <div><dt className='font-semibold text-secondary'>{t('published')}</dt><dd className='mt-1 text-ink'><time dateTime={record.published_at!}>{summaryPublicationTime(record.published_at)}</time></dd></div>
+            <div><dt className='font-semibold text-secondary'>{t('published')}</dt><dd className='mt-1 text-ink'><time dateTime={record.published_at!}>{summaryPublicationTime(record.published_at, locale)}</time></dd></div>
             <div><dt className='font-semibold text-secondary'>{t('documentLanguage')}</dt><dd className='mt-1 text-ink'>{record.language === 'de' ? t('german') : t('english')}</dd></div>
           </dl>
           {record.amendment_reason && <section aria-labelledby='summary-amendment-title' className='mb-5 rounded-xl border border-theme bg-surface-subtle p-4'><h3 id='summary-amendment-title' className='portal-h3'>{t('amendmentReason')}</h3><p className='whitespace-pre-wrap break-words text-sm leading-7 text-secondary'>{record.amendment_reason}</p></section>}
@@ -93,7 +94,7 @@ export default function ClinicalPublicationReader({ portal, consultationId, reco
         : historyError ? <div role='alert'><p className='mb-3 text-sm leading-6 text-secondary'>{invalidHistory ? t('listUnconfirmed') : history.errorMessage}</p><SupportReference requestId={history.errorRequestId} /><PortalButton onClick={history.retry}>{t('retryVersions')}</PortalButton></div>
           : !page?.items.length ? <p className='text-sm text-secondary'>{t('noVersions')}</p>
             : <ol className='grid gap-3'>{page.items.map(item => <li key={item.id} className='flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-theme bg-surface-subtle p-4'>
-              <div className='min-w-0'><p className='font-semibold text-ink'>{t('revision', { revision: item.revision })}{item.revision === latestKnown ? ` · ${t('current')}` : ` · ${t('supersededShort')}`}</p><p className='mt-1 text-sm leading-6 text-secondary'><time dateTime={item.published_at!}>{summaryPublicationTime(item.published_at)}</time> · {item.language === 'de' ? t('german') : t('english')}</p></div>
+              <div className='min-w-0'><p className='font-semibold text-ink'>{t('revision', { revision: item.revision })}{item.revision === latestKnown ? ` · ${t('current')}` : ` · ${t('supersededShort')}`}</p><p className='mt-1 text-sm leading-6 text-secondary'><time dateTime={item.published_at!}>{summaryPublicationTime(item.published_at, locale)}</time> · {item.language === 'de' ? t('german') : t('english')}</p></div>
               <Link href={publicationHref(portal, consultationId, item.id)!} prefetch={false} aria-current={record?.id.toLowerCase() === item.id ? 'page' : undefined} className={linkStyle}>{t('viewRevision', { revision: item.revision })}</Link>
             </li>)}</ol>}
       <div className='mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-theme pt-4'><p className='text-sm text-secondary'><PagerText kind='upToVersions' page={cursors.length + 1} size={20} /></p><div className='flex flex-wrap gap-2'><PortalButton disabled={!cursors.length || history.refreshing} onClick={() => setPagination({ key, cursors: cursors.slice(0, -1), currentId: detailId })}>{t('newer')}</PortalButton><PortalButton disabled={!page?.has_more || !page.next_before_revision || history.refreshing} onClick={() => { if (page?.next_before_revision) setPagination({ key, cursors: [...cursors, page.next_before_revision], currentId: detailId }) }}>{t('older')}</PortalButton></div></div>

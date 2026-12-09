@@ -77,3 +77,22 @@ test('appointment badges distinguish bookings, completion, nonattendance and can
     assert.equal(statuses.clinicalStatus(state,'appointment').tone,tone)
   }
 })
+
+test('episode states from the clinical workflow service read as words in both languages', () => {
+  for (const [state, label, tone] of [['physician_review', 'Physician review', 'warning'], ['READY_FOR_CLINICIAN', 'Ready for physician', 'warning'], ['care_completed', 'Care completed', 'success'], ['terminal_non_care', 'Closed without care', 'neutral'], ['no_show', 'Not attended', 'warning']]) {
+    assert.equal(statuses.clinicalStatus(state, 'episode').label, label)
+    assert.equal(statuses.clinicalStatus(state, 'episode').tone, tone)
+  }
+  assert.match(inLocale('de', React.createElement(Badge, {status: 'physician_review', domain: 'episode'})), /Ärztliche Prüfung/)
+  assert.match(inLocale('de', React.createElement(Badge, {status: 'needs_documentation', domain: 'episode'})), /Dokumentation offen/)
+})
+
+test('every known status label has an English and a German translation', () => {
+  const source = fs.readFileSync('lib/clinical-status.ts', 'utf8')
+  const labels = [...new Set([...source.matchAll(/label: '([^']+)'/g)].map(match => match[1]))]
+  const key = label => (label.match(/[A-Za-z]+/g) ?? []).map((word, index) => index ? word[0].toUpperCase() + word.slice(1).toLowerCase() : word.toLowerCase()).join('')
+  for (const locale of ['en', 'de']) {
+    const messages = JSON.parse(fs.readFileSync(`messages/${locale}.json`, 'utf8')).clinicalStatus
+    for (const label of labels) assert.ok(messages[key(label)], `${locale} clinicalStatus.${key(label)} for "${label}"`)
+  }
+})

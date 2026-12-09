@@ -28,6 +28,7 @@ export function publishedConsultationSummary(value: unknown, consultationId: str
   return record as PublishedClinicalRecord
 }
 
-export function summaryPublicationTime(value: unknown): string | null {
-  return typeof value === 'string' && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : null
+/** Formats in the app's language rather than the browser's, so German pages never show English dates. */
+export function summaryPublicationTime(value: unknown, locale = 'en'): string | null {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString(locale.startsWith('de') ? 'de-DE' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : null
 }

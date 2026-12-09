@@ -3096,7 +3096,9 @@
     "previewNamed": "{title} preview",
     "previewType": "Preview ({type})",
     "closeDialogBeforeDownload": "Close the upload or delete dialog before downloading a record.",
-    "noDownloadableAttachments": "No downloadable file attachments are available yet."
+    "noDownloadableAttachments": "No downloadable file attachments are available yet.",
+    "openLatestSummary": "Open the summary for the latest clinician-published version.",
+    "deleteRecordExplanation": "Remove “{title}” from your record list. You cannot restore it here. This does not confirm permanent storage erasure. Previously issued file links may remain usable until their existing expiry (up to one hour)."
   },
   "doctorAppointment": {
     "loadingAppointmentDetails": "Loading appointment details…",
@@ -4767,25 +4769,42 @@
     "available": "Available",
     "booked": "Booked",
     "cancelled": "Cancelled",
+    "careClosed": "Care closed",
+    "careCompleted": "Care completed",
+    "closedWithoutCare": "Closed without care",
     "collected": "Collected",
     "completed": "Completed",
+    "created": "Created",
     "discontinued": "Discontinued",
     "draft": "Draft",
+    "eligibilityCheck": "Eligibility check",
+    "eligible": "Eligible",
     "ended": "Ended",
+    "expired": "Expired",
     "failed": "Failed",
+    "inConsultation": "In consultation",
     "inProgress": "In progress",
+    "intakeInProgress": "Intake in progress",
+    "matched": "Matched",
     "monitoring": "Monitoring",
+    "needsDocumentation": "Needs documentation",
     "notAttended": "Not attended",
     "onHold": "On hold",
     "ordered": "Ordered",
+    "outcomePending": "Outcome pending",
+    "paymentPending": "Payment pending",
+    "paymentReceived": "Payment received",
     "pending": "Pending",
+    "physicianReview": "Physician review",
     "processing": "Processing",
     "published": "Published",
+    "readyForPhysician": "Ready for physician",
     "requested": "Requested",
     "resultsAvailable": "Results available",
     "scheduled": "Scheduled",
     "statusUnavailable": "Status unavailable",
-    "stopped": "Stopped"
+    "stopped": "Stopped",
+    "upcoming": "Upcoming"
   },
   "doctorAuthoring": {
     "loadNamed": "Load {items}",
@@ -5852,6 +5871,35 @@
     "video": "Video consultation",
     "inPerson": "In person",
     "phone": "Phone"
+  },
+  "workflowLabels": {
+    "aiJob": {
+      "created": "Draft requested",
+      "queued": "Draft queued",
+      "processing": "Draft in progress",
+      "completed": "Draft finished",
+      "cancelled": "Draft cancelled",
+      "failed": "Draft failed"
+    },
+    "verification": {
+      "unverified": "Not reviewed",
+      "verified": "Confirmed",
+      "edited": "Corrected",
+      "rejected": "Rejected"
+    },
+    "patient": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "job": "Draft job {id}",
+    "byRole": "by {role}",
+    "role": {
+      "physician": "physician",
+      "patient": "patient",
+      "admin": "administration",
+      "practice": "practice",
+      "system": "the system"
+    }
   },
   "treatingEntityChoice": {
     "coverage": {

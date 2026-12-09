@@ -3,6 +3,7 @@
 import PagerText from '@/components/ui/PagerText'
 import { useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
+import { patientStatusKey, readableCode } from '@/lib/workflow-labels'
 import { TIME_ZONE } from '@/i18n/locale'
 import { T, Sh } from '@/lib/tokens'
 import { ICONS } from '@/constants/icons'
@@ -20,7 +21,8 @@ import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { PortalButton, PortalEmptyState, PortalLinkButton } from '@/components/patient/PatientPortalPrimitives'
 
 export default function PatientsPage() {
-  const t = useTranslations('doctorPatients'), locale = useLocale()
+  const t = useTranslations('doctorPatients'), tWorkflow = useTranslations('workflowLabels'), locale = useLocale()
+  const patientStatus = (status: string) => { const key = patientStatusKey(status); return key ? tWorkflow(key) : readableCode(status) }
   const genderLabel = (gender?: string | null) => {
     const known: Record<string, string> = { female: t('genderFemale'), male: t('genderMale'), other: t('genderOther') }
     return gender ? known[gender.toLowerCase()] ?? gender : t('unknownGender')
@@ -230,7 +232,7 @@ export default function PatientsPage() {
                     background: patient.status === 'active' ? 'rgba(15,158,119,0.12)' : 'rgba(109,135,151,0.12)',
                     color: patient.status === 'active' ? T.green : T.slate2
                   }}>
-                    {patient.status.toUpperCase()}
+                    {patientStatus(patient.status)}
                   </span>
                 </div>
               </div>

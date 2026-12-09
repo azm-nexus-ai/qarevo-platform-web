@@ -4,6 +4,9 @@ import { ApiError, getApiErrorDetail } from '@/lib/api'
 
 import { useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
+import ClinicalStatusBadge from '@/components/ui/ClinicalStatusBadge'
+import { PortalBadge } from '@/components/patient/PatientPortalPrimitives'
+import { actorRoleKey, aiJobStatusKey, fieldVerificationKey, readableCode } from '@/lib/workflow-labels'
 import type { ReactNode } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import {
@@ -49,7 +52,11 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export default function DoctorEpisodeDetailPage() {
-  const t = useTranslations('doctorEpisode'), dateLocale = useLocale().startsWith('de') ? 'de-DE' : 'en-US'
+  const t = useTranslations('doctorEpisode'), dateLocale = useLocale().startsWith('de') ? 'de-DE' : 'en-GB'
+  const tWorkflow = useTranslations('workflowLabels')
+  const aiJobLabel = (status: unknown) => { const key = aiJobStatusKey(status); return key ? tWorkflow(key) : typeof status === 'string' && status ? readableCode(status) : t('noAiDraft') }
+  const aiJobTone = (status: unknown) => aiJobStatusKey(status) === 'aiJob.failed' ? 'danger' as const : aiJobStatusKey(status) === 'aiJob.completed' ? 'success' as const : 'info' as const
+  const verificationLabel = (status: unknown) => { const key = fieldVerificationKey(status || 'unverified'); return key ? tWorkflow(key) : readableCode(status) }
   const router = useRouter()
   const params = useParams()
   const episodeId = params.episodeId as string
@@ -190,7 +197,7 @@ export default function DoctorEpisodeDetailPage() {
           <button
             type="button"
             onClick={() => router.push('/doctor/workspace')}
-            className="mb-4 text-sm font-semibold text-blue-600 hover:text-blue-700"
+            className="mb-4 text-sm font-semibold text-[var(--link)] hover:underline"
           >
             <span aria-hidden='true'>← </span>{t('backToWorkspace')}
           </button>
@@ -198,12 +205,10 @@ export default function DoctorEpisodeDetailPage() {
           <p className="text-muted mt-1">{t('episodeId', { id: episode.episode_id })}</p>
         </div>
         <div className="flex flex-wrap justify-end gap-2">
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
-            {episode.status.replaceAll('_', ' ').toUpperCase()}
-          </span>
-          <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${episode.ai_draft_ready ? 'bg-green-100 text-green-800' : 'bg-surface-subtle text-secondary'}`}>
-            {episode.ai_draft_ready ? t('aiDraftReady') : episode.latest_ai_job_status?.toUpperCase() || t('noAiDraft')}
-          </span>
+          <ClinicalStatusBadge status={episode.status} domain="episode" />
+          <PortalBadge tone={episode.ai_draft_ready ? 'success' : episode.latest_ai_job_status ? aiJobTone(episode.latest_ai_job_status) : 'neutral'}>
+            {episode.ai_draft_ready ? t('aiDraftReady') : aiJobLabel(episode.latest_ai_job_status)}
+          </PortalBadge>
         </div>
       </div>
 
@@ -281,10 +286,8 @@ export default function DoctorEpisodeDetailPage() {
               return (
                 <div key={jobId} className="rounded-lg border border-theme p-4 bg-canvas">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="font-semibold text-ink">Job {jobId}</p>
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
-                      {String(job.status || 'unknown').toUpperCase()}
-                    </span>
+                    <p className="font-semibold text-ink [overflow-wrap:anywhere]">{tWorkflow('job', { id: jobId })}</p>
+                    <PortalBadge tone={aiJobTone(job.status)}>{aiJobLabel(job.status)}</PortalBadge>
                   </div>
                   {draft ? (
                     <div className="mt-3 text-sm text-secondary">
@@ -364,7 +367,7 @@ export default function DoctorEpisodeDetailPage() {
                 <div className="flex items-center justify-between gap-3">
                   <p className="font-semibold text-ink">{String(field.field_id || t('field'))}</p>
                   <span className="text-xs font-semibold text-muted">
-                    {String(field.verification_status || 'unverified').toUpperCase()}
+                    {verificationLabel(field.verification_status)}
                   </span>
                 </div>
                 <p className="mt-2 text-sm text-secondary">{displayValue(field.verified_value ?? field.original_value, t('notProvided'))}</p>
@@ -383,8 +386,8 @@ export default function DoctorEpisodeDetailPage() {
           <div className="space-y-4">
             {timeline.events.map((event) => (
               <div key={event.event_id} className="relative pl-8 pb-4 border-l-2 border-theme last:border-l-0 last:pb-0">
-                <div className="absolute left-0 top-0 w-6 h-6 -ml-3 bg-blue-100 rounded-full border-2 border-white flex items-center justify-center">
-                  <div className="w-2 h-2 bg-blue-600 rounded-full" />
+                <div aria-hidden className="absolute left-0 top-0 w-6 h-6 -ml-3 bg-[var(--primary-soft)] rounded-full border-2 border-[var(--surface)] flex items-center justify-center">
+                  <div className="w-2 h-2 bg-[var(--link)] rounded-full" />
                 </div>
                 <div className="bg-canvas rounded-lg p-4">
                   <div className="flex items-center justify-between mb-2">
@@ -392,11 +395,11 @@ export default function DoctorEpisodeDetailPage() {
                     <span className="text-xs text-muted">{formatDate(event.timestamp, t('notSet'), dateLocale)}</span>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-secondary">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded bg-blue-50 text-blue-700">
-                      {event.event_type.replace(/_/g, ' ').toUpperCase()}
+                    <span className="inline-flex items-center px-2 py-0.5 rounded bg-[var(--primary-soft)] text-[var(--link)]">
+                      {readableCode(event.event_type)}
                     </span>
                     {event.actor_role && (
-                      <span>by {event.actor_role.toLowerCase()}</span>
+                      <span>{tWorkflow('byRole', { role: actorRoleKey(event.actor_role) ? tWorkflow(actorRoleKey(event.actor_role)!) : event.actor_role.replace(/_/g, ' ').toLowerCase() })}</span>
                     )}
                   </div>
                 </div>

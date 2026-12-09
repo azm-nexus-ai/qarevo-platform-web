@@ -4,7 +4,7 @@ import PagerText from '@/components/ui/PagerText'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { PortalButton, PortalCard } from '@/components/patient/PatientPortalPrimitives'
 import { ACCOUNT_CHANGED, readAccountScope } from '@/lib/account-storage'
 import { apiPatch, getApiErrorDetail } from '@/lib/api'
@@ -21,6 +21,7 @@ const subscribe = (changed: () => void) => {
 }
 export default function DoctorLabNotifications() {
   const t = useTranslations('doctorLabNotifications')
+  const locale = useLocale()
   const scope = useSyncExternalStore(subscribe, readScope, () => null), pathname = usePathname(), captureAction = usePortalAction()
   const [pagination, setPagination] = useState<{ scope: string; cursors: string[] } | null>(null)
   const cursors = pagination?.scope === scope ? pagination.cursors : []
@@ -59,7 +60,7 @@ export default function DoctorLabNotifications() {
             const isRead = notice.isRead || Boolean(actionState?.readIds.includes(notice.id)), href = doctorLabNoticeHref(notice)
             return <li key={notice.id} data-lab-notification-id={notice.id} className='min-w-0 rounded-xl border border-theme bg-surface-subtle p-4'>
               <div className='flex flex-wrap items-center justify-between gap-3'><h3 className='portal-h3'>{t('uploaded')}</h3><span className='rounded-full border border-theme bg-surface px-3 py-1 text-xs font-semibold text-ink'>{isRead ? t('read') : t('new')}</span></div>
-              <p className='text-sm leading-7 text-secondary'>{notice.uploadedBy === 'patient' ? t('byPatient') : t('byCareTeam')} <time dateTime={notice.createdAt}>{summaryPublicationTime(notice.createdAt)}</time></p>
+              <p className='text-sm leading-7 text-secondary'>{notice.uploadedBy === 'patient' ? t('byPatient') : t('byCareTeam')} <time dateTime={notice.createdAt}>{summaryPublicationTime(notice.createdAt, locale)}</time></p>
               <p className='mt-2 text-sm leading-7 text-secondary'>{notice.availability === 'current' ? t('currentFile') : notice.availability === 'superseded' ? t('replaced') : t('fileGone')}</p>
               <div className='mt-3 flex flex-wrap gap-2'>{href ? <Link href={href} prefetch={false} className='portal-button portal-button-secondary q-button q-button-secondary' onClick={event => { if (scope !== readScope() || currentPortal() !== 'doctor' || window.location.pathname !== pathname) event.preventDefault() }}>{t('viewOrder')}</Link> : <PortalButton disabled>{notice.availability === 'superseded' ? t('superseded') : t('unavailable')}</PortalButton>}
                 {!isRead && <PortalButton disabled={Boolean(actionState?.pendingId)} aria-label={t(actionState?.errorId === notice.id ? 'retryMarkNamed' : 'markNamed', { id: notice.id })} onClick={() => void markRead(notice.id, scope)}>{actionState?.pendingId === notice.id ? t('marking') : actionState?.errorId === notice.id ? t('retryMark') : t('mark')}</PortalButton>}

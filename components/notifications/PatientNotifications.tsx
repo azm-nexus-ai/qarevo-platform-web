@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { PortalButton } from '@/components/patient/PatientPortalPrimitives'
 import { readAccountScope } from '@/lib/account-storage'
 import { currentPortal } from '@/lib/portal-scope'
@@ -19,6 +19,7 @@ export default function PatientNotifications({ compact = false }: { compact?: bo
 
 function PatientNotificationPage({ compact }: { compact: boolean }) {
   const t = useTranslations('patientNotifications')
+  const locale = useLocale()
   const notices = usePatientNotifications(), pathname = usePathname()
   const pageStatus = useRef<HTMLParagraphElement>(null), previousPage = useRef(notices.pageNumber)
   const busy = notices.loading || notices.refreshing || Boolean(notices.pendingId)
@@ -43,7 +44,7 @@ function PatientNotificationPage({ compact }: { compact: boolean }) {
               <div className='flex flex-wrap items-center justify-between gap-2'><span className='text-xs font-semibold uppercase tracking-wide text-secondary'>{notice.official ? t('kindPublication') : notice.careRecord ? t('kindCare') : t('kindAccount')}</span><span className='rounded-full border border-theme bg-surface-subtle px-2.5 py-1 text-xs font-semibold text-ink'>{notice.isRead ? t('read') : t('new')}</span></div>
               <h3 className='portal-h3 mt-3 break-words'>{notice.title}</h3>
               {notice.body && <p className='mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-secondary' style={{ overflowWrap: 'anywhere' }}>{notice.body}</p>}
-              {(notice.createdAt || notice.actor) && <p className='mt-2 text-xs leading-6 text-secondary'>{notice.actor && <span>{notice.actor}{notice.createdAt ? ' · ' : ''}</span>}{notice.createdAt && <time dateTime={notice.createdAt}>{summaryPublicationTime(notice.createdAt)}</time>}</p>}
+              {(notice.createdAt || notice.actor) && <p className='mt-2 text-xs leading-6 text-secondary'>{notice.actor && <span>{notice.actor}{notice.createdAt ? ' · ' : ''}</span>}{notice.createdAt && <time dateTime={notice.createdAt}>{summaryPublicationTime(notice.createdAt, locale)}</time>}</p>}
               <div className='mt-3 flex flex-wrap gap-2'>
                 {notice.href && <Link href={notice.href} prefetch={false} className='portal-button portal-button-secondary q-button q-button-secondary' onClick={event => { if (readAccountScope('patient') !== notices.scope || currentPortal() !== 'patient' || window.location.pathname !== pathname) event.preventDefault() }}>{notice.official ? t('viewSummary') : notice.careRecord ? t('viewInstructions') : t('open')}</Link>}
                 {!notice.isRead && <PortalButton type='button' disabled={busy} onClick={() => void notices.markRead(notice.id, notices.scope)} aria-label={t(notices.errorId === notice.id ? 'retryMarkNamed' : 'markNamed', { title: notice.title })}>{notices.pendingId === notice.id ? t('marking') : notices.errorId === notice.id ? t('retryMark') : t('mark')}</PortalButton>}

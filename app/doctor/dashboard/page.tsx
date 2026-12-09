@@ -1,5 +1,9 @@
 'use client'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import ClinicalStatusBadge, { useClinicalStatusLabel } from '@/components/ui/ClinicalStatusBadge'
+import { PortalBadge } from '@/components/patient/PatientPortalPrimitives'
+import { appointmentStatusKey } from '@/lib/appointment-status'
+import { aiJobStatusKey, readableCode } from '@/lib/workflow-labels'
 import TileStack3D from '@/components/brand/TileStack3D'
 import '@/components/doctor/doctor-clinical.css'
 
@@ -29,34 +33,6 @@ function isRecentAppointment(item: ActivityItem): item is DoctorRecentAppointmen
   return 'appointment_id' in item
 }
 
-function formatDate(dateString: string) {
-  return new Date(dateString).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric'
-  })
-}
-
-function formatTime(dateString: string) {
-  return new Date(dateString).toLocaleTimeString('en-US', {
-    hour: '2-digit',
-    minute: '2-digit'
-  })
-}
-
-function getStatusColor(status: string) {
-  switch (status.toLowerCase()) {
-    case 'booked':
-      return { bg: 'var(--success-soft, var(--surface-hover))', color: T.green }
-    case 'completed':
-      return { bg: 'var(--success-soft, var(--surface-hover))', color: T.green }
-    case 'cancelled':
-      return { bg: 'var(--danger-soft)', color: T.red }
-    default:
-      return { bg: 'var(--brand-soft)', color: T.link }
-  }
-}
-
 function StatCard({ title, value, icon, color, href, onNavigate, note }: { title: string; value: number; icon: string | readonly string[]; color: string; href: string; onNavigate: (href: string) => void; note?: string }) {
   return (
     <button
@@ -79,7 +55,7 @@ function StatCard({ title, value, icon, color, href, onNavigate, note }: { title
           <p style={{ margin: '8px 0 0', fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", fontSize: '32px', fontWeight: 800, letterSpacing: '-0.04em', color: T.navy }}>{value}</p>
           {note && <p style={{ margin: '4px 0 0', fontSize: '13px', color: T.slate2 }}>{note}</p>}
         </div>
-        <div style={{ width: '56px', height: '56px', borderRadius: '14px', background: 'var(--brand-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px' }}>
+        <div style={{ width: '56px', height: '56px', borderRadius: '14px', background: 'var(--primary-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px' }}>
           <Ico p={icon} size={28} sw={1.8} color={color} />
         </div>
       </div>
@@ -88,7 +64,11 @@ function StatCard({ title, value, icon, color, href, onNavigate, note }: { title
 }
 
 function ActivityCard({ title, items, type, onNavigate }: { title: string; items: ActivityItem[]; type: 'appointments' | 'consultations'; onNavigate: (href: string) => void }) {
-  const t = useTranslations('doctorDashboard')
+  const t = useTranslations('doctorDashboard'), tStatus = useTranslations('appointmentStatus')
+  const dateLocale = useLocale().startsWith('de') ? 'de-DE' : 'en-GB'
+  const formatDate = (value: string) => new Date(value).toLocaleDateString(dateLocale, { dateStyle: 'medium' })
+  const formatDateTime = (value: string) => new Date(value).toLocaleString(dateLocale, { dateStyle: 'medium', timeStyle: 'short' })
+  const statusLabel = (status: string) => { const key = appointmentStatusKey(status); return key ? tStatus(key) : readableCode(status) }
   const handleClick = (item: ActivityItem) => {
     if (isRecentAppointment(item)) {
       onNavigate(`/doctor/appointments/${item.appointment_id}`)
@@ -123,29 +103,18 @@ function ActivityCard({ title, items, type, onNavigate }: { title: string; items
                 onClick={() => handleClick(item)}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'var(--brand-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: T.link, fontSize: '13px', fontWeight: 700 }}>
+                  <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'var(--primary-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: T.link, fontSize: '13px', fontWeight: 700 }}>
                     {item.patient_name.split(' ').map((n: string) => n[0]).join('')}
                   </div>
                   <div>
                     <p style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: T.navy }}>{item.patient_name}</p>
                     <p style={{ margin: '2px 0 0', fontSize: "13px", color: T.slate2 }}>
-                      {isRecentAppointment(item) ? `${formatDate(item.scheduled_time)} at ${formatTime(item.scheduled_time)}` : formatDate(item.completed_at)}
+                      {isRecentAppointment(item) ? formatDateTime(item.scheduled_time) : formatDate(item.completed_at)}
                     </p>
                   </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  {isRecentAppointment(item) && (
-                    <span style={{
-                      padding: '4px 10px',
-                      borderRadius: '999px',
-                      fontSize: "13px",
-                      fontWeight: 700,
-                      background: getStatusColor(item.status).bg,
-                      color: getStatusColor(item.status).color
-                    }}>
-                      {item.status.replace('_', ' ').toUpperCase()}
-                    </span>
-                  )}
+                  {isRecentAppointment(item) && <ClinicalStatusBadge status={item.status} domain='appointment' label={statusLabel(item.status)} />}
                   {!isRecentAppointment(item) && item.duration_minutes && (
                     <span style={{ fontSize: "13px", color: T.slate, fontWeight: 500 }}>{item.duration_minutes} min</span>
                   )}
@@ -162,6 +131,9 @@ function ActivityCard({ title, items, type, onNavigate }: { title: string; items
 
 function ClinicalEpisodeCard({ episodes, onNavigate }: { episodes: DoctorEpisodeSummary[]; onNavigate: (href: string) => void }) {
   const t = useTranslations('doctorDashboard')
+  const tWorkflow = useTranslations('workflowLabels')
+  const episodeStatus = useClinicalStatusLabel()
+  const aiJobLabel = (status: string | null | undefined) => { const key = aiJobStatusKey(status); return key ? tWorkflow(key) : status ? readableCode(status) : t('noAiDraft') }
   return (
     <div style={{
       background: "var(--surface-glass)",
@@ -207,13 +179,13 @@ function ClinicalEpisodeCard({ episodes, onNavigate }: { episodes: DoctorEpisode
                 <div>
                   <p style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: T.navy }}>{episode.patient.name}</p>
                   <p style={{ margin: '3px 0 0', fontSize: "13px", color: T.slate2 }}>
-                    {episode.chief_complaint || episode.status.replaceAll('_', ' ')}
+                    {episode.chief_complaint || episodeStatus(episode.status, 'episode')}
                   </p>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ padding: '4px 10px', borderRadius: '999px', fontSize: "13px", fontWeight: 700, background: episode.ai_draft_ready ? 'var(--success-soft, var(--surface-hover))' : 'var(--brand-soft)', color: episode.ai_draft_ready ? T.green : T.link }}>
-                    {episode.ai_draft_ready ? t('aiReady') : episode.latest_ai_job_status?.toUpperCase() || t('noAiDraft')}
-                  </span>
+                  <PortalBadge tone={episode.ai_draft_ready ? 'success' : aiJobStatusKey(episode.latest_ai_job_status) === 'aiJob.failed' ? 'danger' : 'info'}>
+                    {episode.ai_draft_ready ? t('aiReady') : aiJobLabel(episode.latest_ai_job_status)}
+                  </PortalBadge>
                   <span style={{ color: T.slate2 }}>→</span>
                 </div>
               </button>

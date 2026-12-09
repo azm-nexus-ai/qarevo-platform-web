@@ -1,7 +1,7 @@
 'use client'
 
 import TileStack3D from '@/components/brand/TileStack3D'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useSearchParams, usePathname } from 'next/navigation'
@@ -237,6 +237,7 @@ function UploadRecordModal({ onClose, onResolved }: { onClose: () => void; onRes
 
 function RecordDetailsModal({ record, onClose, onPreview, onDownload, onDeleteRequest }: { record: MedicalRecord; onClose: () => void; onPreview: () => void; onDownload: () => void; onDeleteRequest: () => void }) {
   const t = useTranslations('patientRecords')
+  const locale = useLocale()
   return (
     <ModalOverlay onClose={onClose} width="640px">
       <div style={{ padding: '24px 28px', borderBottom: "1px solid var(--border)", display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -250,7 +251,7 @@ function RecordDetailsModal({ record, onClose, onPreview, onDownload, onDeleteRe
 
       <div style={{ padding: '28px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
         {(record.type === 'Lab Result' || record.sourceType === 'lab-request') && <LabResultReviewStatus review={record.resultReview} fileId={record.reviewFileId} />}
-        {record.sourceType === 'consultation-summary' && <div><h3 className='portal-h3'>{t('publishedConsultationRecord')}</h3><p className='text-sm leading-7 text-secondary'>{record.revision ? t('lastRevision', { revision: record.revision }) + ' ' : ''}{summaryPublicationTime(record.publishedAt) ? t('publishedAt', { time: summaryPublicationTime(record.publishedAt) ?? '' }) + ' ' : t('publicationInSummary') + ' '}Open the summary for the latest clinician-published version.</p>{!record.sourceHref && <p className='mt-3 text-sm text-secondary'>{t('thisSummaryLinkIsUnavailable')}</p>}</div>}
+        {record.sourceType === 'consultation-summary' && <div><h3 className='portal-h3'>{t('publishedConsultationRecord')}</h3><p className='text-sm leading-7 text-secondary'>{record.revision ? t('lastRevision', { revision: record.revision }) + ' ' : ''}{summaryPublicationTime(record.publishedAt, locale) ? t('publishedAt', { time: summaryPublicationTime(record.publishedAt, locale) ?? '' }) + ' ' : t('publicationInSummary') + ' '}{t('openLatestSummary')}</p>{!record.sourceHref && <p className='mt-3 text-sm text-secondary'>{t('thisSummaryLinkIsUnavailable')}</p>}</div>}
         {record.summary && (
           <div>
             <h3 style={{ margin: '0 0 8px', fontSize: '14px', fontWeight: 700, color: T.navy }}>{t('summary')}</h3>
@@ -315,6 +316,7 @@ function RecordDetailsModal({ record, onClose, onPreview, onDownload, onDeleteRe
 
 function PreviewModal({ preview, dialog, onClose, onDownload, onRetry, onEmbedError }: { preview: PreviewState; dialog: React.RefObject<HTMLDialogElement | null>; onClose: () => void; onDownload: () => void; onRetry: () => void; onEmbedError: (access: SecureDocumentAccess) => void }) {
   const t = useTranslations('patientRecords')
+  const locale = useLocale()
   const { record, access, loading, error } = preview
   const format = access ? documentPreviewType(access.contentType) : null
   useEffect(() => {
@@ -331,7 +333,7 @@ function PreviewModal({ preview, dialog, onClose, onDownload, onRetry, onEmbedEr
         : preview.expired ? <div role='status' className='rounded-xl border border-theme bg-surface-subtle p-4'><p className='mb-4 text-sm leading-7'>{t('thisPreviewLinkHasExpired')}</p><PortalButton type='button' onClick={onRetry}>{t('requestFreshPreviewAccess')}</PortalButton></div>
         : error ? <div role='alert' className='rounded-xl border border-theme bg-surface-subtle p-4'><p className='mb-3 font-semibold'>{t('previewUnavailable')}</p><p className='text-sm leading-7'>{error}</p><SupportReference requestId={preview.requestId} /><PortalButton type='button' onClick={onRetry}>{t('retryPreview')}</PortalButton></div>
         : preview.unsupported ? <p role='status' className='rounded-xl bg-surface-subtle p-4 text-sm leading-7 text-secondary'>{t('thisFileFormatCannotBe')}</p>
-        : access && format ? <><p className='mb-4 text-sm leading-7 text-secondary'>{t('previewAccessExpiresAt')} <time dateTime={new Date(access.expiresAt).toISOString()}>{new Date(access.expiresAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time>{t('useDownloadIfYourBrowser')}</p>{format === 'image' ? <img src={access.downloadUrl} referrerPolicy='no-referrer' alt={record.title} onError={() => onEmbedError(access)} className='mx-auto max-h-[65dvh] max-w-full object-contain' /> : <iframe src={access.downloadUrl} referrerPolicy='no-referrer' title={record.title} onError={() => onEmbedError(access)} className='h-[65dvh] min-h-64 w-full rounded-xl border border-theme bg-surface' />}</>
+        : access && format ? <><p className='mb-4 text-sm leading-7 text-secondary'>{t('previewAccessExpiresAt')} <time dateTime={new Date(access.expiresAt).toISOString()}>{new Date(access.expiresAt).toLocaleString(locale.startsWith('de') ? 'de-DE' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</time>{t('useDownloadIfYourBrowser')}</p>{format === 'image' ? <img src={access.downloadUrl} referrerPolicy='no-referrer' alt={record.title} onError={() => onEmbedError(access)} className='mx-auto max-h-[65dvh] max-w-full object-contain' /> : <iframe src={access.downloadUrl} referrerPolicy='no-referrer' title={record.title} onError={() => onEmbedError(access)} className='h-[65dvh] min-h-64 w-full rounded-xl border border-theme bg-surface' />}</>
         : <div className='grid gap-4'><h3 className='portal-h3'>{record.title}</h3>{[record.summary, record.clinicalNotes, record.recommendations].filter(Boolean).map((text, index) => <p key={`${record.id}-preview-text-${index}`} className='break-words rounded-xl border border-theme bg-surface-subtle p-4 text-sm leading-7 text-ink'>{text}</p>)}</div>}
     </div>
   </dialog>
@@ -341,13 +343,14 @@ function DeleteRecordModal({ record, busy, error, requestId, onClose, onConfirm 
   const t = useTranslations('patientRecords')
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => { const node = dialog.current; node?.showModal(); return () => { node?.close() } }, [])
-  return <dialog ref={dialog} aria-labelledby='medical-delete-title' onCancel={event => { event.preventDefault(); if (!busy) onClose() }} className='m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-theme bg-surface p-5 text-ink shadow-2xl backdrop:bg-slate-950/60 sm:p-7'><h2 id='medical-delete-title' className='portal-h2'>{t('deleteMedicalRecord')}</h2><p className='mb-5 break-words text-sm leading-7 text-secondary'>Remove “{record.title}” from your record list. You cannot restore it here. This does not confirm permanent storage erasure. Previously issued file links may remain usable until their existing expiry (up to one hour).</p>{error && <div role='alert' className='mb-4 rounded-xl border border-theme bg-surface-subtle p-3'><p className='text-sm leading-7 text-danger'>{error}</p><p className='mt-2 text-sm leading-7 text-secondary'>{t('retryThisSameRecordTo')}</p><SupportReference requestId={requestId} /></div>}{busy && <p role='status' className='mb-4 text-sm text-secondary'>{t('confirmingRecordRemoval')}</p>}<div className='flex flex-wrap gap-3'><PortalButton autoFocus type='button' disabled={busy} onClick={onClose}>{t('cancel')}</PortalButton><PortalButton tone='danger' disabled={busy} onClick={onConfirm}>{busy ? t('deleting') : error ? t('retryDelete') : t('delete')}</PortalButton></div></dialog>
+  return <dialog ref={dialog} aria-labelledby='medical-delete-title' onCancel={event => { event.preventDefault(); if (!busy) onClose() }} className='m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-theme bg-surface p-5 text-ink shadow-2xl backdrop:bg-slate-950/60 sm:p-7'><h2 id='medical-delete-title' className='portal-h2'>{t('deleteMedicalRecord')}</h2><p className='mb-5 break-words text-sm leading-7 text-secondary'>{t('deleteRecordExplanation', { title: record.title })}</p>{error && <div role='alert' className='mb-4 rounded-xl border border-theme bg-surface-subtle p-3'><p className='text-sm leading-7 text-danger'>{error}</p><p className='mt-2 text-sm leading-7 text-secondary'>{t('retryThisSameRecordTo')}</p><SupportReference requestId={requestId} /></div>}{busy && <p role='status' className='mb-4 text-sm text-secondary'>{t('confirmingRecordRemoval')}</p>}<div className='flex flex-wrap gap-3'><PortalButton autoFocus type='button' disabled={busy} onClick={onClose}>{t('cancel')}</PortalButton><PortalButton tone='danger' disabled={busy} onClick={onConfirm}>{busy ? t('deleting') : error ? t('retryDelete') : t('delete')}</PortalButton></div></dialog>
 }
 
 // ─── Main Page Inner ───────────────────────────────────────────────────────────
 
 function MedicalRecordsPageInner() {
   const t = useTranslations('patientRecords')
+  const locale = useLocale()
   const captureAction = usePortalAction()
   const accountScope = readAccountScope('patient'), renderedPath = usePathname(), renderedQuery = useSearchParams().toString()
   const isCurrentRecordsPage = () => !!accountScope && accountScope === readAccountScope('patient') && currentPortal() === 'patient' && window.location.pathname === renderedPath && new URLSearchParams(window.location.search).toString() === renderedQuery
@@ -747,7 +750,7 @@ function MedicalRecordsPageInner() {
                   </div>
                 </div>
                 {!record.sourceType && (record.canDownload || record.canDelete || record.fileType) && <p className='mb-3 text-sm font-semibold text-secondary'>{record.uploadedBy === 'patient' ? t('sourcePatient') : record.uploadedBy === 'care_team' ? t('sourceCareTeam') : t('sourceUnknown')}</p>}
-                {record.sourceType === 'consultation-summary' && <p className='mb-3 text-sm leading-6 text-secondary'>{record.revision ? t('lastRevision', { revision: record.revision }) + ' ' : ''}{summaryPublicationTime(record.publishedAt) ? t('publishedAt', { time: summaryPublicationTime(record.publishedAt) ?? '' }) : t('openSummaryDetails')}</p>}
+                {record.sourceType === 'consultation-summary' && <p className='mb-3 text-sm leading-6 text-secondary'>{record.revision ? t('lastRevision', { revision: record.revision }) + ' ' : ''}{summaryPublicationTime(record.publishedAt, locale) ? t('publishedAt', { time: summaryPublicationTime(record.publishedAt, locale) ?? '' }) : t('openSummaryDetails')}</p>}
                 {(record.type === 'Lab Result' || record.sourceType === 'lab-request') && <div className='mb-3'><LabResultReviewStatus review={record.resultReview} fileId={record.reviewFileId} /></div>}
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: 'auto' }}>
                   {record.sourceType === 'consultation-summary' && record.sourceHref && <Link href={record.sourceHref} className='portal-button portal-button-primary q-button q-button-primary'>{t('viewConsultationSummary')}</Link>}
