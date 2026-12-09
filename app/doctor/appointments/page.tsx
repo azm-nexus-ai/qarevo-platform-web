@@ -2,19 +2,19 @@
 
 import { useEffect, useState } from 'react'
 import TileStack3D from '@/components/brand/TileStack3D'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { consultationModalityKey } from '@/lib/appointment-status'
 import { useRouter } from 'next/navigation'
 import { ApiError, getApiErrorDetail, getDoctorAppointments, isAuthError, type DoctorAppointmentsResponse } from '@/lib/api'
 import ClinicalStatusBadge from '@/components/ui/ClinicalStatusBadge'
 import { PortalButton } from '@/components/patient/PatientPortalPrimitives'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
-function formatDate(value: string) {
-  return new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-}
-
 export default function DoctorAppointments() {
-  const t = useTranslations('doctorAppointmentList')
+  const t = useTranslations('doctorAppointmentList'), tModality = useTranslations('consultationModality')
+  const dateLocale = useLocale().startsWith('de') ? 'de-DE' : 'en-GB'
+  const formatDate = (value: string) => new Date(value).toLocaleString(dateLocale, { dateStyle: 'medium', timeStyle: 'short' })
+  const modalityLabel = (modality: string) => { const key = consultationModalityKey(modality); return key ? tModality(key) : modality.replaceAll('_', ' ') }
   const router = useRouter()
   const [result, setResult] = useState<{ key: string; data: DoctorAppointmentsResponse | null; error: string } | null>(null)
   const [statusFilter, setStatusFilter] = useState('')
@@ -73,7 +73,7 @@ export default function DoctorAppointments() {
           {!data.appointments.length ? <div className='py-8 text-center'>{!statusFilter && <div className='mb-3 flex justify-center'><TileStack3D size={96} /></div>}<h3 className='portal-h3'>{statusFilter ? t('noMatch') : t('none')}</h3><p className='text-muted'>{statusFilter ? t('chooseAll') : t('noneText')}</p>{statusFilter && <PortalButton type='button' onClick={() => { setStatusFilter(''); setPage(1) }}>{t('showAll')}</PortalButton>}</div>
             : <div className='grid gap-3'>{data.appointments.map(appointment => <button key={appointment.appointment_id} type='button' onClick={() => router.push(`/doctor/appointments/${appointment.appointment_id}`)} className='flex w-full flex-col items-start justify-between gap-4 rounded-xl border border-theme bg-canvas p-4 text-left transition-colors hover:bg-surface-subtle sm:flex-row sm:items-center'>
               <span className='flex min-w-0 items-center gap-3'><span aria-hidden className='grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-subtle font-semibold text-ink'>{appointment.patient_name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'PT'}</span>
-                <span className='min-w-0'><span className='block break-words font-semibold text-ink'>{appointment.patient_name}</span><span className='block text-sm text-muted'>{formatDate(appointment.start_at)}</span>{appointment.consultation_modality && <span className='mt-1 block text-xs text-secondary'>{appointment.consultation_modality}</span>}</span>
+                <span className='min-w-0'><span className='block break-words font-semibold text-ink'>{appointment.patient_name}</span><span className='block text-sm text-muted'>{formatDate(appointment.start_at)}</span>{appointment.consultation_modality && <span className='mt-1 block text-xs text-secondary'>{modalityLabel(appointment.consultation_modality)}</span>}</span>
               </span><span className='flex shrink-0 items-center gap-3'><ClinicalStatusBadge status={appointment.status} domain='appointment' /><span aria-hidden className='text-muted'>→</span></span>
             </button>)}</div>}
           <div className='mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-theme pt-4'><p className='text-sm text-muted'>{t('pageSummary', { page: data.page, shown: data.appointments.length, total: data.filtered_count })}</p>

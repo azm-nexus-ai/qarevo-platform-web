@@ -67,6 +67,7 @@
       "authErrors",
       "clinicalRecordsView",
       "clinicalStatus",
+      "consultationModality",
       "doctorAppointment",
       "doctorAppointmentList",
       "doctorAuthoring",

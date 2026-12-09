@@ -510,7 +510,9 @@ button:disabled { cursor: not-allowed; }
 
 @media(max-width:920px) {
 }
-@media(min-width:921px) and (max-width:1100px) { .portal-navbar-title p { display:none; } .portal-navbar-title h2 { font-size:16px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } }
+/* The desktop bar is 80px high: the title and subtitle stay on one line each instead of spilling onto the page. */
+.portal-navbar-title h2,.portal-navbar-title p { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+@media(min-width:921px) and (max-width:1100px) { .portal-navbar-title p { display:none; } .portal-navbar-title h2 { font-size:16px !important; } }
 
 /* Shared, role-aware type hierarchy. Do not embed typography in each card. */
 .portal-h2,.portal-card h2,.patient-application h2 {

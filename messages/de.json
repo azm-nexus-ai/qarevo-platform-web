@@ -5848,6 +5848,11 @@
     "expired": "Abgelaufen",
     "unavailable": "Status nicht verfügbar"
   },
+  "consultationModality": {
+    "video": "Videosprechstunde",
+    "inPerson": "Vor Ort",
+    "phone": "Telefon"
+  },
   "treatingEntityChoice": {
     "coverage": {
       "gkv": "Gesetzlich versichert (GKV)",

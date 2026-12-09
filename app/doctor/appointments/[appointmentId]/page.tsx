@@ -18,7 +18,7 @@ import {
   updateDoctorAppointmentStatus,
   type DoctorAppointmentDetail,
 } from '@/lib/api'
-import { appointmentStatusKey } from '@/lib/appointment-status'
+import { appointmentStatusKey, consultationModalityKey } from '@/lib/appointment-status'
 
 /** Statuses a clinician can still cancel or record as a no-show; the API applies the same rule. */
 const CHANGEABLE = new Set(['BOOKED', 'SCHEDULED', 'CONFIRMED'])
@@ -29,6 +29,7 @@ type Action = 'cancel' | 'noShow'
 export default function AppointmentDetailPage() {
   const t = useTranslations('doctorAppointment')
   const tStatus = useTranslations('appointmentStatus')
+  const tModality = useTranslations('consultationModality')
   const locale = useLocale(), dateLocale = locale.startsWith('de') ? 'de-DE' : 'en-GB'
   const now = useNow({ updateInterval: 30_000 })
   const router = useRouter()
@@ -83,6 +84,10 @@ export default function AppointmentDetailPage() {
   const statusLabel = (status: string | null | undefined) => {
     const key = appointmentStatusKey(status)
     return key ? tStatus(key) : status?.replaceAll('_', ' ') || tStatus('unavailable')
+  }
+  const modalityLabel = (modality: string | null | undefined) => {
+    const key = consultationModalityKey(modality)
+    return key ? tModality(key) : modality?.replaceAll('_', ' ') || t('extra.notSpecified')
   }
 
   const openAction = (next: Action) => {
@@ -248,7 +253,7 @@ export default function AppointmentDetailPage() {
             </div>
             <div>
               <dt className="text-sm font-medium text-secondary">{t('consultationModality')}</dt>
-              <dd className="mt-1 text-ink">{appointmentData.consultation_modality || t('extra.notSpecified')}</dd>
+              <dd className="mt-1 text-ink">{modalityLabel(appointmentData.consultation_modality)}</dd>
             </div>
             <div>
               <dt className="text-sm font-medium text-secondary">{t('startTime')}</dt>

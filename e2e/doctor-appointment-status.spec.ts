@@ -58,15 +58,17 @@ test('cancelling asks for a reason first and then shows the cancelled appointmen
   await expect(actions.getByText('You can record a no-show from', { exact: false })).toBeVisible()
   await expect(actions.getByRole('button', { name: 'Record no-show' })).toHaveCount(0)
   await expect(page.getByRole('combobox')).toHaveCount(0)
+  await expect(page.getByText('Video consultation', { exact: true })).toBeVisible()
 
   await actions.getByRole('button', { name: 'Cancel appointment', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Cancel this appointment?' })
   await expect(dialog).toContainText('The appointment with Synthetic Patient on')
-  await expect(dialog.getByRole('button', { name: 'Keep appointment' })).toBeFocused()
+  // The dialog opens on the reason it needs; nothing is sent until it is confirmed.
+  const reason = dialog.getByRole('textbox', { name: 'Reason for the cancellation' })
+  await expect(reason).toBeFocused()
   await expectNoSeriousA11yIssues(page)
 
   await dialog.getByRole('button', { name: 'Cancel appointment', exact: true }).click()
-  const reason = dialog.getByRole('textbox', { name: 'Reason for the cancellation' })
   await expect(reason).toBeFocused()
   await expect(reason).toHaveAttribute('aria-invalid', 'true')
   await expect(dialog.getByText('Enter a reason for the cancellation.', { exact: true })).toBeVisible()
@@ -151,6 +153,7 @@ test.describe('in German', () => {
     const actions = page.getByRole('region', { name: 'Termin ändern' })
     await expect(page.getByText('10.07.2030', { exact: false }).first()).toBeVisible()
     await expect(page.getByText('Gebucht', { exact: true })).toBeVisible()
+    await expect(page.getByText('Videosprechstunde', { exact: true })).toBeVisible()
     await expect(actions.getByText('Ein Nichterscheinen können Sie ab', { exact: false })).toBeVisible()
     await actions.getByRole('button', { name: 'Termin absagen' }).click()
     const dialog = page.getByRole('dialog', { name: 'Diesen Termin absagen?' })
@@ -161,3 +164,21 @@ test.describe('in German', () => {
     await expectNoSeriousA11yIssues(page, 'dark')
   })
 })
+
+for (const width of [1101, 1280, 1366]) {
+  test(`the portal bar keeps its title inside at ${width} px`, async ({ page, context }) => {
+    await clinicianAppointment(context)
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto(PAGE)
+    const bar = page.getByRole('banner', { name: 'Doctor main navigation' })
+    await expect(bar.getByRole('heading', { name: 'Welcome, Synthetic Clinician' })).toBeVisible()
+    const outside = await bar.evaluate(element => {
+      const box = element.getBoundingClientRect()
+      return [...element.querySelectorAll('.portal-navbar-title > *')].filter(child => {
+        const rect = child.getBoundingClientRect()
+        return rect.height > 0 && (rect.bottom > box.bottom + 0.5 || rect.top < box.top - 0.5)
+      }).length
+    })
+    expect(outside).toBe(0)
+  })
+}

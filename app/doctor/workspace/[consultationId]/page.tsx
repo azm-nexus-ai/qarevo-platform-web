@@ -11,6 +11,7 @@ import WorkCertificates from '@/components/doctor/WorkCertificates'
 import CaseStatusLine, { type RecordStage } from '@/components/doctor/CaseStatusLine'
 import ConsultationNavigator from '@/components/doctor/ConsultationNavigator'
 import ClinicalStatusBadge from '@/components/ui/ClinicalStatusBadge'
+import { consultationModalityKey } from '@/lib/appointment-status'
 import {
   clearPortalSession,
   getDoctorConsultation,
@@ -20,7 +21,7 @@ import {
 } from '@/lib/api'
 
 export default function ConsultationDetailPage() {
-  const t = useTranslations('doctorConsultation'), dateLocale = useLocale().startsWith('de') ? 'de-DE' : 'en-GB'
+  const t = useTranslations('doctorConsultation'), tModality = useTranslations('consultationModality'), dateLocale = useLocale().startsWith('de') ? 'de-DE' : 'en-GB'
   const router = useRouter()
   const params = useParams()
   const consultationId = params.consultationId as string
@@ -65,6 +66,10 @@ export default function ConsultationDetailPage() {
   const formatDate = (dateString: string | null) => {
     if (!dateString) return t('notSet')
     return new Date(dateString).toLocaleString(dateLocale, { dateStyle: 'medium', timeStyle: 'short' })
+  }
+  const modalityLabel = (value: string | null | undefined) => {
+    const key = consultationModalityKey(value)
+    return key ? tModality(key) : value?.replaceAll('_', ' ') || t('notSpecified')
   }
 
   const handleJoinVideo = useCallback(() => {
@@ -175,7 +180,7 @@ export default function ConsultationDetailPage() {
             </div>
             <div>
               <p className="text-sm font-medium text-secondary">{t('modality')}</p>
-              <p className="mt-1 text-ink">{consultation.consultation_modality || t('notSpecified')}</p>
+              <p className="mt-1 text-ink">{modalityLabel(consultation.consultation_modality)}</p>
             </div>
             <div>
               <p className="text-sm font-medium text-secondary">{t('scheduled')}</p>

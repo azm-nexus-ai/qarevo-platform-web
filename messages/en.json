@@ -5848,6 +5848,11 @@
     "expired": "Expired",
     "unavailable": "Status unavailable"
   },
+  "consultationModality": {
+    "video": "Video consultation",
+    "inPerson": "In person",
+    "phone": "Phone"
+  },
   "treatingEntityChoice": {
     "coverage": {
       "gkv": "Statutory insurance (GKV)",
