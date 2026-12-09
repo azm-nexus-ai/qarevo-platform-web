@@ -162,6 +162,10 @@ export const REFUSAL_CODES: Readonly<Record<string, string>> = {
   WORKFLOW_RECONCILIATION_DISABLED: 'workflowReconciliationDisabled',
   WORKFLOW_DELIVERY_UNAVAILABLE: 'workflowDeliveryUnavailable',
   PUBLICATION_RECIPIENT_UNAVAILABLE: 'publicationRecipientUnavailable',
+  // Documents shared with an appointment
+  APPOINTMENT_DOCUMENTS_DISABLED: 'appointmentDocumentsDisabled', DOCUMENT_NOT_SHAREABLE: 'documentNotShareable',
+  APPOINTMENT_DOCUMENTS_CLOSED: 'appointmentDocumentsClosed', APPOINTMENT_DOCUMENT_LIMIT: 'appointmentDocumentLimit',
+  DOCUMENT_ACCESS_UNRECORDED: 'documentAccessUnrecorded',
 }
 
 type Translate = (key: string) => string

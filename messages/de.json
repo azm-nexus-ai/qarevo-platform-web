@@ -3138,6 +3138,27 @@
       "notSpecified": "Nicht angegeben",
       "none": "Keine",
       "noIntakeInformationAvailableClick": "Keine Angaben aus der Aufnahme verfügbar. Klicken Sie auf „Aufnahme und KI-Entwurf ansehen“, um alle Details des Behandlungsfalls zu sehen."
+    },
+    "documents": {
+      "title": "Für diesen Termin geteilte Dokumente",
+      "intro": "Die Patientin oder der Patient hat diese Dokumente für diesen Termin geteilt. Jeder Download-Link gilt eine Minute, und jeder ausgegebene Link wird protokolliert.",
+      "empty": "Für diesen Termin wurden keine Dokumente geteilt.",
+      "open": "Öffnen",
+      "openLabel": "{title} öffnen",
+      "kind": "Geteiltes Dokument",
+      "untitled": "Dokument ohne Titel",
+      "sharedOn": "geteilt am {date}",
+      "loadFailed": "Die geteilten Dokumente konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "types": {
+        "consultation": "Konsultation",
+        "prescription": "Rezept",
+        "labRequest": "Laborauftrag",
+        "labResult": "Laborbefund",
+        "diagnosis": "Diagnose",
+        "referral": "Überweisung",
+        "medicalDocument": "Medizinisches Dokument"
+      }
     }
   },
   "doctorLabOrders": {
@@ -7404,7 +7425,12 @@
     "clinicalDeliveryInProgress": "Diese Zustellung wird bereits verarbeitet. Aktualisieren Sie den Status, bevor Sie es erneut versuchen.",
     "workflowReconciliationDisabled": "Der Workflow-Abgleich ist in dieser Umgebung nicht aktiviert.",
     "workflowDeliveryUnavailable": "Diese Workflow-Zustellung ist nicht mehr verfügbar. Aktualisieren Sie die Warteschlange, bevor Sie es erneut versuchen.",
-    "publicationRecipientUnavailable": "Das Konto der Patientin oder des Patienten ist nicht verfügbar. Es muss geprüft werden, bevor veröffentlicht werden kann."
+    "publicationRecipientUnavailable": "Das Konto der Patientin oder des Patienten ist nicht verfügbar. Es muss geprüft werden, bevor veröffentlicht werden kann.",
+    "appointmentDocumentsDisabled": "Das Teilen von Dokumenten mit einem Termin ist nicht aktiviert.",
+    "documentNotShareable": "Nur Dokumente, die Sie selbst hochgeladen haben, können mit einem Termin geteilt werden.",
+    "appointmentDocumentsClosed": "Dokumente können bis zum Ende des Termins geteilt werden.",
+    "appointmentDocumentLimit": "Teilen Sie höchstens 10 Dokumente mit einem Termin.",
+    "documentAccessUnrecorded": "Der Zugriff auf dieses Dokument konnte nicht protokolliert werden. Bitte versuchen Sie es erneut."
   },
   "intakeAnswers": {
     "fields": {
@@ -7427,5 +7453,46 @@
     "loading": "Angaben zur Ärztin bzw. zum Arzt werden geladen…",
     "specialty": "Fachärztin bzw. Facharzt",
     "location": "Behandlungsort nicht hinterlegt"
+  },
+  "appointmentDocuments": {
+    "title": "Dokumente für diesen Termin",
+    "count": "{count} von {limit} geteilt",
+    "intro": "Teilen Sie selbst hochgeladene Dokumente, damit {doctor} sie vor dem Termin lesen kann. Nur die Behandelnden dieses Termins können sie öffnen, und Sie können das Teilen jederzeit beenden.",
+    "closedIntro": "Sie haben diese Dokumente mit diesem Termin geteilt. Sie können das Teilen beenden, nach dem Termin aber keine neuen Dokumente hinzufügen.",
+    "empty": "Sie haben noch keine Dokumente mit diesem Termin geteilt.",
+    "sharedList": "Geteilte Dokumente",
+    "sharedOn": "geteilt am {date}",
+    "untitled": "Dokument ohne Titel",
+    "withdraw": "Teilen beenden",
+    "withdrawLabel": "Teilen von {title} beenden",
+    "confirmWithdraw": "Der Termin ist vorbei, daher können Sie dieses Dokument nicht erneut mit ihm teilen. Wählen Sie zur Bestätigung noch einmal „Teilen beenden“.",
+    "keepSharing": "Weiter teilen",
+    "saving": "Wird gespeichert …",
+    "share": "Dokument teilen",
+    "closePicker": "Ihre Dokumente schließen",
+    "pickerTitle": "Ihre hochgeladenen Dokumente",
+    "pickerHint": "Nur Dokumente, die Sie selbst hochgeladen haben, können geteilt werden.",
+    "shareOne": "Teilen",
+    "shareLabel": "{title} teilen",
+    "loadingUploads": "Ihre Dokumente werden geladen …",
+    "uploadsFailed": "Ihre Dokumente konnten nicht geladen werden.",
+    "noUploads": "Sie haben noch keine Dokumente hochgeladen.",
+    "allShared": "Alle Ihre hochgeladenen Dokumente sind bereits mit diesem Termin geteilt.",
+    "upload": "Dokument hochladen",
+    "limit": "Sie haben die Höchstzahl von {limit} Dokumenten geteilt. Beenden Sie das Teilen eines Dokuments, um ein anderes hinzuzufügen.",
+    "sharedNotice": "{title} ist jetzt mit diesem Termin geteilt.",
+    "withdrawnNotice": "{title} wird nicht mehr geteilt.",
+    "loadFailed": "Die Dokumente für diesen Termin konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "actionFailed": "Diese Änderung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+    "types": {
+      "consultation": "Konsultation",
+      "prescription": "Rezept",
+      "labRequest": "Laborauftrag",
+      "labResult": "Laborbefund",
+      "diagnosis": "Diagnose",
+      "referral": "Überweisung",
+      "medicalDocument": "Medizinisches Dokument"
+    }
   }
 }

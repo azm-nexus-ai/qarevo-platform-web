@@ -3138,6 +3138,27 @@
       "notSpecified": "Not specified",
       "none": "None",
       "noIntakeInformationAvailableClick": "No intake information available. Click “View Intake & AI Draft” to see full episode details."
+    },
+    "documents": {
+      "title": "Documents shared by the patient",
+      "intro": "The patient shared these documents for this appointment. Each download link is valid for one minute, and every link issued is recorded.",
+      "empty": "The patient has not shared any documents for this appointment.",
+      "open": "Open",
+      "openLabel": "Open {title}",
+      "kind": "shared document",
+      "untitled": "Untitled document",
+      "sharedOn": "shared {date}",
+      "loadFailed": "The shared documents could not be loaded.",
+      "retry": "Retry",
+      "types": {
+        "consultation": "Consultation",
+        "prescription": "Prescription",
+        "labRequest": "Lab request",
+        "labResult": "Lab result",
+        "diagnosis": "Diagnosis",
+        "referral": "Referral",
+        "medicalDocument": "Medical document"
+      }
     }
   },
   "doctorLabOrders": {
@@ -7404,7 +7425,12 @@
     "clinicalDeliveryInProgress": "This delivery is already being processed. Refresh its status before retrying.",
     "workflowReconciliationDisabled": "Workflow reconciliation is not enabled in this environment.",
     "workflowDeliveryUnavailable": "This workflow delivery is no longer available. Refresh the queue before retrying.",
-    "publicationRecipientUnavailable": "The patient's account is unavailable. It must be checked before this can be published."
+    "publicationRecipientUnavailable": "The patient's account is unavailable. It must be checked before this can be published.",
+    "appointmentDocumentsDisabled": "Sharing documents with an appointment is not enabled.",
+    "documentNotShareable": "Only documents you uploaded yourself can be shared with an appointment.",
+    "appointmentDocumentsClosed": "Documents can be shared until the appointment ends.",
+    "appointmentDocumentLimit": "Share at most 10 documents with one appointment.",
+    "documentAccessUnrecorded": "Access to this document could not be recorded. Please try again."
   },
   "intakeAnswers": {
     "fields": {
@@ -7427,5 +7453,46 @@
     "loading": "Loading physician...",
     "specialty": "Specialist",
     "location": "Care location not configured"
+  },
+  "appointmentDocuments": {
+    "title": "Documents for this appointment",
+    "count": "{count} of {limit} shared",
+    "intro": "Share documents you uploaded so {doctor} can read them before the visit. Only the clinicians on this appointment can open them, and you can stop sharing at any time.",
+    "closedIntro": "You shared these documents with this appointment. You can stop sharing them, but no new documents can be added after the visit.",
+    "empty": "You have not shared any documents with this appointment yet.",
+    "sharedList": "Shared documents",
+    "sharedOn": "shared {date}",
+    "untitled": "Untitled document",
+    "withdraw": "Stop sharing",
+    "withdrawLabel": "Stop sharing {title}",
+    "confirmWithdraw": "The visit has ended, so you cannot share this document with it again. Select Stop sharing again to confirm.",
+    "keepSharing": "Keep sharing",
+    "saving": "Saving…",
+    "share": "Share a document",
+    "closePicker": "Close your documents",
+    "pickerTitle": "Your uploaded documents",
+    "pickerHint": "Only documents you uploaded yourself can be shared.",
+    "shareOne": "Share",
+    "shareLabel": "Share {title}",
+    "loadingUploads": "Loading your documents…",
+    "uploadsFailed": "Your documents could not be loaded.",
+    "noUploads": "You have not uploaded any documents yet.",
+    "allShared": "All your uploaded documents are already shared with this appointment.",
+    "upload": "Upload a document",
+    "limit": "You have shared the maximum of {limit} documents. Stop sharing one to add another.",
+    "sharedNotice": "{title} is now shared with this appointment.",
+    "withdrawnNotice": "{title} is no longer shared.",
+    "loadFailed": "The documents for this appointment could not be loaded.",
+    "retry": "Retry",
+    "actionFailed": "This change could not be saved. Please try again.",
+    "types": {
+      "consultation": "Consultation",
+      "prescription": "Prescription",
+      "labRequest": "Lab request",
+      "labResult": "Lab result",
+      "diagnosis": "Diagnosis",
+      "referral": "Referral",
+      "medicalDocument": "Medical document"
+    }
   }
 }

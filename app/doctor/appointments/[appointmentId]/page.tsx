@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { getApiErrorDetail } from '@/lib/api'
 import '@/components/doctor/doctor-clinical.css'
+import AppointmentSharedDocuments from '@/components/doctor/AppointmentSharedDocuments'
 
 import { useEffect, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
@@ -292,6 +293,8 @@ export default function AppointmentDetailPage() {
           </div>
         </div>
       )}
+
+      <AppointmentSharedDocuments appointmentId={appointmentId} />
 
       {/* Status Update */}
       <div className="bg-surface rounded-lg shadow-sm border border-theme">

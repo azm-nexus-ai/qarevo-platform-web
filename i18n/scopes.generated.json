@@ -104,6 +104,7 @@
     "patient": [
       "accountMenu",
       "accountSecurity",
+      "appointmentDocuments",
       "appointmentStatus",
       "bookingDateTime",
       "bookingHelp",
