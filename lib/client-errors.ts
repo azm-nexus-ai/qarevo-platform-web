@@ -106,6 +106,16 @@ export const REFUSAL_CODES: Readonly<Record<string, string>> = {
   SOCIAL_IDENTITY_CONFLICT: 'socialIdentityConflict', SOCIAL_PORTAL_NOT_ALLOWED: 'socialPortalNotAllowed',
   WORK_CERTIFICATE_TOO_EARLY: 'workCertificateTooEarly', WORK_CERTIFICATE_KIND_REQUIRED: 'workCertificateKindRequired',
   WORK_CERTIFICATE_DATES_INVERTED: 'workCertificateDatesInverted',
+  // Practice lifecycle, invitations and memberships; administrator time-off and approval decisions.
+  RELOAD_REQUIRED: 'reloadRequired', PRACTICE_OWNER_REQUIRED: 'practiceOwnerRequired',
+  CREATION_REFERENCE_CONFLICT: 'creationReferenceConflict', ADMIN_REASON_INVALID: 'adminReasonInvalid',
+  PRACTICE_NOT_DRAFT: 'practiceNotDraft', PRACTICE_NOT_SUBMITTED: 'practiceNotSubmitted',
+  PRACTICE_NOT_SUSPENDED: 'practiceNotSuspended', PRACTICE_REVOKE_CLINICIANS_ONLY: 'practiceRevokeCliniciansOnly',
+  PRACTICE_INVITATION_DECIDED: 'practiceInvitationDecided', PRACTICE_IDENTITY_REVIEW: 'practiceIdentityReview',
+  PRACTICE_SUSPENDED: 'practiceSuspended', PRACTICE_ALREADY_MEMBER: 'practiceAlreadyMember',
+  PRACTICE_SCHEDULE_DAYS: 'practiceScheduleDays', TIME_OFF_CHANGED: 'timeOffChanged',
+  TIME_OFF_DECISION_RECORDED: 'timeOffDecisionRecorded', TIME_OFF_ALREADY_DECIDED: 'timeOffAlreadyDecided',
+  CLINICIAN_EMAIL_UNVERIFIED: 'clinicianEmailUnverified',
 }
 
 type Translate = (key: string) => string

@@ -15,7 +15,7 @@ async function prepare(context: BrowserContext, page: Page, options: { practiceS
   const identities = Object.fromEntries(names.map((portal, i) => [portal, { user_id: portal === 'doctor' ? CLINICIAN : OWNER, role: { patient: 'PATIENT', doctor: 'PROVIDER', admin: 'ADMIN', practice: 'PRACTICE' }[portal], session_id: `${i + 5}5555555-5555-4555-8555-555555555555`, ...(portal === 'doctor' ? { provider_id: CLINICIAN } : {}) }])) as Record<Portal, { user_id: string; role: string; session_id: string; provider_id?: string }>
   await context.addInitScript(({ identities, practiceSession }) => { for (const portal of ['patient', 'doctor', 'admin', 'practice'] as const) { if (portal === 'practice' && !practiceSession) continue; const marker = 'qarevo:test:practice-seeded:' + portal; if (!sessionStorage.getItem(marker)) { localStorage.setItem(`qarevo:${portal}:identity`, JSON.stringify(identities[portal])); sessionStorage.setItem(marker, 'true') } } }, { identities, practiceSession: options.practiceSession ?? false })
   const state = { identities, enabled: options.enabled ?? true, stored: !options.empty, practice: profile(), ownerMember: membership(), clinicianMember: membership(A, true), joined: false, canManage: true, foreignDetail: false, foreignMembers: false, firstCreateFailure: false,
-    ownerInvites: [] as Invite[], clinicianInvites: [] as Invite[], writes: [] as { path: string; body: Record<string, unknown>; version: string | undefined; portal: string | undefined }[], requests: [] as string[], holdInvite: false, inviteStarted: false, releaseInvite: () => {}, inviteDelivered: Promise.resolve(), invalidInspection: false }
+    ownerInvites: [] as Invite[], clinicianInvites: [] as Invite[], writes: [] as { path: string; body: Record<string, unknown>; version: string | undefined; portal: string | undefined }[], requests: [] as string[], holdInvite: false, inviteRefusal: null as null | { error_code: string; message: string }, inviteStarted: false, releaseInvite: () => {}, inviteDelivered: Promise.resolve(), invalidInspection: false }
   const timing = (portal: Portal) => ({ ...state.identities[portal], browser_session: state.identities[portal], server_time: new Date().toISOString(), idle_expires_at: new Date(Date.now() + 900000).toISOString(), absolute_expires_at: new Date(Date.now() + 28800000).toISOString(), warning_seconds: 120, idle_timeout_seconds: 900 })
   await context.route('**/api/v1/**', async route => {
     const request = route.request(), url = new URL(request.url()), path = url.pathname, method = request.method(), portal = (request.headers()['x-qarevo-portal'] || 'patient') as Portal
@@ -44,6 +44,7 @@ async function prepare(context: BrowserContext, page: Page, options: { practiceS
       if (method === 'GET') { if (suffix === '/members') return respond(pageBody('members', [state.ownerMember, { ...state.clinicianMember, ...(state.foreignMembers ? { practice_id: B, email: 'foreign-secret@example.invalid' } : {}) }])); if (suffix === '/invitations') return respond(pageBody('invitations', invitationRows)); return respond({ practice: state.foreignDetail ? profile(B, 'Foreign Practice Secret') : state.practice, ...(admin ? {} : { membership: state.ownerMember }), can_manage: state.canManage }) }
       const body = request.postDataJSON() || {}, version = request.headers()['if-match']; state.writes.push({ path, body, portal, version })
       if (suffix === '/invitations') {
+        if (state.inviteRefusal) return respond({ detail: state.inviteRefusal }, 409)
         const row: Invite = { id: crypto.randomUUID(), practice_id: A, email: body.email, role: admin ? 'OWNER' : 'CLINICIAN', status: 'PENDING', version: 1, expires_at: '2035-01-01T10:00:00Z', delivery_status: 'accepted' }; invitationRows.unshift(row)
         let delivered: (() => void) | undefined
         if (state.holdInvite) { state.holdInvite = false; state.inviteStarted = true; state.inviteDelivered = new Promise<void>(resolve => { delivered = resolve }); await new Promise<void>(resolve => { state.releaseInvite = resolve }) }
@@ -208,6 +209,18 @@ test.describe('in German', () => {
     await expect(page.getByRole('heading', { name: 'Praxis registrieren' })).toBeVisible()
     await expect(page.getByLabel('Geschäftliche E-Mail (Pflichtfeld)')).toBeVisible()
     await expect(page.getByRole('link', { name: 'Arztportal' })).toHaveAttribute('href', '/auth/doctor-register')
+  })
+
+  test('a refused clinician invitation is explained in German, never in the API text', async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
+    const state = await prepare(context, page, { practiceSession: true })
+    state.inviteRefusal = { error_code: 'PRACTICE_ALREADY_MEMBER', message: 'This identity already has an active practice membership.' }
+    await page.goto('/practice/dashboard')
+    const card = page.getByRole('heading', { name: 'Einladungen für Ärztinnen und Ärzte', exact: true }).locator('..')
+    await card.getByLabel('E-Mail-Adresse für die Einladung (Pflichtfeld)').fill('clinician@example.invalid')
+    await card.getByRole('button', { name: 'Ärztin oder Arzt einladen', exact: true }).click()
+    await expect(page.getByRole('alert').filter({ hasText: 'Diese Person ist bereits aktives Mitglied der Praxis.' })).toBeVisible()
+    await expect(page.getByText('already has an active practice membership', { exact: false })).toHaveCount(0)
   })
 })
 

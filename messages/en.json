@@ -7308,7 +7308,24 @@
     "socialPortalNotAllowed": "This account cannot sign in to this portal. Use its usual sign-in or contact support.",
     "workCertificateTooEarly": "Issue a work certificate after the video consultation has taken place.",
     "workCertificateKindRequired": "Choose an initial or follow-up certificate.",
-    "workCertificateDatesInverted": "The end date must not be before the start date."
+    "workCertificateDatesInverted": "The end date must not be before the start date.",
+    "reloadRequired": "Reload the page before making this change.",
+    "practiceOwnerRequired": "Only an active owner of this practice can do this.",
+    "creationReferenceConflict": "This request was already used with different details. Reload the page and start again.",
+    "adminReasonInvalid": "Give an administrative reason of 4 to 500 characters, without clinical information.",
+    "practiceNotDraft": "Only a practice in draft can be submitted.",
+    "practiceNotSubmitted": "The practice details must be submitted before administrative review.",
+    "practiceNotSuspended": "Only a suspended practice can be reopened as a draft.",
+    "practiceRevokeCliniciansOnly": "Practice owners can end clinician memberships only.",
+    "practiceInvitationDecided": "This invitation was already accepted or withdrawn. Create a new invitation if needed.",
+    "practiceIdentityReview": "This email address needs a check by our team before it can be used. Please contact support.",
+    "practiceSuspended": "This practice is suspended. Please contact support.",
+    "practiceAlreadyMember": "This person is already an active member of the practice.",
+    "practiceScheduleDays": "Choose between 1 and 14 days.",
+    "timeOffChanged": "This absence request has changed. Refresh before deciding.",
+    "timeOffDecisionRecorded": "This decision is already recorded. Refresh to see the saved details.",
+    "timeOffAlreadyDecided": "This absence request already has a decision. Create a new request for different dates.",
+    "clinicianEmailUnverified": "The clinician must confirm their email address before approval."
   },
   "intakeAnswers": {
     "fields": {

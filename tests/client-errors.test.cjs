@@ -60,6 +60,8 @@ test('without a translator the English wording stays; with one, known text is tr
   assert.equal(errors.translateRefusal('PHONE_ALREADY_REGISTERED'), de.phoneAlreadyRegistered)
   assert.equal(errors.translateRefusal('PROFILE_IMAGE_TOO_LARGE'), de.profileImageTooLarge)
   assert.equal(errors.translateRefusal('SOCIAL_SIGN_IN_EXPIRED'), de.socialRequestExpired)
+  assert.equal(errors.translateRefusal('PRACTICE_ALREADY_MEMBER'), de.practiceAlreadyMember)
+  assert.equal(errors.translateRefusal('TIME_OFF_ALREADY_DECIDED'), de.timeOffAlreadyDecided)
   assert.equal(errors.translateRefusal('SOMETHING_ELSE'), null)
   errors.registerErrorTranslator(null)
 })

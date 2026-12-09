@@ -2,6 +2,7 @@
 import { useCallback } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { ApiError } from './api'
+import { translateRefusal } from './client-errors'
 
 /** The structured parts of an API error, without leaking free text into the UI. */
 export type ApiErrorInfo = { status: number | null; code: string | null; retryAfter: number | null; attemptsRemaining: number | null; approvalPending: boolean }
@@ -81,6 +82,9 @@ export function useApiErrorMessage() {
   return useCallback((error: unknown, englishDetail: string | null) => {
     const info = apiErrorInfo(error)
     if (info.code && CODES[info.code]) return describe(error)
+    // Refusals outside sign-in (practice, booking, records) are translated from clientErrors.
+    const refusal = translateRefusal(info.code)
+    if (refusal) return refusal
     if (info.status !== null && english && englishDetail) return englishDetail
     return describe(error)
   }, [describe, english])

@@ -7308,7 +7308,24 @@
     "socialPortalNotAllowed": "Mit diesem Konto ist keine Anmeldung in diesem Portal möglich. Bitte nutzen Sie die übliche Anmeldung oder wenden Sie sich an den Support.",
     "workCertificateTooEarly": "Stellen Sie die Arbeitsunfähigkeitsbescheinigung erst nach der Videosprechstunde aus.",
     "workCertificateKindRequired": "Bitte wählen Sie Erst- oder Folgebescheinigung.",
-    "workCertificateDatesInverted": "Das Enddatum darf nicht vor dem Startdatum liegen."
+    "workCertificateDatesInverted": "Das Enddatum darf nicht vor dem Startdatum liegen.",
+    "reloadRequired": "Bitte laden Sie die Seite neu, bevor Sie diese Änderung vornehmen.",
+    "practiceOwnerRequired": "Das kann nur eine aktive Inhaberin oder ein aktiver Inhaber dieser Praxis tun.",
+    "creationReferenceConflict": "Diese Anfrage wurde bereits mit anderen Angaben verwendet. Bitte laden Sie die Seite neu und beginnen Sie erneut.",
+    "adminReasonInvalid": "Bitte geben Sie eine administrative Begründung mit 4 bis 500 Zeichen an, ohne medizinische Angaben.",
+    "practiceNotDraft": "Nur eine Praxis im Entwurf kann eingereicht werden.",
+    "practiceNotSubmitted": "Die Praxisangaben müssen vor der administrativen Prüfung eingereicht werden.",
+    "practiceNotSuspended": "Nur eine gesperrte Praxis kann wieder als Entwurf geöffnet werden.",
+    "practiceRevokeCliniciansOnly": "Praxisinhaberinnen und -inhaber können nur Mitgliedschaften von Ärztinnen und Ärzten beenden.",
+    "practiceInvitationDecided": "Diese Einladung wurde bereits angenommen oder zurückgezogen. Erstellen Sie bei Bedarf eine neue Einladung.",
+    "practiceIdentityReview": "Diese E-Mail-Adresse muss von unserem Team geprüft werden, bevor sie genutzt werden kann. Bitte wenden Sie sich an den Support.",
+    "practiceSuspended": "Diese Praxis ist gesperrt. Bitte wenden Sie sich an den Support.",
+    "practiceAlreadyMember": "Diese Person ist bereits aktives Mitglied der Praxis.",
+    "practiceScheduleDays": "Bitte wählen Sie zwischen 1 und 14 Tagen.",
+    "timeOffChanged": "Dieser Abwesenheitsantrag wurde geändert. Bitte aktualisieren Sie die Ansicht, bevor Sie entscheiden.",
+    "timeOffDecisionRecorded": "Diese Entscheidung ist bereits gespeichert. Aktualisieren Sie die Ansicht, um die gespeicherten Angaben zu sehen.",
+    "timeOffAlreadyDecided": "Über diesen Abwesenheitsantrag wurde bereits entschieden. Erstellen Sie für andere Daten einen neuen Antrag.",
+    "clinicianEmailUnverified": "Die Ärztin oder der Arzt muss vor der Freigabe die E-Mail-Adresse bestätigen."
   },
   "intakeAnswers": {
     "fields": {
