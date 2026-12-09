@@ -127,7 +127,7 @@ function formatPhysicianRating(physician: Pick<Physician, 'rating' | 'reviews'>,
 function formatDay(day: string, german: boolean) {
   const date = new Date(`${day}T12:00:00`)
   return /^\d{4}-\d{2}-\d{2}$/.test(day) && !Number.isNaN(date.getTime())
-    ? date.toLocaleDateString(german ? 'de-DE' : 'en-US', { weekday: 'short', day: 'numeric', month: 'short' })
+    ? date.toLocaleDateString(german ? 'de-DE' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
     : day
 }
 
