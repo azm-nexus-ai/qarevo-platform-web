@@ -9,9 +9,9 @@ export function recordText(value: unknown): string { return typeof value === 'st
 export function recordList(value: unknown): ClinicalRecord[] {
   return Array.isArray(value) ? value.filter(item => item && typeof item === 'object' && !Array.isArray(item)) : []
 }
-export function RecordLoadState({ loading, error, errorMessage, errorRequestId, loadingMessage = 'Loading your records…', retry, children }: { loading: boolean; error: boolean; errorMessage?: string; errorRequestId?: string | null; loadingMessage?: string; retry: () => void; children: ReactNode }) {
+export function RecordLoadState({ loading, error, errorMessage, errorRequestId, loadingMessage, retry, children }: { loading: boolean; error: boolean; errorMessage?: string; errorRequestId?: string | null; loadingMessage?: string; retry: () => void; children: ReactNode }) {
   const t = useTranslations('clinicalRecordsView')
-  if (loading) return <PortalCard role='status' aria-live='polite'><p className='text-sm leading-7 text-secondary'>{loadingMessage}</p></PortalCard>
+  if (loading) return <PortalCard role='status' aria-live='polite'><p className='text-sm leading-7 text-secondary'>{loadingMessage ?? t('loading')}</p></PortalCard>
   if (error) return <PortalCard role='alert'><h2 className='portal-h2'>{t('weCouldnTLoadYour')}</h2><p className='mb-4 text-sm leading-7 text-secondary'>{errorMessage || t('yourRecordsHaveNotBeen')}</p><SupportReference requestId={errorRequestId} /><PortalButton type='button' onClick={retry}>{t('tryAgain')}</PortalButton></PortalCard>
   return <>{children}</>
 }

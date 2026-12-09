@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { T, PAGE_BG } from '@/lib/tokens'
@@ -199,11 +199,7 @@ export default function ContactInformationPage() {
     return () => window.clearTimeout(id)
   }, [form, draftStorage, draftReady, t])
 
-  const helpText = useMemo(
-    () =>
-      "If you're unable to communicate during a medical situation, we'll know who to contact quickly and securely.",
-    [],
-  )
+  const helpText = t('emergencyHelp')
 
   const stateOptions = STATE_OPTIONS[form.country] ?? []
 

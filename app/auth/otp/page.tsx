@@ -530,8 +530,8 @@ function OtpPageContent() {
           </h1>
           <p style={{ fontSize: '14px', color: T.slate, lineHeight: 1.7, margin: '0 0 12px', letterSpacing: '-0.01em' }}>
             {mode === 'email'
-              ? "Enter the six-digit code from your verification email."
-              : "SMS delivery is not configured. Switch to email verification to continue."}
+              ? t('otp.enterCodeFromEmail')
+              : t('otp.smsSwitchToEmail')}
           </p>
           <DestChip mode={mode} destination={mode === 'email' ? email?.replace(/(.{2}).+(@.+)/, '$1•••$2') || t('otp.emailAddressUnavailable') : t('otp.smsNotConfigured')} onSwitch={switchMode} />
         </div>
@@ -624,7 +624,7 @@ function OtpPageContent() {
         {/* Resend row */}
         <div style={{ marginTop: '22px', paddingTop: '20px', borderTop: "1px solid var(--border)", display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
           <p style={{ margin: 0, fontSize: '13px', color: T.slate2, letterSpacing: '-0.01em' }}>
-            {"Didn't receive the code?"}
+            {t('otp.didntReceive')}
           </p>
           <button
             className="ghost"

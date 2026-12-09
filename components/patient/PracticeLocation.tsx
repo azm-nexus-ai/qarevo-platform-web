@@ -55,7 +55,7 @@ export default function PracticeLocation({ name, practice, address, latitude, lo
       ? <address>{practice && <strong>{practice}</strong>}{cleanAddress}</address>
       : <p className='pl-note'>{t('thePracticeHasNotPublished')}</p>}
     {coordinates && (consented
-      ? <div className='pl-map' role='region' aria-label={`Map showing the practice of ${name}`}>
+      ? <div className='pl-map' role='region' aria-label={t('mapLabel', { name })}>
           <MapContainer center={coordinates} zoom={16} scrollWheelZoom={false} style={{ height: '100%', width: '100%' }}>
             <TileLayer url='https://tile.openstreetmap.org/{z}/{x}/{y}.png' attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' />
             <CircleMarker center={coordinates} radius={10} pathOptions={{ color: '#348CEA', fillColor: '#348CEA', fillOpacity: 0.85, weight: 2 }} />

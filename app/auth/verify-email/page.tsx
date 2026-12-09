@@ -660,7 +660,7 @@ export default function VerifyEmailPage() {
             {/* What's next */}
             <div style={{ paddingTop: '22px', borderTop: "1px solid var(--border)" }}>
               <h2 style={{ fontSize: '13px', color: T.navy, textAlign: 'left', margin: '0 0 12px' }}>
-                {"What's next"}
+                {t('whatsNext')}
               </h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
                 {[

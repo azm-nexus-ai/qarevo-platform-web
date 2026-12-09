@@ -65,6 +65,17 @@ for(const [role,portal,home] of [
   })
 }
 
+for(const [role,name,home] of [
+  ['PATIENT','Zurück zur Übersicht','/patient/dashboard'],['PROVIDER','Zurück zur ärztlichen Übersicht','/doctor/dashboard'],['ADMIN','Zurück zur Administration','/admin/dashboard'],
+] as const) {
+  test(`shared support names the way back in German (${role})`,async({page,context,baseURL})=>{
+    await context.addCookies([{name:'qarevo_locale',value:'de',url:baseURL!}])
+    await prepare(context,role)
+    await page.goto('/support')
+    await expect(page.getByRole('link',{name,exact:true})).toHaveAttribute('href',home)
+  })
+}
+
 for(const [path,heading,failure] of [['/admin/exceptions','Operational exceptions','could not be loaded'],['/admin/audit','Audit Logs','Unable to load']] as const) {
   test(`${path} renders canonical identifiers and retries the failed operation`,async({page,context})=>{
     const state=await prepare(context,'ADMIN');state.fail=true

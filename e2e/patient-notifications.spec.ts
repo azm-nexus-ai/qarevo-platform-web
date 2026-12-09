@@ -307,6 +307,15 @@ test('desktop dashboard uses the working notification loop and links to the resp
   expect(state.marks).toBe(1)
 })
 
+test('the unread count is in German for a German reader', async ({ page, context, baseURL }) => {
+  const state = await prepare(context)
+  state.notifications = Array.from({ length: 61 }, (_, index) => accountUpdate(index + 1))
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
+  await page.setViewportSize({ width: 1600, height: 1000 }); await page.goto('/patient/dashboard')
+  await expect(page.getByText('Ungelesene Mitteilungen: 61', { exact: true })).toBeVisible()
+  await expect(page.getByText(/^Unread notifications/)).toHaveCount(0)
+})
+
 test('dashboard shows five recent updates and the global unread count while the full inbox stays bounded', async ({ page, context }) => {
   const state = await prepare(context)
   state.notifications = Array.from({ length: 61 }, (_, index) => accountUpdate(index + 1))

@@ -13,7 +13,7 @@ export default function ReferralsPage() {
       {referrals.length === 0 ? <EmptyRecords title={t('noReferralsRecorded')} description={t('ifYourClinicianArrangesA')} /> : <div style={{ display: 'grid', gap: 16 }}>{referrals.map((referral, index) => <PortalCard key={recordText(referral.id) || index}>
         <h2>{recordText(referral.name) || recordText(referral.title) || t('specialistReferral')}</h2>
         {recordText(referral.status) && <PortalBadge>{recordText(referral.status)}</PortalBadge>}
-        <RecordFields record={referral} fields={[['specialty', 'Specialty'], ['hospital', 'Location'], ['reason', 'Reason for referral'], ['instructions', 'Instructions']]} />
+        <RecordFields record={referral} fields={[['specialty', t('fieldSpecialty')], ['hospital', t('fieldLocation')], ['reason', t('fieldReferralReason')], ['instructions', t('fieldInstructions')]]} />
       </PortalCard>)}</div>}
     </RecordLoadState>
   </PatientPortalShell>

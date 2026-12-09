@@ -192,10 +192,10 @@ export default function DoctorEpisodeDetailPage() {
             onClick={() => router.push('/doctor/workspace')}
             className="mb-4 text-sm font-semibold text-blue-600 hover:text-blue-700"
           >
-            ← Back to Workspace
+            <span aria-hidden='true'>← </span>{t('backToWorkspace')}
           </button>
           <h1 className="text-2xl font-bold text-ink">{t('title')}</h1>
-          <p className="text-muted mt-1">Episode ID: {episode.episode_id}</p>
+          <p className="text-muted mt-1">{t('episodeId', { id: episode.episode_id })}</p>
         </div>
         <div className="flex flex-wrap justify-end gap-2">
           <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">

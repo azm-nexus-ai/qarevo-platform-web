@@ -12,7 +12,7 @@ export default function PrescriptionCarePlanPage() {
   const medications = instructionList(resource.data?.medications), plans = instructionList(resource.data?.care_plans)
   const invalid = resource.data !== null && (medications.invalid || plans.invalid)
   return <PatientPortalShell title={t('prescriptionsCarePlan')} description={t('medicationInstructionsAndCarePlans')}>
-    <RecordLoadState {...resource} error={resource.error || invalid} errorMessage={invalid ? 'The saved medications or care plans could not be confirmed. Please retry.' : resource.errorMessage}>
+    <RecordLoadState {...resource} error={resource.error || invalid} errorMessage={invalid ? t('medicationsUnconfirmed') : resource.errorMessage}>
       <div className='grid gap-6'><section aria-labelledby='medications-title'><h2 id='medications-title' className='portal-h2'>{t('yourMedications')}</h2>
         {!medications.items.length ? <EmptyRecords title={t('noMedicationsRecorded')} description={t('medicationInstructionsWillAppearHere')} /> : <div className='grid gap-4 lg:grid-cols-2'>{medications.items.map((value, index) => { const medication = medicationInstruction(value); return <MedicationRecordCard key={`${medication.id || 'legacy'}:${index}`} medication={medication} /> })}</div>}
       </section><section aria-labelledby='plans-title'><h2 id='plans-title' className='portal-h2'>{t('yourCarePlans')}</h2>

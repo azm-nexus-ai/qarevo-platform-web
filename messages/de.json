@@ -22,7 +22,9 @@
     },
     "loadFailedRetry": "Diese Angaben konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
     "readStatusFailed": "Der Lesestatus konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
-    "notificationsUnconfirmed": "Die Benachrichtigungen konnten nicht bestätigt werden. Bitte versuchen Sie es erneut."
+    "notificationsUnconfirmed": "Die Benachrichtigungen konnten nicht bestätigt werden. Bitte versuchen Sie es erneut.",
+    "physicianImageAlt": "{name}, Ärztin oder Arzt",
+    "physicianImageUnavailable": "Kein Profilbild für {name} verfügbar"
   },
   "nav": {
     "patient": {
@@ -548,7 +550,8 @@
         "admin": "Administratorzugang wiederherstellen",
         "practice": "Praxiszugang wiederherstellen"
       },
-      "legalLinks": "Zum Stand unserer <terms>Nutzungsbedingungen</terms> und der <privacy>Datenschutzerklärung</privacy>"
+      "legalLinks": "Zum Stand unserer <terms>Nutzungsbedingungen</terms> und der <privacy>Datenschutzerklärung</privacy>",
+      "resendAvailableIn": "Erneut senden in {seconds} s"
     },
     "doctorRegister": {
       "optional": "Optional",
@@ -746,7 +749,8 @@
       "arrivalResumed": "Willkommen zurück: Ihre Registrierung ist gespeichert. Bestätigen Sie Ihre E-Mail-Adresse, um dort fortzufahren, wo Sie aufgehört haben.",
       "arrivalUnsent": "Ihr Konto ist angelegt, aber wir konnten den Code gerade nicht senden. Fordern Sie unten einen neuen Code an.",
       "arrivalFromSignIn": "Bestätigen Sie Ihre E-Mail-Adresse, um sich anzumelden. Verwenden Sie den zuletzt gesendeten Code oder fordern Sie unten einen neuen an.",
-      "resendIn": "Erneut senden in {seconds} s"
+      "resendIn": "Erneut senden in {seconds} s",
+      "whatsNext": "Wie es weitergeht"
     },
     "resetPassword": {
       "securityFirst": "Sicherheit zuerst.",
@@ -906,7 +910,10 @@
       "verifyYourIdentity": "Identität bestätigen",
       "change": "Ändern",
       "digitLabel": "Ziffer {number} von 6",
-      "resendIn": "Erneut senden in {seconds} s"
+      "resendIn": "Erneut senden in {seconds} s",
+      "enterCodeFromEmail": "Geben Sie den sechsstelligen Code aus Ihrer Bestätigungs-E-Mail ein.",
+      "smsSwitchToEmail": "Der SMS-Versand ist nicht eingerichtet. Wechseln Sie zur Bestätigung per E-Mail, um fortzufahren.",
+      "didntReceive": "Keinen Code erhalten?"
     },
     "accountCreated": {
       "welcomeToYourCareJourney": "Willkommen bei Qarevo Health.",
@@ -2016,7 +2023,8 @@
       "hideEmergencyFields": "Optionale Notfallfelder ausblenden",
       "addEmergencyDetails": "Weitere Angaben zum Notfallkontakt hinzufügen",
       "continue": "Weiter",
-      "postcodeHint": "Deutschland: genau 5 Ziffern, zum Beispiel 10115. Führende Null beibehalten."
+      "postcodeHint": "Deutschland: genau 5 Ziffern, zum Beispiel 10115. Führende Null beibehalten.",
+      "emergencyHelp": "Falls Sie sich in einer medizinischen Situation nicht verständigen können, wissen wir, wen wir schnell und sicher erreichen."
     },
     "personal": {
       "yourProfileShapesYourCare": "Ihr Profil prägt Ihre Versorgung.",
@@ -4651,7 +4659,8 @@
     "marking": "Wird als gelesen markiert…",
     "retryMark": "Erneut als gelesen markieren",
     "mark": "Als gelesen markieren",
-    "viewAll": "Alle aktuellen Mitteilungen anzeigen"
+    "viewAll": "Alle aktuellen Mitteilungen anzeigen",
+    "unreadCount": "Ungelesene Mitteilungen: {count}"
   },
   "publicationReader": {
     "superseded": "Sie lesen Fassung {revision}. Eine neuere veröffentlichte Fassung ist verfügbar (Fassung {latest}). Lesen Sie die aktuelle Zusammenfassung für die neuesten Hinweise.",
@@ -4702,7 +4711,8 @@
     "workspace": "Ärztlichen Arbeitsbereich anzeigen",
     "navigation": "Navigation der Zusammenfassung",
     "current": "Aktuell",
-    "supersededShort": "Ersetzt"
+    "supersededShort": "Ersetzt",
+    "viewRevision": "Fassung {revision} anzeigen"
   },
   "clinicalStatus": {
     "active": "Aktiv",
@@ -5024,7 +5034,8 @@
     "sectionIntake": "Angaben aus der Aufnahme",
     "sectionDrafts": "KI-Entwürfe",
     "sectionFields": "Feldwerte (CWS)",
-    "sectionTimeline": "Verlauf des Behandlungsfalls"
+    "sectionTimeline": "Verlauf des Behandlungsfalls",
+    "episodeId": "ID des Behandlungsfalls: {id}"
   },
   "workCertificates": {
     "maxDays": "Nach einer Videosprechstunde umfasst eine Bescheinigung höchstens {days} Tage.",
@@ -5558,7 +5569,9 @@
       "approveConfirm": "Ich habe jedes Dokument mit den angegebenen Daten abgeglichen.",
       "rejectConfirm": "Die Einreichung soll korrigiert und erneut eingereicht werden.",
       "saving": "Entscheidung wird gespeichert…",
-      "eligibilityOnceVerified": "Nach der Verifizierung buchbar für: {patients}."
+      "eligibilityOnceVerified": "Nach der Verifizierung buchbar für: {patients}.",
+      "clinicianApproved": "Ärztliches Konto: freigegeben",
+      "clinicianNotApproved": "Ärztliches Konto: noch nicht freigegeben – vor der Verifizierung unter „Ärztinnen und Ärzte“ freigeben"
     }
   },
   "independentPractice": {
@@ -5734,13 +5747,15 @@
     "theMapIsProvidedBy": "Die Karte stammt von OpenStreetMap. Beim Anzeigen wird Ihre IP-Adresse an die OpenStreetMap Foundation übermittelt. Es wird nichts geladen, bevor Sie die Karte anzeigen.",
     "showMap": "Karte anzeigen",
     "aMapAppearsHereOnce": "Eine Karte erscheint hier, sobald die Praxis ihren Standort bestätigt hat.",
-    "openInOpenstreetmapNewTab": "In OpenStreetMap öffnen (neuer Tab)"
+    "openInOpenstreetmapNewTab": "In OpenStreetMap öffnen (neuer Tab)",
+    "mapLabel": "Karte mit dem Standort der Praxis von {name}"
   },
   "clinicalRecordsView": {
     "weCouldnTLoadYour": "Ihre Unterlagen konnten nicht geladen werden",
     "tryAgain": "Erneut versuchen",
     "yourRecordsHaveNotBeen": "Ihre Unterlagen wurden nicht verändert. Bitte versuchen Sie es erneut.",
-    "backToDashboard": "Zurück zur Übersicht"
+    "backToDashboard": "Zurück zur Übersicht",
+    "loading": "Ihre Unterlagen werden geladen…"
   },
   "patientCareRecords": {
     "followUpCare": "Nachsorge",
@@ -5762,7 +5777,15 @@
     "yourCarePlans": "Ihre Behandlungspläne",
     "noCarePlanRecorded": "Kein Behandlungsplan erfasst",
     "yourClinicianSCarePlan": "Der Behandlungsplan Ihrer Ärztin bzw. Ihres Arztes erscheint hier, sobald er vorliegt.",
-    "someHistoricalEntriesCouldNot": "Einige ältere Einträge können in dieser Ansicht nicht vollständig angezeigt werden. Die gespeicherten Daten wurden nicht verändert; wenden Sie sich an Ihr Behandlungsteam, wenn Angaben fehlen."
+    "someHistoricalEntriesCouldNot": "Einige ältere Einträge können in dieser Ansicht nicht vollständig angezeigt werden. Die gespeicherten Daten wurden nicht verändert; wenden Sie sich an Ihr Behandlungsteam, wenn Angaben fehlen.",
+    "medicationsUnconfirmed": "Die gespeicherten Medikamente oder Behandlungspläne konnten nicht bestätigt werden. Bitte versuchen Sie es erneut.",
+    "fieldSpecialty": "Fachrichtung",
+    "fieldLocation": "Ort",
+    "fieldReferralReason": "Grund der Überweisung",
+    "fieldInstructions": "Hinweise",
+    "fieldFollowUp": "Nachsorge",
+    "fieldSummary": "Zusammenfassung",
+    "fieldStatus": "Status"
   },
   "appointmentStatus": {
     "booked": "Gebucht",
@@ -6551,7 +6574,9 @@
     "liveChatAndSupportTickets": "Live-Chat und Support-Tickets sind in dieser Entwicklungsumgebung nicht angebunden. Hier können noch keine Anfragen gesendet werden.",
     "supportChannelsAndResponseTimes": "Schreiben Sie an <mail>{email}</mail>. Bitte senden Sie keine Gesundheitsdaten per E-Mail; beschreiben Sie das Problem und die Seite, auf der es auftrat.",
     "help": "Hilfe",
-    "findGuidanceAndReturnTo": "Finden Sie Hilfe und kehren Sie zu Ihrem Behandlungsbereich zurück."
+    "findGuidanceAndReturnTo": "Finden Sie Hilfe und kehren Sie zu Ihrem Behandlungsbereich zurück.",
+    "returnToDashboard": "Zurück zur {role, select, doctor {ärztlichen Übersicht} admin {Administration} practice {Praxisübersicht} other {Übersicht}}",
+    "returnHome": "Zurück zur Startseite"
   },
   "marketingNav": {
     "logout": "Abmelden",

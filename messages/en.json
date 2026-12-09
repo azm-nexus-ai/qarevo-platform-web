@@ -22,7 +22,9 @@
     },
     "loadFailedRetry": "This information could not be loaded. Please retry.",
     "readStatusFailed": "The read status could not be saved. Please retry.",
-    "notificationsUnconfirmed": "Notifications could not be confirmed. Please retry."
+    "notificationsUnconfirmed": "Notifications could not be confirmed. Please retry.",
+    "physicianImageAlt": "{name}, physician",
+    "physicianImageUnavailable": "Profile image unavailable for {name}"
   },
   "nav": {
     "patient": {
@@ -548,7 +550,8 @@
         "admin": "Recover administrator access",
         "practice": "Recover practice access"
       },
-      "legalLinks": "Review the status of our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>"
+      "legalLinks": "Review the status of our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>",
+      "resendAvailableIn": "Resend available in {seconds} s"
     },
     "doctorRegister": {
       "optional": "Optional",
@@ -746,7 +749,8 @@
       "arrivalResumed": "Welcome back: your registration is saved. Confirm your email address to continue where you left off.",
       "arrivalUnsent": "Your account is created, but we could not send the code just now. Request a new code below.",
       "arrivalFromSignIn": "Confirm your email address to sign in. Use the latest code we sent you, or request a new one below.",
-      "resendIn": "Resend in {seconds} s"
+      "resendIn": "Resend in {seconds} s",
+      "whatsNext": "What’s next"
     },
     "resetPassword": {
       "securityFirst": "Security first.",
@@ -906,7 +910,10 @@
       "verifyYourIdentity": "Verify Your Identity",
       "change": "Change",
       "digitLabel": "Digit {number} of 6",
-      "resendIn": "Resend in {seconds} s"
+      "resendIn": "Resend in {seconds} s",
+      "enterCodeFromEmail": "Enter the six-digit code from your verification email.",
+      "smsSwitchToEmail": "SMS delivery is not configured. Switch to email verification to continue.",
+      "didntReceive": "Didn’t receive the code?"
     },
     "accountCreated": {
       "welcomeToYourCareJourney": "Welcome to your care journey.",
@@ -2016,7 +2023,8 @@
       "hideEmergencyFields": "Hide optional emergency fields",
       "addEmergencyDetails": "Add optional emergency contact details",
       "continue": "Continue",
-      "postcodeHint": "Germany: exactly 5 digits, for example 10115. Keep any leading zero."
+      "postcodeHint": "Germany: exactly 5 digits, for example 10115. Keep any leading zero.",
+      "emergencyHelp": "If you’re unable to communicate during a medical situation, we’ll know who to contact quickly and securely."
     },
     "personal": {
       "yourProfileShapesYourCare": "Your profile shapes your care.",
@@ -4651,7 +4659,8 @@
     "marking": "Marking as read…",
     "retryMark": "Retry mark as read",
     "mark": "Mark as read",
-    "viewAll": "View all recent notifications"
+    "viewAll": "View all recent notifications",
+    "unreadCount": "Unread notifications: {count}"
   },
   "publicationReader": {
     "superseded": "You are reading revision {revision}. A newer published version is available (revision {latest}). Read the current summary for the latest instructions.",
@@ -4702,7 +4711,8 @@
     "workspace": "View physician workspace",
     "navigation": "Consultation summary navigation",
     "current": "Current",
-    "supersededShort": "Superseded"
+    "supersededShort": "Superseded",
+    "viewRevision": "View revision {revision}"
   },
   "clinicalStatus": {
     "active": "Active",
@@ -5024,7 +5034,8 @@
     "sectionIntake": "Intake Response",
     "sectionDrafts": "AI Drafts",
     "sectionFields": "CWS Field Values",
-    "sectionTimeline": "Episode Timeline"
+    "sectionTimeline": "Episode Timeline",
+    "episodeId": "Episode ID: {id}"
   },
   "workCertificates": {
     "maxDays": "After a video consultation a certificate covers at most {days} days.",
@@ -5558,7 +5569,9 @@
       "approveConfirm": "I checked every document against the declared details.",
       "rejectConfirm": "The applicant should correct the submission and submit again.",
       "saving": "Saving decision…",
-      "eligibilityOnceVerified": "Eligibility once verified: {patients}."
+      "eligibilityOnceVerified": "Eligibility once verified: {patients}.",
+      "clinicianApproved": "Clinician account: approved",
+      "clinicianNotApproved": "Clinician account: not yet approved — approve it under Doctors before verifying"
     }
   },
   "independentPractice": {
@@ -5734,13 +5747,15 @@
     "theMapIsProvidedBy": "The map is provided by OpenStreetMap. Showing it sends your IP address to the OpenStreetMap Foundation. Nothing is loaded until you choose to show it.",
     "showMap": "Show map",
     "aMapAppearsHereOnce": "A map appears here once the practice has confirmed its location.",
-    "openInOpenstreetmapNewTab": "Open in OpenStreetMap (new tab)"
+    "openInOpenstreetmapNewTab": "Open in OpenStreetMap (new tab)",
+    "mapLabel": "Map showing the practice of {name}"
   },
   "clinicalRecordsView": {
     "weCouldnTLoadYour": "We couldn’t load your records",
     "tryAgain": "Try again",
     "yourRecordsHaveNotBeen": "Your records have not been changed. Please try again.",
-    "backToDashboard": "Back to dashboard"
+    "backToDashboard": "Back to dashboard",
+    "loading": "Loading your records…"
   },
   "patientCareRecords": {
     "followUpCare": "Follow-up care",
@@ -5762,7 +5777,15 @@
     "yourCarePlans": "Your care plans",
     "noCarePlanRecorded": "No care plan recorded",
     "yourClinicianSCarePlan": "Your clinician’s care plan will appear here when it is available.",
-    "someHistoricalEntriesCouldNot": "Some historical entries could not be fully displayed in this bounded view. The saved data has not been changed; contact your care team if information is missing."
+    "someHistoricalEntriesCouldNot": "Some historical entries could not be fully displayed in this bounded view. The saved data has not been changed; contact your care team if information is missing.",
+    "medicationsUnconfirmed": "The saved medications or care plans could not be confirmed. Please retry.",
+    "fieldSpecialty": "Specialty",
+    "fieldLocation": "Location",
+    "fieldReferralReason": "Reason for referral",
+    "fieldInstructions": "Instructions",
+    "fieldFollowUp": "Follow-up",
+    "fieldSummary": "Summary",
+    "fieldStatus": "Status"
   },
   "appointmentStatus": {
     "booked": "Booked",
@@ -6551,7 +6574,9 @@
     "liveChatAndSupportTickets": "Live chat and support tickets are not connected in this development environment. No support request can be submitted here yet.",
     "supportChannelsAndResponseTimes": "Write to <mail>{email}</mail>. Please do not send health details by email; describe the problem and the page where it happened.",
     "help": "Help",
-    "findGuidanceAndReturnTo": "Find guidance and return to your care workspace."
+    "findGuidanceAndReturnTo": "Find guidance and return to your care workspace.",
+    "returnToDashboard": "Return to {role, select, doctor {doctor} admin {admin} practice {practice} other {patient}} dashboard",
+    "returnHome": "Return to home"
   },
   "marketingNav": {
     "logout": "Logout",

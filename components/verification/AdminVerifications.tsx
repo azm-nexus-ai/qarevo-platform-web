@@ -121,7 +121,7 @@ function DetailView({ data, refresh }: { data: Detail; refresh: () => void }) {
         <ul className='mt-3 grid gap-2'>{submission.declaration.clinicians.map(clinician => <li key={clinician.user_id} className='rounded-xl border border-theme p-3 text-sm'>
           <p className='font-semibold text-ink'>{clinician.full_name}</p>
           <p className='text-secondary'>{Object.entries(clinician.fields).map(([key, value]) => `${label(key)}: ${value}`).join(' · ') || t('admin.noClinicianDetails')}</p>
-          <p className='text-secondary'>Clinician account: {data.approval[clinician.user_id] ? 'approved' : 'not yet approved — approve it under Doctors before verifying'}</p>
+          <p className='text-secondary'>{data.approval[clinician.user_id] ? t('admin.clinicianApproved') : t('admin.clinicianNotApproved')}</p>
         </li>)}</ul>
       </>}
     </PortalCard>

@@ -776,7 +776,7 @@ export default function ForgotPasswordPage() {
                         {t('resending')}
                       </>
                     ) : (
-                      resendAfter > 0 ? `Resend available in ${resendAfter}s` : t('resendEmail')
+                      resendAfter > 0 ? t('resendAvailableIn', { seconds: resendAfter }) : t('resendEmail')
                     )}
                   </button>
 
