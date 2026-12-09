@@ -67,7 +67,7 @@ async function prepare(context: BrowserContext, options: { issued?: boolean } = 
       if (admin[2] === 'issue') {
         const ifMatch = request.headers()['if-match']; state.writes.push({ path, body: request.postDataJSON(), ifMatch })
         if (state.issueRefusal) return respond({ detail: state.issueRefusal }, 409)
-        if (state.changedElsewhere || ifMatch !== `"${row.version}"`) return respond({ detail: { error_code: 'SETTLEMENT_STATEMENT_CHANGED', message: 'This statement changed. Refresh it before issuing.' } }, 412)
+        if (state.changedElsewhere || ifMatch !== `"${row.version}"`) return respond({ detail: { error_code: 'SETTLEMENT_STATEMENT_CHANGED', message: 'This statement changed. Reload it before issuing.' } }, 412)
         state.statements[index] = issuedRow(row)
         return respond({ ...state.statements[index], lines })
       }
@@ -162,7 +162,7 @@ test('a stale statement version is refused and nothing is issued', async ({ page
   await page.getByRole('button', { name: 'Issue invoice' }).click()
   await page.getByLabel(/I checked this statement/).check()
   await page.getByRole('button', { name: 'Confirm and issue' }).click()
-  await expect(page.getByText('This statement changed. Refresh it before issuing.')).toBeVisible()
+  await expect(page.getByText('This statement changed. Reload it before issuing.')).toBeVisible()
   expect(state.statements[0].status).toBe('DRAFT')
   expect(state.writes[1].ifMatch).toBe('"1"')
   await expect(page.getByText('Draft', { exact: true })).toBeVisible()

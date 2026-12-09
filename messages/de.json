@@ -7387,7 +7387,24 @@
     "versionCreatedConcurrently": "Gleichzeitig wurde eine andere Fassung erstellt. Bitte versuchen Sie es erneut.",
     "settlementPeriodInvalid": "Geben Sie einen Zeitraum im Format 2026-11 an.",
     "statementAlreadyIssued": "Für diese Abrechnung wurde bereits eine Rechnung gestellt.",
-    "statementEmpty": "Für diesen Zeitraum gibt es nichts abzurechnen."
+    "statementEmpty": "Für diesen Zeitraum gibt es nichts abzurechnen.",
+    "currentPasswordIncorrect": "Ihr aktuelles Passwort ist nicht korrekt.",
+    "passwordUnchanged": "Bitte wählen Sie ein neues Passwort, das sich von Ihrem aktuellen unterscheidet.",
+    "passkeyChallengeInvalid": "Die Passkey-Anfrage war ungültig. Bitte versuchen Sie es erneut.",
+    "passkeyChallengeExpired": "Die Passkey-Anfrage ist abgelaufen. Bitte versuchen Sie es erneut.",
+    "passkeyResponseInvalid": "Ihr Gerät hat eine Antwort gesendet, die für die Passkey-Prüfung nicht lesbar war. Bitte versuchen Sie es erneut.",
+    "fileEmpty": "Diese Datei ist leer. Bitte wählen Sie eine andere Datei.",
+    "fileTooLarge": "Bitte wählen Sie eine Datei mit höchstens 5 MB.",
+    "fileTypeUnsupported": "Dieser Dateityp wird hier nicht unterstützt. Prüfen Sie die erlaubten Dateitypen und wählen Sie eine andere Datei.",
+    "settlementStatementChanged": "Diese Abrechnung wurde geändert. Laden Sie sie neu, bevor Sie die Rechnung stellen.",
+    "messageRecipientRequired": "Bitte wählen Sie vor dem Senden eine Ärztin oder einen Arzt aus, die oder der an Ihrer Behandlung beteiligt ist.",
+    "insuranceAlreadyExists": "Ihre Versicherungsangaben sind bereits gespeichert. Bitte bearbeiten Sie diese stattdessen.",
+    "clinicianBookingNotAvailable": "Patientinnen und Patienten buchen und willigen in ihrem eigenen Portal ein. Ärztinnen und Ärzte können nicht für sie buchen.",
+    "clinicalDeliveryDisabled": "Die Zustellung klinischer Benachrichtigungen ist hier nicht aktiviert.",
+    "clinicalDeliveryInProgress": "Diese Zustellung wird bereits verarbeitet. Aktualisieren Sie den Status, bevor Sie es erneut versuchen.",
+    "workflowReconciliationDisabled": "Der Workflow-Abgleich ist in dieser Umgebung nicht aktiviert.",
+    "workflowDeliveryUnavailable": "Diese Workflow-Zustellung ist nicht mehr verfügbar. Aktualisieren Sie die Warteschlange, bevor Sie es erneut versuchen.",
+    "publicationRecipientUnavailable": "Das Konto der Patientin oder des Patienten ist nicht verfügbar. Es muss geprüft werden, bevor veröffentlicht werden kann."
   },
   "intakeAnswers": {
     "fields": {

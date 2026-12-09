@@ -7387,7 +7387,24 @@
     "versionCreatedConcurrently": "Another version was created at the same time. Please try again.",
     "settlementPeriodInvalid": "Use a period like 2026-11.",
     "statementAlreadyIssued": "This statement has already been issued.",
-    "statementEmpty": "There is nothing to invoice for this period."
+    "statementEmpty": "There is nothing to invoice for this period.",
+    "currentPasswordIncorrect": "Your current password is not correct.",
+    "passwordUnchanged": "Choose a new password that differs from your current one.",
+    "passkeyChallengeInvalid": "The passkey request was not valid. Please try again.",
+    "passkeyChallengeExpired": "The passkey request has expired. Please try again.",
+    "passkeyResponseInvalid": "Your device sent an answer the passkey check could not read. Please try again.",
+    "fileEmpty": "This file is empty. Choose another file.",
+    "fileTooLarge": "Choose a file no larger than 5 MB.",
+    "fileTypeUnsupported": "This file type is not supported here. Check the accepted file types and choose another file.",
+    "settlementStatementChanged": "This statement changed. Reload it before issuing.",
+    "messageRecipientRequired": "Choose a physician involved in your care before sending.",
+    "insuranceAlreadyExists": "Your insurance details are already saved. Edit them instead.",
+    "clinicianBookingNotAvailable": "Patients book and confirm consent in their own portal. Clinicians cannot book for them.",
+    "clinicalDeliveryDisabled": "Clinical notification delivery is not enabled here.",
+    "clinicalDeliveryInProgress": "This delivery is already being processed. Refresh its status before retrying.",
+    "workflowReconciliationDisabled": "Workflow reconciliation is not enabled in this environment.",
+    "workflowDeliveryUnavailable": "This workflow delivery is no longer available. Refresh the queue before retrying.",
+    "publicationRecipientUnavailable": "The patient's account is unavailable. It must be checked before this can be published."
   },
   "intakeAnswers": {
     "fields": {

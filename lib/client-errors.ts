@@ -151,6 +151,17 @@ export const REFUSAL_CODES: Readonly<Record<string, string>> = {
   PERMISSION_ALREADY_HELD: 'permissionAlreadyHeld', VERSION_STATUS_NOT_ALLOWED: 'versionStatusNotAllowed',
   VERSION_CREATED_CONCURRENTLY: 'versionCreatedConcurrently', SETTLEMENT_PERIOD_INVALID: 'settlementPeriodInvalid',
   STATEMENT_ALREADY_ISSUED: 'statementAlreadyIssued', STATEMENT_EMPTY: 'statementEmpty',
+  // Passwords, passkeys, uploads, messages and the admin delivery queues
+  CURRENT_PASSWORD_INCORRECT: 'currentPasswordIncorrect', PASSWORD_UNCHANGED: 'passwordUnchanged',
+  PASSKEY_CHALLENGE_INVALID: 'passkeyChallengeInvalid', PASSKEY_CHALLENGE_EXPIRED: 'passkeyChallengeExpired',
+  PASSKEY_RESPONSE_INVALID: 'passkeyResponseInvalid', FILE_EMPTY: 'fileEmpty', FILE_TOO_LARGE: 'fileTooLarge',
+  FILE_TYPE_UNSUPPORTED: 'fileTypeUnsupported', SETTLEMENT_STATEMENT_CHANGED: 'settlementStatementChanged',
+  MESSAGE_RECIPIENT_REQUIRED: 'messageRecipientRequired', INSURANCE_ALREADY_EXISTS: 'insuranceAlreadyExists',
+  CLINICIAN_BOOKING_NOT_AVAILABLE: 'clinicianBookingNotAvailable',
+  CLINICAL_DELIVERY_DISABLED: 'clinicalDeliveryDisabled', CLINICAL_DELIVERY_IN_PROGRESS: 'clinicalDeliveryInProgress',
+  WORKFLOW_RECONCILIATION_DISABLED: 'workflowReconciliationDisabled',
+  WORKFLOW_DELIVERY_UNAVAILABLE: 'workflowDeliveryUnavailable',
+  PUBLICATION_RECIPIENT_UNAVAILABLE: 'publicationRecipientUnavailable',
 }
 
 type Translate = (key: string) => string
