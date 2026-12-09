@@ -7,7 +7,7 @@ const join = { meeting_id: 'sim-meeting', attendee_id: 'sim-att-doctor', join_to
 
 async function prepare(context: BrowserContext, role: 'doctor' | 'patient') {
   const identity = await seedPortalSession(context, role, { user_id: `synthetic-${role}` })
-  const state = { signals: [] as string[], others: 0, ended: false, ends: 0, joins: 0 }
+  const state = { signals: [] as string[], others: 0, ended: false, ends: 0, joins: 0, joinRefusal: null as null | { error_code: string, message: string } }
   await context.route('**/api/v1/**', async route => {
     const path = new URL(route.request().url()).pathname
     const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }
@@ -16,7 +16,7 @@ async function prepare(context: BrowserContext, role: 'doctor' | 'patient') {
     if (path.startsWith('/api/v1/session')) return route.fulfill({ headers, json: { browser_session: identity, server_time: new Date().toISOString(), idle_expires_at: new Date(Date.now() + 900000).toISOString(), absolute_expires_at: new Date(Date.now() + 28800000).toISOString(), warning_seconds: 120, idle_timeout_seconds: 900 } })
     if (path.endsWith('/doctor/profile')) return route.fulfill({ headers, json: { full_name: 'Synthetic Clinician', specialty: 'General Medicine' } })
     if (path.endsWith(`/consultations/${consultationId}`)) return route.fulfill({ headers, json: { consultation_id: consultationId, status: 'SCHEDULED', scheduled_at: '2030-07-10T08:00:00Z', patient_name: 'Synthetic Patient', provider_names: ['Synthetic Clinician'], episode_id: episodeId } })
-    if (path.endsWith('/video-session/join')) { state.joins++; return route.fulfill({ headers, status: 201, json: join }) }
+    if (path.endsWith('/video-session/join')) { state.joins++; return state.joinRefusal ? route.fulfill({ headers, status: 409, json: { detail: state.joinRefusal } }) : route.fulfill({ headers, status: 201, json: join }) }
     if (path === '/api/v1/video/simulated/signal') { const body = route.request().postDataJSON(); expect(body.join_token).toBe(join.join_token); state.signals.push(body.signal); return route.fulfill({ headers, status: 202, json: { stored: 1, ignored: 0 } }) }
     if (path === '/api/v1/video/simulated/presence') return route.fulfill({ headers, json: { others_connected: state.others, roles: state.others ? ['PATIENT'] : [], ended: state.ended } })
     if (path.endsWith('/video-session/end')) { state.ends++; state.ended = true; return route.fulfill({ headers, json: { consultation_id: consultationId } }) }
@@ -56,6 +56,17 @@ test('the patient leaves the room cleanly and is told when the clinician ended t
   state.ended = true
   await expect(page.getByText('The video room has ended.')).toBeVisible({ timeout: 10_000 })
   expect(state.signals[0]).toBe('CONNECTED')
+})
+
+test('a coded join refusal is shown in the patient\'s language, not the API\'s English', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
+  const state = await prepare(context, 'patient')
+  state.joinRefusal = { error_code: 'VIDEO_ROOM_NOT_OPEN', message: 'The video room opens 15 minutes before your appointment.' }
+  await page.goto(`/patient/video-consultation/live?consultationId=${consultationId}`)
+  await page.getByRole('button', { name: 'Sprechstunde beitreten', exact: true }).click()
+  await expect(page.getByText('Der Videoraum öffnet 15 Minuten vor Ihrem Termin.')).toBeVisible()
+  await expect(page.getByText('The video room opens 15 minutes', { exact: false })).toHaveCount(0)
+  expect(state.joins).toBe(1)
 })
 
 for (const width of [320, 1440]) for (const scheme of ['light', 'dark'] as const) {

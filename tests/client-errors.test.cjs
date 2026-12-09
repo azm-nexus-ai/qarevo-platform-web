@@ -56,6 +56,8 @@ test('without a translator the English wording stays; with one, known text is tr
   assert.equal(errors.translateClientMessage('A message written on a page, already translated.'), 'A message written on a page, already translated.')
   assert.equal(errors.translateRefusal('BOOKING_TIME_TAKEN'), de.bookingTimeTaken)
   assert.equal(errors.translateRefusal('PUBLICATION_VERSION_MISMATCH'), de.publicationVersionMismatch)
+  assert.equal(errors.translateRefusal('VIDEO_CALL_ENDED'), de.videoCallEnded)
+  assert.equal(errors.translateRefusal('PHONE_ALREADY_REGISTERED'), de.phoneAlreadyRegistered)
   assert.equal(errors.translateRefusal('SOMETHING_ELSE'), null)
   errors.registerErrorTranslator(null)
 })

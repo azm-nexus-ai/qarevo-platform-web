@@ -82,6 +82,11 @@ export const REFUSAL_CODES: Readonly<Record<string, string>> = {
   CLINICAL_RECORD_ACCESS_ENDED: 'clinicalRecordAccessEnded',
   PUBLICATION_REQUEST_INVALID: 'publicationRequestInvalid',
   PUBLICATION_HISTORY_UNAVAILABLE: 'publicationHistoryUnavailable',
+  VIDEO_CONSULTATION_CLOSED: 'videoConsultationClosed', VIDEO_APPOINTMENT_INACTIVE: 'videoAppointmentInactive', VIDEO_ROOM_NOT_OPEN: 'videoRoomNotOpen',
+  VIDEO_WINDOW_ENDED: 'videoWindowEnded', VIDEO_CALL_ENDED: 'videoCallEnded', VIDEO_RECORD_UNVERIFIED: 'videoRecordUnverified',
+  VIDEO_END_NOT_ALLOWED: 'videoEndNotAllowed', EPISODE_CONSENT_REQUIRED: 'episodeConsentRequired', EPISODE_AI_CONSENT_MISSING: 'episodeAiConsentMissing',
+  EPISODE_CLOSED: 'episodeClosed', PHONE_ALREADY_REGISTERED: 'phoneAlreadyRegistered', EMAIL_CHANGE_UNAVAILABLE: 'emailChangeUnavailable',
+  PROFILE_CONFLICT: 'profileConflict', PASSKEY_ALREADY_REGISTERED: 'passkeyAlreadyRegistered',
   PUBLICATION_RECEIPT_MISMATCH: 'publicationReceiptMismatch', RECORD_REVIEW_REQUIRED: 'recordReviewRequired',
   RECORD_NOT_PUBLISHED: 'recordNotPublished', COMPLETION_UNCONFIRMED: 'completionUnconfirmed',
 }

@@ -7264,7 +7264,21 @@
     "publicationReceiptMismatch": "Der gespeicherte Veröffentlichungsnachweis passt nicht zu diesem Eintrag. Laden Sie den klinischen Eintrag neu, bevor Sie es erneut versuchen.",
     "recordReviewRequired": "Erforderlich ist ein Eintrag, den die zugewiesene Ärztin bzw. der zugewiesene Arzt geprüft hat.",
     "recordNotPublished": "Prüfen und veröffentlichen Sie den gespeicherten klinischen Eintrag, bevor Sie die Sprechstunde abschließen.",
-    "completionUnconfirmed": "Der Abschluss konnte nicht bestätigt werden. Versuchen Sie es erneut, damit der gespeicherte Eintrag sicher abgeglichen wird."
+    "completionUnconfirmed": "Der Abschluss konnte nicht bestätigt werden. Versuchen Sie es erneut, damit der gespeicherte Eintrag sicher abgeglichen wird.",
+    "videoConsultationClosed": "Dieser Sprechstunde kann nicht mehr beigetreten werden.",
+    "videoAppointmentInactive": "Für die Teilnahme an dieser Sprechstunde ist ein gültiger Termin nötig.",
+    "videoRoomNotOpen": "Der Videoraum öffnet 15 Minuten vor Ihrem Termin.",
+    "videoWindowEnded": "Die Zeit für die Teilnahme an dieser Video-Sprechstunde ist abgelaufen. Wenden Sie sich für einen neuen Termin an den Support.",
+    "videoCallEnded": "Die Ärztin oder der Arzt hat das Videogespräch beendet. Ihre Zusammenfassung steht nach der Prüfung bereit.",
+    "videoRecordUnverified": "Die Behandlungsunterlagen konnten nicht geprüft werden. Bitte versuchen Sie es erneut, bevor Sie beitreten.",
+    "videoEndNotAllowed": "Nur die zuständige Ärztin oder der zuständige Arzt kann die Sprechstunde für alle beenden. Sie können das Gespräch verlassen und erneut beitreten.",
+    "episodeConsentRequired": "Für diesen Schritt ist Ihre Einwilligung in die Verarbeitung Ihrer Gesundheitsdaten nötig.",
+    "episodeAiConsentMissing": "Die optionale KI-Unterstützung wurde für diesen Behandlungsfall nicht freigegeben.",
+    "episodeClosed": "Dieser Behandlungsfall steht für Termine und Video-Sprechstunden nicht mehr zur Verfügung.",
+    "phoneAlreadyRegistered": "Diese Telefonnummer ist bereits registriert.",
+    "emailChangeUnavailable": "Die E-Mail-Adresse kann derzeit noch nicht geändert werden.",
+    "profileConflict": "Diese Angaben werden bereits von einem anderen Konto verwendet.",
+    "passkeyAlreadyRegistered": "Dieser Passkey ist bereits registriert."
   },
   "intakeAnswers": {
     "fields": {

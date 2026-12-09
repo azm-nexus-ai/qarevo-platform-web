@@ -7264,7 +7264,21 @@
     "publicationReceiptMismatch": "The saved publication receipt does not match this record. Reload the clinical record before retrying.",
     "recordReviewRequired": "A record reviewed by the assigned clinician is required.",
     "recordNotPublished": "Review and publish the saved clinical record before completing the consultation.",
-    "completionUnconfirmed": "Completion could not be confirmed. Retry to reconcile the saved record safely."
+    "completionUnconfirmed": "Completion could not be confirmed. Retry to reconcile the saved record safely.",
+    "videoConsultationClosed": "This consultation is no longer available to join.",
+    "videoAppointmentInactive": "An active appointment is required to join this consultation.",
+    "videoRoomNotOpen": "The video room opens 15 minutes before your appointment.",
+    "videoWindowEnded": "The time to join this video consultation has ended. Contact support to reschedule.",
+    "videoCallEnded": "The clinician has ended this video call. Your clinical summary will be available after review.",
+    "videoRecordUnverified": "The clinical record could not be verified. Please retry before joining.",
+    "videoEndNotAllowed": "Only the assigned clinician can end the consultation for everyone. You can leave the call and rejoin.",
+    "episodeConsentRequired": "Consent to the processing of your health data is required before this step.",
+    "episodeAiConsentMissing": "Optional AI assistance has not been authorised for this care episode.",
+    "episodeClosed": "This care episode is no longer available for an appointment or video consultation.",
+    "phoneAlreadyRegistered": "This phone number is already registered.",
+    "emailChangeUnavailable": "Changing your email address is not available yet.",
+    "profileConflict": "These details are already used by another account.",
+    "passkeyAlreadyRegistered": "This passkey is already registered."
   },
   "intakeAnswers": {
     "fields": {
