@@ -32,7 +32,7 @@ async function prepare(context: BrowserContext, options: { issued?: boolean } = 
   const state = {
     statements: [] as Row[], writes: [] as { path: string; body: unknown; ifMatch?: string }[], invoiceOpened: 0, changedElsewhere: false,
     issueRefusal: null as { error_code: string; message: string } | null,
-    unsettled: [] as string[], oversightFails: false, oversightReads: [] as string[],
+    unsettled: [] as string[], oversightFails: false, oversightReads: [] as string[], linesFailures: 0,
   }
   const issuedRow = (row: Row): Row => ({ ...row, status: 'ISSUED', invoice_number: 'QH-2026-000001', invoice_sha256: 'b'.repeat(64), issued_at: '2026-11-02T08:00:00+00:00', version: row.version + 1 })
   const draft = (): Row => ({ id: STATEMENT, practice_id: PRACTICE, practice_name: 'Synthetic Praxis Mitte', period: '2026-10', currency: 'EUR', status: 'DRAFT', line_count: 3, invoice_number: null, invoice_sha256: null, issued_at: null, version: 1, ...totals })
@@ -89,6 +89,7 @@ async function prepare(context: BrowserContext, options: { issued?: boolean } = 
       if (!entity[2]) return respond({ statements: own })
       const row = own.find(item => item.id === entity[2])
       if (!row) return respond({ detail: 'Not found' }, 404)
+      if (!entity[3] && state.linesFailures > 0) { state.linesFailures--; return respond({ detail: 'Internal server error' }, 500) }
       return entity[3] ? respond({ url: INVOICE_URL, expires_in: 300 }) : respond({ ...row, lines })
     }
     if (path === '/api/v1/doctor/independent-practice') return respond({ practice: null })
@@ -236,6 +237,21 @@ test('the practice owner sees issued invoices only and opens the PDF', async ({ 
   await page.getByRole('button', { name: 'Open invoice PDF' }).click()
   await (await popup).waitForURL(INVOICE_URL)
   expect(state.invoiceOpened).toBe(1)
+})
+
+test('invoice lines that fail to load say so and load on a second try', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
+  const state = await prepare(context, { issued: true })
+  state.linesFailures = 1
+  await page.goto('/practice/statements')
+  const show = page.getByRole('button', { name: 'Sprechstunden anzeigen' })
+  await show.click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Die Sprechstunden konnten nicht geladen werden. Bitte versuchen Sie es erneut.' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Abrechnungspositionen' })).toHaveCount(0)
+  await show.click()
+  await expect(page.getByRole('region', { name: 'Abrechnungspositionen' }).getByRole('row')).toHaveCount(4)
+  await expect(show).toHaveCount(0)
+  await expect(page.getByText('Die Sprechstunden konnten nicht geladen werden. Bitte versuchen Sie es erneut.')).toHaveCount(0)
 })
 
 test('admins read the platform fee schedule with exact sub-cent fees', async ({ page, context }) => {

@@ -138,8 +138,18 @@ export function EntityStatements({ base }: { base: string }) {
 
 function EntityStatement({ base, summary }: { base: string; summary: Statement }) {
   const t = useTranslations('settlement.entity'), [detail, setDetail] = useState<Statement | null>(null)
+  const [loading, setLoading] = useState(false), [failed, setFailed] = useState(false)
+  const showLines = async () => {
+    setLoading(true)
+    setFailed(false)
+    const value = parseStatement(await apiGet<unknown>(`${base}/${summary.id}`).catch(() => null))
+    setLoading(false)
+    if (value) setDetail(value)
+    else setFailed(true)
+  }
   return <StatementView statement={detail ?? summary} invoicePath={`${base}/${summary.id}/invoice`}>
-    {!detail && <PortalButton type='button' onClick={async () => { const value = parseStatement(await apiGet<unknown>(`${base}/${summary.id}`).catch(() => null)); if (value) setDetail(value) }}>{t('showLines')}</PortalButton>}
+    {!detail && <PortalButton type='button' disabled={loading} aria-busy={loading} onClick={() => void showLines()}>{t('showLines')}</PortalButton>}
+    {failed && <p role='alert' className='text-sm text-ink'>{t('linesFailed')}</p>}
   </StatementView>
 }
 

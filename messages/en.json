@@ -148,6 +148,7 @@
       "generate": "Create or refresh draft",
       "linesFailed": "The statement lines could not be loaded.",
       "showLines": "Show lines",
+      "linesFailed": "The consultations could not be loaded. Please try again.",
       "issue": "Issue invoice",
       "issueConfirm": "I checked this statement. Issuing freezes it, assigns the next invoice number and stores the PDF.",
       "issueConfirmError": "Confirm that you checked the statement.",

@@ -148,6 +148,7 @@
       "generate": "Entwurf erstellen oder aktualisieren",
       "linesFailed": "Die Abrechnungspositionen konnten nicht geladen werden.",
       "showLines": "Positionen anzeigen",
+      "linesFailed": "Die Sprechstunden konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
       "issue": "Rechnung stellen",
       "issueConfirm": "Ich habe diese Abrechnung geprüft. Mit der Rechnungsstellung wird sie festgeschrieben, erhält die nächste Rechnungsnummer und das PDF wird gespeichert.",
       "issueConfirmError": "Bestätigen Sie, dass Sie die Abrechnung geprüft haben.",
