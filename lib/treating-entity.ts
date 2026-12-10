@@ -7,6 +7,8 @@ export type EntityType = 'PRACTICE' | 'INDEPENDENT'
 export type EntityProfile = {
   entity_type: EntityType; jurisdiction: string; currency: string; time_zone: string; locale: string
   verification_status: 'UNVERIFIED' | 'VERIFIED'; verified_at: string | null; public_insurance_eligible: boolean
+  /** The self-pay price in minor units; the jurisdiction's reference until the owner sets one (null when none applies). */
+  self_pay_fee_minor?: number | null; self_pay_fee_basis?: string; self_pay_fee_is_reference?: boolean
 }
 export type TreatingEntity = Practice & { entity: EntityProfile; bookable: boolean }
 export type FieldRule = { key: string; label: string; required: boolean; group: string | null; choices: string[]; max_length: number; hint: string; pattern: string | null }
@@ -66,9 +68,21 @@ const list = <T,>(value: unknown, parse: (item: unknown) => T | null, max = 1000
 export function entityProfile(value: unknown): EntityProfile | null {
   if (!object(value) || !entityType(value.entity_type) || !text(value.jurisdiction, 2) || !text(value.currency, 3) || !text(value.time_zone, 64) ||
     !text(value.locale, 16) || !['UNVERIFIED', 'VERIFIED'].includes(String(value.verification_status)) || !optionalStamp(value.verified_at) ||
-    typeof value.public_insurance_eligible !== 'boolean') return null
+    typeof value.public_insurance_eligible !== 'boolean' || !(value.self_pay_fee_minor == null || (Number.isSafeInteger(value.self_pay_fee_minor) && Number(value.self_pay_fee_minor) > 0)) ||
+    !(value.self_pay_fee_basis === undefined || text(value.self_pay_fee_basis)) || !(value.self_pay_fee_is_reference === undefined || typeof value.self_pay_fee_is_reference === 'boolean')) return null
   return value as unknown as EntityProfile
 }
+
+/** A typed price ("25", "25,47" or "25.47") in minor units, within the API's range of 1.00 to 1000.00; null otherwise. */
+export function feeMinor(input: string): number | null {
+  const match = input.replace(/\s/g, '').match(/^(\d{1,4})(?:[.,](\d{1,2}))?$/)
+  if (!match) return null
+  const minor = Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'))
+  return minor >= 100 && minor <= 100_000 ? minor : null
+}
+
+/** The API refuses a fee basis over 200 characters or with control characters. */
+export const feeBasisProblem = (basis: string) => basis.trim().length > 200 || [...basis].some(char => char.charCodeAt(0) < 32)
 
 export function treatingEntity(value: unknown): TreatingEntity | null {
   const base = practice(value)

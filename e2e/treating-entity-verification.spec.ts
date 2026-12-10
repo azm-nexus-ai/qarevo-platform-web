@@ -37,7 +37,8 @@ const independentRules = {
 const kinds = ['PLATFORM_AGREEMENT', 'DATA_PROCESSING_AGREEMENT'] as const
 
 type Evidence = { id: string; requirement_key: string; subject_user_id: string | null; original_filename: string; content_type: string; size_bytes: number; sha256: string; created_at: string; removed_at: null }
-type Entity = { id: string; type: 'PRACTICE' | 'INDEPENDENT'; status: string; version: number; accepted: Set<string>; evidence: Evidence[]; submission: Record<string, unknown> | null; verified: boolean }
+type Entity = { id: string; type: 'PRACTICE' | 'INDEPENDENT'; status: string; version: number; accepted: Set<string>; evidence: Evidence[]; submission: Record<string, unknown> | null; verified: boolean; fee?: number | null; basis?: string }
+const REFERENCE_BASIS = 'GOÄ Nr. 3 und Nr. 70, jeweils 2,3-facher Satz'
 
 async function prepare(context: BrowserContext, options: { practiceSession?: boolean; independentExists?: boolean } = {}) {
   const identities = Object.fromEntries(names.map((portal, i) => [portal, { user_id: portal === 'doctor' ? CLINICIAN : OWNER, role: { patient: 'PATIENT', doctor: 'PROVIDER', admin: 'ADMIN', practice: 'PRACTICE' }[portal], session_id: `${i + 1}9999999-9999-4999-8999-999999999999`, ...(portal === 'doctor' ? { provider_id: CLINICIAN } : {}) }])) as Record<Portal, { user_id: string; role: string; session_id: string }>
@@ -52,12 +53,13 @@ async function prepare(context: BrowserContext, options: { practiceSession?: boo
     [PRACTICE]: { id: PRACTICE, type: 'PRACTICE', status: 'DRAFT', version: 1, accepted: new Set(), evidence: [], submission: null, verified: false },
   }
   if (options.independentExists) entities[INDEPENDENT] = { id: INDEPENDENT, type: 'INDEPENDENT', status: 'DRAFT', version: 1, accepted: new Set(), evidence: [], submission: null, verified: false }
-  const state = { entities, writes: [] as { path: string; body: unknown; ifMatch?: string }[], adminDecisions: 0, fourEyes: false }
+  const state = { entities, writes: [] as { path: string; body: unknown; ifMatch?: string }[], adminDecisions: 0, fourEyes: false, feeRefusal: false }
   const timing = (portal: Portal) => ({ ...identities[portal], browser_session: identities[portal], server_time: new Date().toISOString(), idle_expires_at: new Date(Date.now() + 900000).toISOString(), absolute_expires_at: new Date(Date.now() + 28800000).toISOString(), warning_seconds: 120, idle_timeout_seconds: 900 })
   const practiceView = (entity: Entity) => ({
     id: entity.id, name: entity.type === 'PRACTICE' ? 'Synthetic Praxis Mitte' : 'Synthetic Independent', status: entity.status, version: entity.version,
     contact_email: null, phone: null, address_line1: null, address_line2: null, city: 'Berlin', postcode: '10115', country: 'DE', ...flags,
-    entity: { entity_type: entity.type, jurisdiction: 'DE', currency: 'EUR', time_zone: 'Europe/Berlin', locale: 'de-DE', verification_status: entity.verified ? 'VERIFIED' : 'UNVERIFIED', verified_at: entity.verified ? '2026-11-19T10:00:00Z' : null, public_insurance_eligible: entity.verified && entity.type === 'PRACTICE' },
+    entity: { entity_type: entity.type, jurisdiction: 'DE', currency: 'EUR', time_zone: 'Europe/Berlin', locale: 'de-DE', verification_status: entity.verified ? 'VERIFIED' : 'UNVERIFIED', verified_at: entity.verified ? '2026-11-19T10:00:00Z' : null, public_insurance_eligible: entity.verified && entity.type === 'PRACTICE',
+      self_pay_fee_minor: entity.fee ?? 2547, self_pay_fee_basis: entity.fee ? entity.basis ?? '' : REFERENCE_BASIS, self_pay_fee_is_reference: !entity.fee },
     bookable: entity.verified,
   })
   const overview = (entity: Entity) => ({
@@ -105,6 +107,13 @@ async function prepare(context: BrowserContext, options: { practiceSession?: boo
         const raw = request.postData() || '', key = raw.match(/name="requirement_key"\r\n\r\n([A-Z_]+)/)?.[1] ?? '', subject = raw.match(/name="subject_user_id"\r\n\r\n([0-9a-f-]{36})/)?.[1] ?? null
         const item: Evidence = { id: crypto.randomUUID(), requirement_key: key, subject_user_id: entity.type === 'INDEPENDENT' ? CLINICIAN : subject, original_filename: 'synthetic-certificate.pdf', content_type: 'application/pdf', size_bytes: 2048, sha256: SHA, created_at: '2026-11-19T09:10:00Z', removed_at: null }
         state.writes.push({ path, body: { key, subject } }); entity.evidence.push(item); return respond({ evidence: item }, 201)
+      }
+      if (suffix === 'self-pay-fee' && method === 'PUT') {
+        const body = request.postDataJSON(); state.writes.push({ path, body })
+        if (state.feeRefusal) return respond({ detail: { error_code: 'SELF_PAY_FEE_INVALID', message: 'Enter a price between 1.00 and 1,000.00.' } }, 422)
+        entity.fee = body.fee_minor; entity.basis = body.fee_minor ? body.basis ?? '' : ''
+        const { self_pay_fee_minor, self_pay_fee_basis, self_pay_fee_is_reference } = practiceView(entity).entity
+        return respond({ self_pay_fee_minor, self_pay_fee_basis, self_pay_fee_is_reference, currency: 'EUR' })
       }
       if (suffix === 'verification/submissions') { const body = request.postDataJSON(); state.writes.push({ path, body }); entity.status = 'SUBMITTED'; entity.submission = submission(entity, 'SUBMITTED', 1); return respond({ submission: entity.submission }, 201) }
     }
@@ -218,6 +227,61 @@ test('an independent practitioner creates the entity and needs KV approval only 
   await expect(page.getByText('KV approval (Zulassung or Ermächtigung)')).toBeVisible()
   await page.getByRole('button', { name: 'Submit for verification' }).click()
   await expect(page.getByRole('alert').filter({ hasText: 'Please check the following' })).toContainText('Provide all statutory-insurance details together')
+})
+
+test('the owner sets an own self-pay price, sees refusals and returns to the reference', async ({ page, context }) => {
+  const state = await prepare(context)
+  await page.goto('/practice/verification')
+  const card = page.getByRole('region', { name: 'Self-pay price' })
+  await expect(card.getByText('Reference price', { exact: true })).toBeVisible()
+  await expect(card.getByText('€25.47')).toBeVisible()
+  await expect(card.getByText(REFERENCE_BASIS)).toBeVisible()
+  await expect(card.getByText('Until you set your own price, patients see the reference price.')).toBeVisible()
+  await expect(card.getByRole('button', { name: 'Use the reference price' })).toHaveCount(0)
+  const amount = card.getByLabel('Price per consultation in EUR (Required)'), basis = card.getByLabel('Fee basis (Optional)')
+  await card.getByRole('button', { name: 'Save price' }).click()
+  await expect(card.getByText('Enter a price between 1.00 and 1000.00 with at most two decimal places.').first()).toBeVisible()
+  await expect(amount).toBeFocused()
+  for (const typed of ['0,50', '1000,01', '25,475', 'abc']) {
+    await amount.fill(typed); await card.getByRole('button', { name: 'Save price' }).click()
+    await expect(amount).toHaveAttribute('aria-invalid', 'true')
+  }
+  expect(state.writes.filter(item => item.path.endsWith('/self-pay-fee'))).toHaveLength(0)
+  await amount.fill('39,9'); await basis.fill('Synthetic basis: GOÄ Nr. 3, 3,5-fach')
+  await card.getByRole('button', { name: 'Save price' }).click()
+  await expect(card.getByText('Price saved: €39.90.')).toBeVisible()
+  await expect(card.getByText('Your price', { exact: true })).toBeVisible()
+  await expect(card.getByText('Synthetic basis: GOÄ Nr. 3, 3,5-fach', { exact: true })).toBeVisible()
+  expect(state.writes.at(-1)).toMatchObject({ path: `/api/v1/practice/practices/${PRACTICE}/self-pay-fee`, body: { fee_minor: 3990, basis: 'Synthetic basis: GOÄ Nr. 3, 3,5-fach' } })
+  await expect(amount).toHaveValue('39.90')
+  state.feeRefusal = true
+  await amount.fill('45'); await card.getByRole('button', { name: 'Save price' }).click()
+  await expect(card.getByText('Enter a price between 1.00 and 1,000.00 and a fee basis of at most 200 characters.')).toBeVisible()
+  state.feeRefusal = false
+  await card.getByRole('button', { name: 'Use the reference price' }).click()
+  await expect(card.getByText('The reference price applies again.')).toBeVisible()
+  await expect(card.getByText('Reference price', { exact: true })).toBeVisible()
+  await expect(amount).toHaveValue('')
+  expect(state.writes.at(-1)?.body).toEqual({ fee_minor: null, basis: null })
+})
+
+test('an independent practitioner sets the price in German, and a suspended practice cannot change it', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
+  const state = await prepare(context, { independentExists: true })
+  await page.goto('/doctor/independent-practice')
+  const card = page.getByRole('region', { name: 'Selbstzahler-Preis' })
+  await expect(card.getByText('Richtpreis', { exact: true })).toBeVisible()
+  await expect(card.getByText(/^25,47\s€$/)).toBeVisible()
+  await card.getByLabel('Preis je Sprechstunde in EUR (Pflichtfeld)').fill('49,00')
+  await card.getByRole('button', { name: 'Preis speichern' }).click()
+  await expect(card.getByText(/^Preis gespeichert: 49,00\s€\.$/)).toBeVisible()
+  await expect(card.getByLabel('Preis je Sprechstunde in EUR (Pflichtfeld)')).toHaveValue('49,00')
+  expect(state.writes.at(-1)).toMatchObject({ path: `/api/v1/doctor/independent-practice/${INDEPENDENT}/self-pay-fee`, body: { fee_minor: 4900, basis: null } })
+  state.entities[PRACTICE].status = 'SUSPENDED'
+  await page.goto('/practice/verification')
+  const suspended = page.getByRole('region', { name: 'Selbstzahler-Preis' })
+  await expect(suspended.getByText('Solange die Praxis gesperrt ist, kann der Preis nicht geändert werden.')).toBeVisible()
+  await expect(suspended.getByRole('button')).toHaveCount(0)
 })
 
 test('admins review one queue and the decision carries the submission version', async ({ page, context }) => {

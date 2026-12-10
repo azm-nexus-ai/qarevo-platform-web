@@ -19,6 +19,7 @@ import { PortalBadge, PortalButton, PortalCard } from '@/components/patient/Pati
 import { FieldFeedback, ValidationSummary, focusValidation } from '@/components/ui/ValidationFeedback'
 import { ActionFeedback, PracticeReadState } from '@/components/practice/PracticeShared'
 import { intlLocale } from '@/lib/intl-locale'
+import SelfPayFee from './SelfPayFee'
 
 type Props = { base: string; entityKind: 'practice' | 'independent' }
 
@@ -39,6 +40,7 @@ function Workspace({ base, data, entityKind, refresh }: { base: string; data: Ve
   const [clinicianFields, setClinicianFields] = useState<Record<string, Record<string, string>>>({})
   return <div className='grid gap-6'>
     <StatusCard data={data} entityKind={entityKind} />
+    {typeof data.practice.entity.self_pay_fee_is_reference === 'boolean' && <SelfPayFee base={base} data={data} refresh={refresh} />}
     {!locked && <>
       <LegalStep base={base} legal={data.legal} entityKind={entityKind} refresh={refresh} />
       <DetailsStep rules={data.requirements.entity_fields} clinicianRules={data.requirements.clinician_fields} clinicians={data.practice.entity.entity_type === 'PRACTICE' ? data.clinicians : []}

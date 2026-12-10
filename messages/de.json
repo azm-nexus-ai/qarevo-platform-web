@@ -5742,6 +5742,29 @@
       "eligibilityOnceVerified": "Nach der Verifizierung buchbar für: {patients}.",
       "clinicianApproved": "Ärztliches Konto: freigegeben",
       "clinicianNotApproved": "Ärztliches Konto: noch nicht freigegeben – vor der Verifizierung unter „Ärztinnen und Ärzte“ freigeben"
+    },
+    "fee": {
+      "title": "Selbstzahler-Preis",
+      "intro": "Selbstzahlende Patientinnen und Patienten sehen diesen Preis für eine Videosprechstunde und bestätigen ihn vor der Buchung.",
+      "current": "Aktueller Preis",
+      "reference": "Richtpreis",
+      "own": "Ihr Preis",
+      "basis": "Gebührengrundlage",
+      "none": "Kein Preis festgelegt",
+      "referenceNote": "Solange Sie keinen eigenen Preis festlegen, sehen Patientinnen und Patienten den Richtpreis.",
+      "noReference": "Hier gilt kein Richtpreis. Legen Sie einen eigenen Preis fest, damit Selbstzahlende einen Preis sehen.",
+      "amountLabel": "Preis je Sprechstunde in {currency}",
+      "amountHint": "Zwischen 1,00 und 1000,00, zum Beispiel 25,47.",
+      "basisHint": "Höchstens 200 Zeichen, zum Beispiel die Gebührenziffern und der Steigerungssatz.",
+      "amountError": "Geben Sie einen Preis zwischen 1,00 und 1000,00 mit höchstens zwei Nachkommastellen ein.",
+      "basisError": "Beschreiben Sie die Gebührengrundlage in höchstens 200 Zeichen und in einer Zeile.",
+      "save": "Preis speichern",
+      "saving": "Wird gespeichert…",
+      "useReference": "Richtpreis verwenden",
+      "saved": "Preis gespeichert: {amount}.",
+      "restored": "Es gilt wieder der Richtpreis.",
+      "unconfirmed": "Der Preis konnte nicht bestätigt werden. Laden Sie die Seite neu, um ihn zu prüfen.",
+      "suspended": "Solange die Praxis gesperrt ist, kann der Preis nicht geändert werden."
     }
   },
   "independentPractice": {
@@ -7656,7 +7679,7 @@
     "withdrawLabel": "Teilen von {title} beenden",
     "confirmWithdraw": "Sie können dieses Dokument danach nicht erneut mit diesem Termin teilen. Wählen Sie zur Bestätigung noch einmal „Teilen beenden“.",
     "keepSharing": "Weiter teilen",
-    "saving": "Wird gespeichert …",
+    "saving": "Wird gespeichert…",
     "share": "Dokument teilen",
     "closePicker": "Ihre Dokumente schließen",
     "pickerTitle": "Ihre hochgeladenen Dokumente",

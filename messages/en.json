@@ -5742,6 +5742,29 @@
       "eligibilityOnceVerified": "Eligibility once verified: {patients}.",
       "clinicianApproved": "Clinician account: approved",
       "clinicianNotApproved": "Clinician account: not yet approved — approve it under Doctors before verifying"
+    },
+    "fee": {
+      "title": "Self-pay price",
+      "intro": "Patients who pay for themselves see this price for one video consultation and confirm it before they book.",
+      "current": "Current price",
+      "reference": "Reference price",
+      "own": "Your price",
+      "basis": "Fee basis",
+      "none": "No price set",
+      "referenceNote": "Until you set your own price, patients see the reference price.",
+      "noReference": "No reference price applies here. Set your own price so that self-pay patients see one.",
+      "amountLabel": "Price per consultation in {currency}",
+      "amountHint": "Between 1.00 and 1000.00, for example 25.47.",
+      "basisHint": "Up to 200 characters, for example the fee schedule items and the multiplier.",
+      "amountError": "Enter a price between 1.00 and 1000.00 with at most two decimal places.",
+      "basisError": "Describe the fee basis in at most 200 characters, on one line.",
+      "save": "Save price",
+      "saving": "Saving…",
+      "useReference": "Use the reference price",
+      "saved": "Price saved: {amount}.",
+      "restored": "The reference price applies again.",
+      "unconfirmed": "The price could not be confirmed. Reload the page to check it.",
+      "suspended": "The price cannot be changed while the practice is suspended."
     }
   },
   "independentPractice": {
