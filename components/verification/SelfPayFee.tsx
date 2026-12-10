@@ -50,14 +50,14 @@ export default function SelfPayFee({ base, data, refresh }: { base: string; data
       {shown.reference && <p className='text-sm leading-7 text-secondary'>{shown.minor != null ? t('fee.referenceNote') : t('fee.noReference')}</p>}
       {suspended ? <p role='status' className='text-sm leading-7 text-ink'>{t('fee.suspended')}</p> : <form noValidate onSubmit={submit} aria-busy={action.busy} className='grid gap-4'>
         <ValidationSummary errors={errors} />
-        <div className='grid min-w-0 gap-4 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]'>
-          <div className='min-w-0'>
+        <div className='grid min-w-0 gap-4'>
+          <div className='min-w-0 max-w-sm'>
             <label htmlFor='self-pay-fee-amount' className='mb-2 block text-sm font-semibold text-ink'>{t('requiredLabel', { label: t('fee.amountLabel', { currency }) })}</label>
             <input id='self-pay-fee-amount' inputMode='decimal' autoComplete='off' maxLength={8} value={amount} onChange={event => setAmount(event.target.value)} className={practiceControl}
               aria-invalid={!!errors.amount} aria-describedby='self-pay-fee-amount-hint self-pay-fee-amount-error' />
             <FieldFeedback name='self-pay-fee-amount' error={errors.amount} hint={t('fee.amountHint')} />
           </div>
-          <div className='min-w-0'>
+          <div className='min-w-0 max-w-2xl'>
             <label htmlFor='self-pay-fee-basis' className='mb-2 block text-sm font-semibold text-ink'>{t('optionalLabel', { label: t('fee.basis') })}</label>
             <input id='self-pay-fee-basis' maxLength={200} value={basis} onChange={event => setBasis(event.target.value)} className={practiceControl}
               aria-invalid={!!errors.basis} aria-describedby='self-pay-fee-basis-hint self-pay-fee-basis-error' />
