@@ -256,7 +256,8 @@ test('the owner sets an own self-pay price, sees refusals and returns to the ref
   await expect(amount).toHaveValue('39.90')
   state.feeRefusal = true
   await amount.fill('45'); await card.getByRole('button', { name: 'Save price' }).click()
-  await expect(card.getByText('Enter a price between 1.00 and 1,000.00 and a fee basis of at most 200 characters.')).toBeVisible()
+  // English shows the API's own sentence for a coded refusal; German translates the code.
+  await expect(card.getByRole('alert')).toContainText('Enter a price between 1.00 and 1,000.00.')
   state.feeRefusal = false
   await card.getByRole('button', { name: 'Use the reference price' }).click()
   await expect(card.getByText('The reference price applies again.')).toBeVisible()
