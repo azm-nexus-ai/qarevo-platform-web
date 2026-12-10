@@ -66,7 +66,7 @@ const count = (value: unknown): value is number => Number.isSafeInteger(value) &
 export async function clearSignInLockouts(id: string): Promise<LockoutClearance> {
   const value = await apiPost<unknown>('/api/v1/admin/lockouts/clear', { user_id: id })
   const row = value && typeof value === 'object' ? value as Record<string, unknown> : null
-  if (!row || row.user_id !== id || !count(row.lockouts_removed) || !count(row.attempts_removed)) throw new Error('The lockout clearance could not be confirmed.')
+  if (!row || row.user_id !== id || !count(row.lockouts_removed) || !count(row.attempts_removed)) throw new Error('The service returned an unexpected response. Please retry.')
   return { lockouts_removed: row.lockouts_removed, attempts_removed: row.attempts_removed }
 }
 
