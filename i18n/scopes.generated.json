@@ -65,6 +65,7 @@
       "accountSecurity",
       "appointmentStatus",
       "authErrors",
+      "callAttendance",
       "clinicalRecordsView",
       "clinicalStatus",
       "consultationModality",

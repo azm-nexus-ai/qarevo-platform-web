@@ -7,7 +7,7 @@ The message files are written by engineering. Before production, these groups ne
 | Medical wording (symptoms, red flags, consultation, certificates) | `consultation.*`, `safety.*`, `certificates.*` once converted | Clinician |
 | Physician clinical record form (field names, guidance and validation) | `recordEditor.fields.*`, `recordEditor.fieldRequired`, `recordEditor.fieldTooLong` | Clinician |
 | Prescription and care plan form problems | `doctorAuthoring.problem*` | Clinician |
-| Prices and fees (PAngV, GOÄ references, self-pay confirmation, the owner's self-pay price) | `booking.price.*`, `verification.fee.*`, `settlement.*` once converted | Legal / tax advisor |
+| Prices and fees (PAngV, GOÄ references, self-pay confirmation, the owner's self-pay price, what settlement counts of a call) | `booking.price.*`, `verification.fee.*`, `callAttendance.finalNote`, `callAttendance.openNote`, `settlement.*` once converted | Legal / tax advisor |
 | Legal notices and consent wording | any key ending in `Consent`, `Notice` or `Terms` | Legal |
 
 Legal documents (platform agreement, AVV, patient terms, privacy notice) and clinical safety content are not here: the API serves them per locale.

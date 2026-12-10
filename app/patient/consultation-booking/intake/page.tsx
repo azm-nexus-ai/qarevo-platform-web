@@ -1,6 +1,6 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -29,7 +29,7 @@ function doctorToBookingFallback(doctor: PatientDoctor | null) {
 }
 
 function IntakePageContent() {
-  const t = useTranslations('bookingIntake')
+  const t = useTranslations('bookingIntake'), format = useFormatter()
   const router = useRouter()
   const searchParams = useSearchParams()
   const physicianId = searchParams.get('physicianId') ?? searchParams.get('provider_id') ?? ''
@@ -64,7 +64,7 @@ function IntakePageContent() {
     selfPay: funding.needsSelfPayConfirmation && !selfPayConfirmed ? t('errSelfPayRequired') : undefined,
   }
   const fee = publishedFee(physicianData.consultationFee)
-  const pricingBasis = `${fee ? t('pricingListed', { price: new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(fee) }) : t('pricingUnpublished')} ${t('pricingRules')}`
+  const pricingBasis = `${fee ? t('pricingListed', { price: format.number(fee, { style: 'currency', currency: 'EUR' }) }) : t('pricingUnpublished')} ${t('pricingRules')}`
   const submitting = useRef(false)
   const episodeRef = useRef(searchParams.get('episode_id') || '')
   const [submitStage, setSubmitStage] = useState('')

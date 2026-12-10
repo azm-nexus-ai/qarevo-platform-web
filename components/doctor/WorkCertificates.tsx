@@ -8,10 +8,10 @@ import { object, practiceControl } from '@/lib/practice'
 import { PortalBadge, PortalButton, PortalCard, PortalEmptyState } from '@/components/patient/PatientPortalPrimitives'
 import { FieldFeedback, ValidationSummary, focusValidation } from '@/components/ui/ValidationFeedback'
 import { ActionFeedback } from '@/components/practice/PracticeShared'
+import { useDates } from '@/i18n/format'
 
 type Certificate = { id: string; kind: 'INITIAL' | 'FOLLOW_UP'; start_date: string; end_date: string; issued_at: string | null; valid_for_submission: boolean }
 const isoDate = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
-const formatDate = (value: string) => new Date(value + 'T12:00:00').toLocaleDateString('de-DE')
 const today = () => new Date().toLocaleDateString('sv-SE') // yyyy-mm-dd in the local zone
 const MAX_DAYS = 7, MAX_BACKDATE = 3
 
@@ -23,7 +23,9 @@ function certificates(value: unknown): Certificate[] | null {
 
 /** Issue an incapacity certificate after the video consultation (development PDF until the eAU is connected). */
 export default function WorkCertificates({ consultationId, started }: { consultationId: string; started: boolean }) {
-  const t = useTranslations('workCertificates')
+  const t = useTranslations('workCertificates'), dates = useDates()
+  // Noon UTC is the same calendar day in Berlin, where dates are shown.
+  const formatDate = (value: string) => dates.date(value + 'T12:00:00Z')
   const base = `/api/v1/doctor/consultations/${consultationId}/work-certificates`
   const resource = usePortalResource<unknown>(base, false, { abortOnCleanup: true })
   const rows = useMemo(() => certificates(resource.data), [resource.data])
@@ -61,7 +63,7 @@ export default function WorkCertificates({ consultationId, started }: { consulta
       </fieldset>
       <div className='grid min-w-0 gap-4 sm:grid-cols-2'>
         {([['start_date', 'certificate-start', t('from')], ['end_date', 'certificate-end', t('until')]] as const).map(([key, id, label]) => <div key={key} className='min-w-0'>
-          <label htmlFor={id} className='mb-2 block text-sm font-semibold text-ink'>{label} (Required)</label>
+          <label htmlFor={id} className='mb-2 block text-sm font-semibold text-ink'>{t('requiredLabel', { label })}</label>
           <input id={id} type='date' value={fields[key]} onChange={event => setFields(value => ({ ...value, [key]: event.target.value }))} className={practiceControl} aria-invalid={!!errors[id]} aria-describedby={`${id}-hint ${id}-error`} />
           <FieldFeedback name={id} error={errors[id]} hint={key === 'end_date' ? t('maxTotal', { days: MAX_DAYS }) : t('backdated', { days: MAX_BACKDATE })} />
         </div>)}

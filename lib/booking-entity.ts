@@ -23,4 +23,3 @@ export function bookingOptions(value: unknown): BookingOptions | null {
   return entities.every(Boolean) ? { verification_required: value.verification_required, coverage_type: value.coverage_type as BookingOptions['coverage_type'], entities: entities as BookingEntity[] } : null
 }
 
-export const formatMoney = (minor: number, currency: string) => new Intl.NumberFormat('de-DE', { style: 'currency', currency }).format(minor / 100)

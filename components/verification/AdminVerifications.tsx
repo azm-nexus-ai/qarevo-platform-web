@@ -192,7 +192,7 @@ function DecisionForm({ submission, action: kind, label, refresh }: { submission
   return <form noValidate onSubmit={submit} aria-busy={action.busy} className='grid gap-3 rounded-xl border border-theme bg-surface-subtle p-4'>
     <h3 className='font-semibold text-ink'>{label}</h3>
     <ValidationSummary errors={errors} />
-    <div><label htmlFor={id + '-reason'} className='mb-2 block text-sm font-semibold text-ink'>{kind === 'approve' ? t('admin.whatChecked') : t('admin.whatChange')} (Required)</label>
+    <div><label htmlFor={id + '-reason'} className='mb-2 block text-sm font-semibold text-ink'>{t('requiredLabel', { label: kind === 'approve' ? t('admin.whatChecked') : t('admin.whatChange') })}</label>
       <textarea id={id + '-reason'} rows={3} maxLength={500} value={reason} onChange={event => setReason(event.target.value)} className={practiceControl} aria-invalid={!!errors[id + '-reason']} aria-describedby={`${id}-reason-hint ${id}-reason-error`} />
       <FieldFeedback name={id + '-reason'} error={errors[id + '-reason']} hint={kind === 'reject' ? t('admin.applicantSees') : t('admin.auditNote')} /></div>
     <label htmlFor={id + '-confirm'} className='flex items-start gap-3 text-sm text-ink'>

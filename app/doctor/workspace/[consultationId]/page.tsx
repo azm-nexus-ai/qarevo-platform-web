@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useRouter, useParams } from 'next/navigation'
 import ClinicalRecordEditor from '@/components/doctor/ClinicalRecordEditor'
 import WorkCertificates from '@/components/doctor/WorkCertificates'
+import CallAttendance from '@/components/doctor/CallAttendance'
 import CaseStatusLine, { type RecordStage } from '@/components/doctor/CaseStatusLine'
 import ConsultationNavigator from '@/components/doctor/ConsultationNavigator'
 import ClinicalStatusBadge from '@/components/ui/ClinicalStatusBadge'
@@ -201,6 +202,9 @@ export default function ConsultationDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* In-person and phone consultations have no video attendance. */}
+      {!['inPerson', 'phone'].includes(consultationModalityKey(consultation.consultation_modality) ?? '') && <CallAttendance consultationId={consultationId} />}
 
       <ClinicalRecordEditor key={consultationId} consultationId={consultationId} consultationStatus={consultation.status}
         onPublished={async () => { setConsultationData(await getDoctorConsultation(consultationId)) }} onStage={setRecordStage} />

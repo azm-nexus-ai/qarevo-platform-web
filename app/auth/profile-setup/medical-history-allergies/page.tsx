@@ -181,9 +181,10 @@ function LeftPanel() {
 }
 
 function SectionHeader({ title, body }: { title: string; body: string }) {
+  const t = useTranslations('onboarding.medical')
   return (
     <div style={{ marginBottom: '12px' }}>
-      <h2 style={{ margin: '0 0 4px', fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", fontSize: '17px', fontWeight: 800, color: T.navy, letterSpacing: '-0.025em' }}>{title} (Required)</h2>
+      <h2 style={{ margin: '0 0 4px', fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", fontSize: '17px', fontWeight: 800, color: T.navy, letterSpacing: '-0.025em' }}>{title} {t('required')}</h2>
       <p style={{ margin: 0, fontSize: '13px', color: T.slate, lineHeight: 1.6, letterSpacing: '-0.01em' }}>{body}</p>
     </div>
   )
@@ -245,10 +246,11 @@ function TextAreaField({ label, placeholder, value, onChange, error, optional }:
 }
 
 function SectionStatus({ title, description, status, error }: { title: string; description: string; status: string; error?: boolean }) {
+  const t = useTranslations('onboarding.medical')
   return (
     <div style={{ marginBottom: '12px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '4px', flexWrap: 'wrap' }}>
-        <h2 style={{ margin: 0, fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", fontSize: '17px', fontWeight: 800, color: T.navy, letterSpacing: '-0.025em' }}>{title} (Required)</h2>
+        <h2 style={{ margin: 0, fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", fontSize: '17px', fontWeight: 800, color: T.navy, letterSpacing: '-0.025em' }}>{title} {t('required')}</h2>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '5px 10px', borderRadius: '999px', background: error ? 'rgba(220,38,38,0.08)' : 'rgba(9,173,112,0.09)', border: `1px solid ${error ? 'rgba(220,38,38,0.18)' : 'rgba(9,173,112,0.16)'}`, color: error ? T.red : T.green, fontSize: "13px", fontWeight: 700 }}>
           <Ico p={error ? ICONS.info : ICONS.check} size={11} sw={2.2} color={error ? T.red : T.green} />
           {status}

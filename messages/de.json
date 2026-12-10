@@ -5274,7 +5274,31 @@
     "none": "Noch keine",
     "noneText": "Von Ihnen ausgestellte Bescheinigungen erscheinen hier und in den Unterlagen der Person.",
     "initial": "Erstbescheinigung",
-    "followUp": "Folgebescheinigung"
+    "followUp": "Folgebescheinigung",
+    "requiredLabel": "{label} (Pflichtfeld)"
+  },
+  "callAttendance": {
+    "title": "Anwesenheit im Videoanruf",
+    "intro": "Aus den Beitritts- und Austrittsereignissen des Videodienstes.",
+    "ended": "Anruf beendet",
+    "open": "Anruf läuft",
+    "loadFailed": "Die Anwesenheit konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "loading": "Anwesenheit wird geladen…",
+    "none": "Noch keine Anwesenheit erfasst. Sie erscheint, sobald der Videodienst meldet, dass jemand dem Anruf beigetreten ist.",
+    "together": "Gemeinsame Zeit (beide verbunden)",
+    "you": "Ihre Verbindungszeit",
+    "patient": "Verbindungszeit der Patientin bzw. des Patienten",
+    "firstJoint": "Beide verbunden seit",
+    "endedAt": "Anruf beendet um",
+    "notYet": "Noch nicht",
+    "stillOpen": "Noch offen",
+    "finalNote": "Die Abrechnung verwendet die gemeinsame Zeit. Ein Anruf unter der Mindestdauer der Gebührentabelle wird nicht abgerechnet.",
+    "openNote": "Diese Werte aktualisieren sich bis zum Ende des Anrufs. Erst danach verwendet sie die Abrechnung.",
+    "seconds": "{seconds} Sek.",
+    "minutes": "{minutes} Min. {seconds} Sek.",
+    "minutesOnly": "{minutes} Min.",
+    "hours": "{hours} Std. {minutes} Min."
   },
   "doctorSettings": {
     "loadFailedTech": "Einstellungen konnten nicht geladen werden",
