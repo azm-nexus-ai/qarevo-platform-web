@@ -53,9 +53,8 @@ export default function CallAttendance({ consultationId }: { consultationId: str
         : record === undefined ? <p className='mt-4 text-sm text-secondary'>{t('loading')}</p>
         : record === null ? <p className='mt-4 text-sm text-secondary'>{t('none')}</p>
         : <>
-          <p className='mt-4 text-sm text-secondary'>{t('together')}</p>
-          <p className='text-3xl font-extrabold text-ink'>{duration(record.joint_seconds)}</p>
           <dl className='mt-4 grid gap-4 sm:grid-cols-2'>
+            <div className='sm:col-span-2'><dt className='text-sm text-secondary'>{t('together')}</dt><dd className='text-3xl font-extrabold text-ink'>{duration(record.joint_seconds)}</dd></div>
             <div><dt className='text-sm font-medium text-secondary'>{t('you')}</dt><dd className='mt-1 text-ink'>{duration(record.clinician_seconds)}</dd></div>
             <div><dt className='text-sm font-medium text-secondary'>{t('patient')}</dt><dd className='mt-1 text-ink'>{duration(record.patient_seconds)}</dd></div>
             <div><dt className='text-sm font-medium text-secondary'>{t('firstJoint')}</dt><dd className='mt-1 text-ink'>{record.first_joint_at ? dates.dateTime(record.first_joint_at) : t('notYet')}</dd></div>
