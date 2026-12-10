@@ -148,7 +148,6 @@
       "generate": "Entwurf erstellen oder aktualisieren",
       "linesFailed": "Die Abrechnungspositionen konnten nicht geladen werden.",
       "showLines": "Positionen anzeigen",
-      "linesFailed": "Die Sprechstunden konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
       "issue": "Rechnung stellen",
       "issueConfirm": "Ich habe diese Abrechnung geprüft. Mit der Rechnungsstellung wird sie festgeschrieben, erhält die nächste Rechnungsnummer und das PDF wird gespeichert.",
       "issueConfirmError": "Bestätigen Sie, dass Sie die Abrechnung geprüft haben.",
@@ -170,6 +169,7 @@
       "emptyTitle": "Noch keine Rechnungen",
       "emptyText": "Qarevo stellt die Plattformgebühr monatlich für über die Plattform abgeschlossene Sprechstunden in Rechnung. Gestellte Rechnungen erscheinen hier.",
       "showLines": "Sprechstunden anzeigen",
+      "linesFailed": "Die Sprechstunden konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
       "independentIntro": "Monatliche Rechnungen über die Plattformgebühr von Qarevo für über die Plattform abgeschlossene Sprechstunden."
     },
     "schedules": {
