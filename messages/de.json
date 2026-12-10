@@ -2434,6 +2434,7 @@
   },
   "patientMessages": {
     "cancelReply": "Antwort abbrechen",
+    "messageFallback": "Nachricht",
     "closeNotice": "Hinweis schließen",
     "close": "Schließen",
     "viewDoctorProfile": "Arztprofil ansehen",
@@ -6436,6 +6437,7 @@
     "decisionFailed": "Die Entscheidung konnte nicht bestätigt werden. Prüfen Sie die aktualisierten Angaben, bevor Sie es erneut versuchen.",
     "title": "Ärztliche Prüfung",
     "closeLabel": "Ärztliche Prüfung schließen",
+    "close": "Schließen",
     "tryAgain": "Erneut versuchen",
     "loading": "Angaben werden geladen…",
     "name": "Name",

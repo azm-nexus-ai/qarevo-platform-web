@@ -2434,6 +2434,7 @@
   },
   "patientMessages": {
     "cancelReply": "Cancel reply",
+    "messageFallback": "Message",
     "closeNotice": "Close notice",
     "close": "Close",
     "viewDoctorProfile": "View Doctor Profile",
@@ -6436,6 +6437,7 @@
     "decisionFailed": "The decision could not be confirmed. Review the refreshed clinician details before trying again.",
     "title": "Clinician review",
     "closeLabel": "Close clinician review",
+    "close": "Close",
     "tryAgain": "Try again",
     "loading": "Loading clinician details…",
     "name": "Name",
