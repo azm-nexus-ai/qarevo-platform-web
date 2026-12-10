@@ -5978,7 +5978,6 @@
     "deleted": "Measurement deleted."
   },
   "reviewModal": {
-    "writeAReview": "Write a review",
     "close": "Close",
     "excellent": "Excellent",
     "veryGood": "Very Good",
@@ -5989,9 +5988,13 @@
     "submitting": "Submitting…",
     "submitReview": "Submit Review",
     "cancel": "Cancel",
-    "yourReview": "Your Review",
     "yourRating": "Your Rating",
-    "writeAReview2": "Write a Review"
+    "writeAReview2": "Write a Review",
+    "yourReviewOptional": "Your review (optional)",
+    "stars": "{count, plural, one {# star} other {# stars}}",
+    "characters": "{count} of {max} characters",
+    "chooseRating": "Choose a rating from 1 to 5 stars.",
+    "submitFailed": "Your review could not be sent. Please try again."
   },
   "patientMobileNav": {
     "patientAccount": "Patient account",
@@ -7712,7 +7715,13 @@
     "appointmentNotChangeable": "This appointment can no longer be changed: it is no longer scheduled, or the consultation has already started.",
     "noShowTooEarly": "A no-show can be recorded once the appointment has started.",
     "patientJoinedVideo": "The patient joined the video room, so this appointment cannot be recorded as a no-show.",
-    "appointmentStatusNotAllowed": "An appointment can be cancelled or marked as a no-show here."
+    "appointmentStatusNotAllowed": "An appointment can be cancelled or marked as a no-show here.",
+    "reviewAppointmentRequired": "A review needs the completed appointment it is about.",
+    "reviewAppointmentNotCompleted": "You can review an appointment once it has been completed.",
+    "reviewAlreadyExists": "You have already reviewed this appointment.",
+    "reviewNotFound": "This review was not found. It may have been removed.",
+    "reviewPatientProfileMissing": "Only patients can write reviews.",
+    "reviewClinicianMissing": "This appointment has no clinician to review."
   },
   "intakeAnswers": {
     "fields": {

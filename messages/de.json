@@ -5978,7 +5978,6 @@
     "deleted": "Messwert gelöscht."
   },
   "reviewModal": {
-    "writeAReview": "Bewertung schreiben",
     "close": "Schließen",
     "excellent": "Ausgezeichnet",
     "veryGood": "Sehr gut",
@@ -5989,9 +5988,13 @@
     "submitting": "Wird gesendet…",
     "submitReview": "Bewertung senden",
     "cancel": "Abbrechen",
-    "yourReview": "Ihr Text",
     "yourRating": "Ihre Bewertung",
-    "writeAReview2": "Bewertung schreiben"
+    "writeAReview2": "Bewertung schreiben",
+    "yourReviewOptional": "Ihr Text (optional)",
+    "stars": "{count, plural, one {# Stern} other {# Sterne}}",
+    "characters": "{count} von {max} Zeichen",
+    "chooseRating": "Wählen Sie eine Bewertung von 1 bis 5 Sternen.",
+    "submitFailed": "Ihre Bewertung konnte nicht gesendet werden. Bitte versuchen Sie es erneut."
   },
   "patientMobileNav": {
     "patientAccount": "Patientenkonto",
@@ -7712,7 +7715,13 @@
     "appointmentNotChangeable": "Dieser Termin kann nicht mehr geändert werden: Er ist nicht mehr geplant oder die Sprechstunde hat bereits begonnen.",
     "noShowTooEarly": "Ein Nichterscheinen kann erst ab Terminbeginn erfasst werden.",
     "patientJoinedVideo": "Die Patientin oder der Patient war im Videoraum. Der Termin kann daher nicht als nicht wahrgenommen erfasst werden.",
-    "appointmentStatusNotAllowed": "Hier kann ein Termin abgesagt oder als nicht wahrgenommen erfasst werden."
+    "appointmentStatusNotAllowed": "Hier kann ein Termin abgesagt oder als nicht wahrgenommen erfasst werden.",
+    "reviewAppointmentRequired": "Eine Bewertung braucht den abgeschlossenen Termin, um den es geht.",
+    "reviewAppointmentNotCompleted": "Sie können einen Termin bewerten, sobald er abgeschlossen ist.",
+    "reviewAlreadyExists": "Sie haben diesen Termin bereits bewertet.",
+    "reviewNotFound": "Diese Bewertung wurde nicht gefunden. Möglicherweise wurde sie entfernt.",
+    "reviewPatientProfileMissing": "Nur Patientinnen und Patienten können Bewertungen schreiben.",
+    "reviewClinicianMissing": "Diesem Termin ist keine Ärztin und kein Arzt zugeordnet. Eine Bewertung ist daher nicht möglich."
   },
   "intakeAnswers": {
     "fields": {

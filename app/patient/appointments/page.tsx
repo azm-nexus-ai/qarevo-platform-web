@@ -91,6 +91,13 @@ function normalizePaymentStatus(status?: string | null): Appointment['paymentSta
   return 'Not configured'
 }
 
+/** Appointment ids the patient has already reviewed; anything malformed counts as none. */
+function reviewedAppointments(value: unknown): Set<string> {
+  if (!Array.isArray(value)) return new Set()
+  return new Set(value.flatMap(review => review && typeof review === 'object' && typeof (review as { appointment_id?: unknown }).appointment_id === 'string'
+    ? [(review as { appointment_id: string }).appointment_id] : []))
+}
+
 type Tab = 'upcoming' | 'past' | 'cancelled'
 
 // ─── Badge ─────────────────────────────────────────────────────────────────────
@@ -358,7 +365,7 @@ function PastCard({ appt, onReview }: { appt: Appointment; onReview: (appt: Appo
               {t('viewPrescription')}
             </Link>
           )}
-          {!appt.hasReviewed && (
+          {appt.status === 'Completed' && !appt.hasReviewed && (
             <HoverBtn
               onClick={() => onReview(appt)}
               base={{ minHeight: '38px', padding: '0 14px', borderRadius: '10px', border: 'none', background: `linear-gradient(135deg, ${T.blue} 0%, var(--primary-end) 100%)`, color: '#fff', fontSize: "13px", fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', boxShadow: '0 4px 12px rgba(32,181,223,0.24)' }}
@@ -523,8 +530,13 @@ function AppointmentsPageInner() {
     async function fetchAppointments() {
       setLoading(true)
       try {
-        const data = await apiGet<{ appointments?: ApiAppointment[]; time_zone?: string }>('/api/v1/patient/appointments')
+        // Reviews only hide "Write review" for visits already rated; without them the API still refuses a second one.
+        const [data, reviews] = await Promise.all([
+          apiGet<{ appointments?: ApiAppointment[]; time_zone?: string }>('/api/v1/patient/appointments'),
+          apiGet<unknown>('/api/v1/patient/reviews/my-reviews').catch(() => []),
+        ])
         if (!active) return
+        const reviewed = reviewedAppointments(reviews)
         const userTimeZone = data.time_zone || 'Europe/Berlin'
         const appointments = data.appointments || []
         const transformed: Appointment[] = appointments
@@ -549,6 +561,7 @@ function AppointmentsPageInner() {
             paymentStatus: normalizePaymentStatus(apt.payment_status),
             startAt: apt.start_at,
             endAt: apt.end_at || apt.start_at,
+            hasReviewed: reviewed.has(apt.id),
           }
         })
 
@@ -616,15 +629,16 @@ function AppointmentsPageInner() {
     try {
       await apiPost('/api/v1/patient/reviews', {
         rating,
-        comment,
+        comment: comment || null,
         appointment_id: reviewTarget.id,
       })
-      setToast(t('reviewSubmittedSuccessfully'))
-      setPast(prev => prev.map(appt => appt.id === reviewTarget.id ? { ...appt, hasReviewed: true } : appt))
-      setReviewTarget(null)
     } catch (error) {
-      setToast(getApiErrorDetail(error) || t('reviewFailed'))
+      // The dialog stays open with the rating and text, and shows this.
+      throw new Error(getApiErrorDetail(error) || t('reviewFailed'))
     }
+    setPast(prev => prev.map(appt => appt.id === reviewTarget.id ? { ...appt, hasReviewed: true } : appt))
+    setReviewTarget(null)
+    setToast(t('reviewSubmittedSuccessfully'))
   }
 
   const TABS: { key: Tab; label: string; count: number }[] = [
@@ -703,6 +717,7 @@ function AppointmentsPageInner() {
             <button
               key={key}
               type="button"
+              aria-pressed={activeTab === key}
               onClick={() => setActiveTab(key)}
               style={{ flex: 1, minHeight: '38px', padding: '0 12px', borderRadius: '9px', border: 'none', background: activeTab === key ? "var(--surface)" : 'transparent', color: activeTab === key ? T.navy : T.slate2, fontSize: '13px', fontWeight: activeTab === key ? 700 : 500, cursor: 'pointer', transition: 'all 0.14s', boxShadow: activeTab === key ? '0 1px 4px rgba(4,53,77,0.12), inset 0 1px 0 rgba(255,255,255,0.9)' : 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
             >
@@ -807,11 +822,10 @@ function AppointmentsPageInner() {
       {/* Review modal */}
       {reviewTarget && (
         <ReviewModal
-          isOpen={!!reviewTarget}
+          key={reviewTarget.id}
           onClose={() => setReviewTarget(null)}
           onSubmit={handleReviewSubmit}
           physicianName={reviewTarget.physician}
-          appointmentId={reviewTarget.id}
         />
       )}
 

@@ -169,6 +169,10 @@ export const REFUSAL_CODES: Readonly<Record<string, string>> = {
   APPOINTMENT_COMPLETES_IN_WORKSPACE: 'appointmentCompletesInWorkspace', CANCELLATION_REASON_REQUIRED: 'cancellationReasonRequired',
   APPOINTMENT_NOT_CHANGEABLE: 'appointmentNotChangeable', NO_SHOW_TOO_EARLY: 'noShowTooEarly', PATIENT_JOINED_VIDEO: 'patientJoinedVideo',
   APPOINTMENT_STATUS_NOT_ALLOWED: 'appointmentStatusNotAllowed',
+  // Reviews of a completed visit
+  REVIEW_APPOINTMENT_REQUIRED: 'reviewAppointmentRequired', REVIEW_APPOINTMENT_NOT_COMPLETED: 'reviewAppointmentNotCompleted',
+  REVIEW_ALREADY_EXISTS: 'reviewAlreadyExists', REVIEW_NOT_FOUND: 'reviewNotFound',
+  REVIEW_PATIENT_PROFILE_MISSING: 'reviewPatientProfileMissing', REVIEW_CLINICIAN_MISSING: 'reviewClinicianMissing',
 }
 
 type Translate = (key: string) => string
