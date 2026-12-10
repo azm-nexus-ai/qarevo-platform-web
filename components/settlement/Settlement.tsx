@@ -10,6 +10,7 @@ import { PortalButton, PortalCard, PortalEmptyState } from '@/components/patient
 import { FieldFeedback, ValidationSummary, focusValidation } from '@/components/ui/ValidationFeedback'
 import { ActionFeedback, PracticeReadState, PracticeScope } from '@/components/practice/PracticeShared'
 import StatementView from './StatementView'
+import FeeSchedules from './FeeSchedules'
 
 const ADMIN = '/api/v1/admin/settlement'
 
@@ -35,6 +36,7 @@ export function AdminSettlement() {
       {!rows ? <PortalCard><PracticeReadState resource={resource} invalid={!!resource.data && !rows} /></PortalCard>
         : rows.length === 0 ? <PortalEmptyState title={t('emptyTitle')} description={t('emptyText')} />
         : rows.map(row => <AdminStatement key={row.id} summary={row} refresh={resource.retry} announce={setNotice} />)}
+      <FeeSchedules path={`${ADMIN}/schedules`} />
     </div>
   </PracticeScope>
 }

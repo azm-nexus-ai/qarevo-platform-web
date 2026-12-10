@@ -164,6 +164,33 @@
       "emptyText": "Qarevo invoices the platform fee monthly for consultations completed through the platform. Issued invoices appear here.",
       "showLines": "Show consultations",
       "independentIntro": "Monthly invoices for Qarevo’s platform fee on consultations completed through the platform."
+    },
+    "schedules": {
+      "title": "Platform fee schedules",
+      "intro": "The fees Qarevo charges treating entities for each consultation. A change takes effect as a new schedule with a later start date; lines already settled keep the schedule they were priced with.",
+      "none": "No fee schedule is configured.",
+      "modelFixed": "Fixed fee per consultation",
+      "modelPerMinute": "Rate per minute",
+      "appliesFrom": "Applies from",
+      "jurisdiction": "Jurisdiction and currency",
+      "vat": "VAT",
+      "percent": "{value} %",
+      "minimum": "Minimum billable joint time",
+      "seconds": "{count, plural, one {# second} other {# seconds}}",
+      "feesCaption": "Fees of schedule {key}",
+      "segment": "Segment",
+      "feePerConsultation": "Fee per consultation",
+      "ratePerMinute": "Rate per minute",
+      "reference": "Reference amount",
+      "bandsCaption": "Duration bands: the joint time selects the per-minute tariff shown on a statement line; the fee stays the same.",
+      "bandsCaptionRate": "Duration bands of this schedule.",
+      "band": "Band",
+      "jointTime": "Joint time",
+      "referenceMinutes": "Reference duration",
+      "range": "over {from} up to {to} min",
+      "over": "over {from} min",
+      "minutes": "{value} min",
+      "pending": "The fee model and rates await confirmation ({reference})."
     }
   },
   "notifications": {

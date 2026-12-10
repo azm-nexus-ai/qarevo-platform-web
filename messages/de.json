@@ -164,6 +164,33 @@
       "emptyText": "Qarevo stellt die Plattformgebühr monatlich für über die Plattform abgeschlossene Sprechstunden in Rechnung. Gestellte Rechnungen erscheinen hier.",
       "showLines": "Sprechstunden anzeigen",
       "independentIntro": "Monatliche Rechnungen über die Plattformgebühr von Qarevo für über die Plattform abgeschlossene Sprechstunden."
+    },
+    "schedules": {
+      "title": "Plattform-Gebührentabellen",
+      "intro": "Die Gebühren, die Qarevo behandelnden Einrichtungen je Sprechstunde berechnet. Eine Änderung gilt als neue Tabelle mit späterem Startdatum; bereits abgerechnete Positionen behalten die Tabelle, mit der sie berechnet wurden.",
+      "none": "Es ist keine Gebührentabelle eingerichtet.",
+      "modelFixed": "Feste Gebühr je Sprechstunde",
+      "modelPerMinute": "Satz je Minute",
+      "appliesFrom": "Gilt ab",
+      "jurisdiction": "Rechtsraum und Währung",
+      "vat": "USt.",
+      "percent": "{value} %",
+      "minimum": "Mindestens abrechenbare gemeinsame Zeit",
+      "seconds": "{count, plural, one {# Sekunde} other {# Sekunden}}",
+      "feesCaption": "Gebühren der Tabelle {key}",
+      "segment": "Segment",
+      "feePerConsultation": "Gebühr je Sprechstunde",
+      "ratePerMinute": "Satz je Minute",
+      "reference": "Bezugsbetrag",
+      "bandsCaption": "Dauerstufen: Die gemeinsame Zeit bestimmt den Minutenpreis, der in einer Abrechnungsposition angezeigt wird; die Gebühr bleibt gleich.",
+      "bandsCaptionRate": "Dauerstufen dieser Tabelle.",
+      "band": "Stufe",
+      "jointTime": "Gemeinsame Zeit",
+      "referenceMinutes": "Bezugsdauer",
+      "range": "über {from} bis {to} Min.",
+      "over": "über {from} Min.",
+      "minutes": "{value} Min.",
+      "pending": "Gebührenmodell und Sätze sind noch zu bestätigen ({reference})."
     }
   },
   "notifications": {

@@ -31,3 +31,30 @@ export function statements(value: unknown): Statement[] | null {
   return rows.every(Boolean) ? rows as Statement[] : null
 }
 export const previousMonth = () => { const now = new Date(); const date = new Date(now.getFullYear(), now.getMonth() - 1, 1); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}` }
+
+/** A platform fee schedule as the API describes it; amounts in ten-thousandths (e4), minutes as decimal strings. */
+export type FeeBand = { number: number; above_minutes: string; up_to_minutes: string | null; reference_minutes: string }
+export type FeeSchedule = {
+  key: string; jurisdiction: string; currency: string; model: string; effective_from: string
+  fees_e4: Record<string, number>; per_minute_e4: Record<string, number>; reference_e4: Record<string, number>
+  bands: FeeBand[]; minimum_billable_seconds: number; vat_rate_percent: string; pending_input: string
+}
+const decimal = (value: unknown): value is string => typeof value === 'string' && /^\d+(\.\d+)?$/.test(value)
+const amounts = (value: unknown) => object(value) && Object.values(value).every(int)
+function feeBand(value: unknown): FeeBand | null {
+  return object(value) && int(value.number) && decimal(value.above_minutes) && (value.up_to_minutes === null || decimal(value.up_to_minutes)) && decimal(value.reference_minutes)
+    ? value as unknown as FeeBand : null
+}
+function feeSchedule(value: unknown): FeeSchedule | null {
+  if (!object(value) || typeof value.key !== 'string' || typeof value.jurisdiction !== 'string' || typeof value.currency !== 'string' || !/^[A-Z]{3}$/.test(value.currency) ||
+    typeof value.model !== 'string' || typeof value.effective_from !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value.effective_from) ||
+    !amounts(value.fees_e4) || !amounts(value.per_minute_e4) || !amounts(value.reference_e4) || !Array.isArray(value.bands) ||
+    !int(value.minimum_billable_seconds) || !decimal(value.vat_rate_percent) || typeof value.pending_input !== 'string') return null
+  const bands = value.bands.map(feeBand)
+  return bands.every(Boolean) ? { ...(value as unknown as FeeSchedule), bands: bands as FeeBand[] } : null
+}
+export function feeSchedules(value: unknown): FeeSchedule[] | null {
+  if (!object(value) || !Array.isArray(value.schedules)) return null
+  const rows = value.schedules.map(feeSchedule)
+  return rows.every(Boolean) ? rows as FeeSchedule[] : null
+}

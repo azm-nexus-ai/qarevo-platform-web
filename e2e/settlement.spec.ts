@@ -49,6 +49,10 @@ async function prepare(context: BrowserContext, options: { issued?: boolean } = 
     if (path === '/api/v1/auth/social/providers') return respond({ google: { enabled: false }, apple: { enabled: false } })
     if (path === '/api/v1/admin/practices') return respond({ practices: [practiceView(PRACTICE, 'Synthetic Praxis Mitte'), practiceView(INDEPENDENT, 'Synthetic Independent')], total: 2, limit: 100, offset: 0, has_next: false, has_previous: false, can_manage: true })
     if (path === '/api/v1/practice/workspace') return respond({ practices: [{ practice: practiceView(PRACTICE, 'Synthetic Praxis Mitte'), membership: { id: MEMBERSHIP, practice_id: PRACTICE, user_id: OWNER, role: 'OWNER', status: 'ACTIVE', version: 1, can_revoke: false } }] })
+    if (path === '/api/v1/admin/settlement/schedules') return respond({ segments: { GKV_KNOWN: 'GKV, known patient', GKV_UNKNOWN: 'GKV, unknown patient', PRIVATE: 'PKV / self-pay' }, schedules: [{
+      key: 'DE-SYNTHETIC-2026', jurisdiction: 'DE', currency: 'EUR', model: 'BANDED_FIXED', effective_from: '2026-01-01', fees_e4: { GKV_KNOWN: 50952, GKV_UNKNOWN: 42537, PRIVATE: 124803 },
+      per_minute_e4: {}, reference_e4: { GKV_KNOWN: 154400, GKV_UNKNOWN: 128900, PRIVATE: 254700 }, minimum_billable_seconds: 60, vat_rate_percent: '19', pending_input: 'PENDING-INPUT(3)', source: 'Synthetic',
+      bands: [{ number: 1, above_minutes: '0', up_to_minutes: '8.5', reference_minutes: '8' }, { number: 3, above_minutes: '12.5', up_to_minutes: null, reference_minutes: '20' }] }] })
     if (path === '/api/v1/admin/settlement/statements') {
       if (method === 'POST') {
         const body = request.postDataJSON(); state.writes.push({ path, body })
@@ -183,6 +187,33 @@ test('the practice owner sees issued invoices only and opens the PDF', async ({ 
   await page.getByRole('button', { name: 'Open invoice PDF' }).click()
   await (await popup).waitForURL(INVOICE_URL)
   expect(state.invoiceOpened).toBe(1)
+})
+
+test('admins read the platform fee schedule with exact sub-cent fees', async ({ page, context }) => {
+  await prepare(context)
+  await page.goto('/admin/settlement')
+  const schedules = page.getByRole('region', { name: 'Platform fee schedules' })
+  const schedule = schedules.getByRole('article', { name: 'DE-SYNTHETIC-2026' })
+  await expect(schedule.getByText('Fixed fee per consultation')).toBeVisible()
+  await expect(schedule.getByText('01/01/2026')).toBeVisible()
+  await expect(schedule.getByText('60 seconds')).toBeVisible()
+  const fees = schedule.getByRole('table', { name: 'Fees of schedule DE-SYNTHETIC-2026' })
+  await expect(fees.getByRole('row', { name: /GKV, known patient/ })).toContainText('€5.0952')
+  await expect(fees.getByRole('row', { name: /GKV, known patient/ })).toContainText('€15.4400')
+  await expect(fees.getByRole('row', { name: /PKV \/ self-pay/ })).toContainText('€12.4803')
+  await expect(schedule.getByRole('row', { name: /^1 / })).toContainText('over 0 up to 8.5 min')
+  await expect(schedule.getByRole('row', { name: /^3 / })).toContainText('over 12.5 min')
+  await expect(schedule.getByText('The fee model and rates await confirmation (PENDING-INPUT(3)).')).toBeVisible()
+})
+
+test('the fee schedule reads in German', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
+  await prepare(context)
+  await page.goto('/admin/settlement')
+  const schedule = page.getByRole('region', { name: 'Plattform-Gebührentabellen' }).getByRole('article', { name: 'DE-SYNTHETIC-2026' })
+  await expect(schedule.getByText('Feste Gebühr je Sprechstunde')).toBeVisible()
+  await expect(schedule.getByRole('row', { name: /GKV, bereits bekannt/ })).toContainText(/5,0952\s€/)
+  await expect(schedule.getByRole('row', { name: /^1 / })).toContainText('über 0 bis 8,5 Min.')
 })
 
 for (const width of [320, 1440]) for (const scheme of ['light', 'dark'] as const) {
