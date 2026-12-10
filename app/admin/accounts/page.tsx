@@ -7,7 +7,7 @@ import { getApiErrorDetail } from '@/lib/api'
 import AccountErasure from '@/components/admin/AccountErasure'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import {
-  ACTION_LABELS, STATUS_LABELS, cancelAccountDeletion, eventLabel, formatBerlin as formatBerlinIn, getAccount, listAccounts, reactivateAccount,
+  ACTION_LABELS, STATUS_LABELS, cancelAccountDeletion, clearSignInLockouts, eventLabel, formatBerlin as formatBerlinIn, getAccount, listAccounts, reactivateAccount,
   reasonProblem, requestAccountDeletion, suspendAccount,
   type AccountDetail, type AccountList, type AccountRole, type AccountStatus,
 } from '@/lib/admin-accounts'
@@ -95,6 +95,31 @@ function ActionDialog({ action, account, onClose, onDone }: { action: Action; ac
   </div>
 }
 
+/** Support lifts a sign-in lockout once they know who they are speaking to; the API records it in the audit log. */
+function LockoutSupport({ account }: { account: AccountDetail }) {
+  const t = useTranslations('adminAccounts')
+  const [confirming, setConfirming] = useState(false), [busy, setBusy] = useState(false), [result, setResult] = useState(''), [error, setError] = useState('')
+  async function clear() {
+    setBusy(true); setError(''); setResult('')
+    try {
+      const done = await clearSignInLockouts(account.user_id)
+      setResult(done.lockouts_removed || done.attempts_removed ? t('lockout.cleared', { lockouts: done.lockouts_removed, attempts: done.attempts_removed }) : t('lockout.none'))
+      setConfirming(false)
+    } catch (cause) { setError(getApiErrorDetail(cause) || t('lockout.failed')) } finally { setBusy(false) }
+  }
+  return <section aria-labelledby='acc-lockout' className='acc-support'>
+    <h3 id='acc-lockout'>{t('lockout.title')}</h3>
+    <p>{t('lockout.body')}</p>
+    {result && <p role='status' className='acc-notice'>{result}</p>}
+    {error && <p role='alert' className='acc-error'>{error}</p>}
+    {confirming ? <div className='acc-actions start' role='group' aria-labelledby='acc-lockout-confirm'>
+      <p id='acc-lockout-confirm' className='acc-warn'>{t('lockout.confirmQuestion')}</p>
+      <button ref={node => node?.focus()} className='acc-button primary' disabled={busy} onClick={() => void clear()}>{busy ? t('lockout.clearing') : t('lockout.confirm')}</button>
+      <button className='acc-button' disabled={busy} onClick={() => setConfirming(false)}>{t('keepAsIs')}</button>
+    </div> : <div className='acc-actions start'><button className='acc-button' onClick={() => { setResult(''); setError(''); setConfirming(true) }}>{t('lockout.button')}</button></div>}
+  </section>
+}
+
 function AccountPanel({ id, onChanged }: { id: string; onChanged: () => void }) {
   const t = useTranslations('adminAccounts'), formatBerlin = useFormatBerlin()
   const [detail, setDetail] = useState<AccountDetail | null>(null)
@@ -142,6 +167,7 @@ function AccountPanel({ id, onChanged }: { id: string; onChanged: () => void }) 
       {can.cancel_deletion && <button className='acc-button' onClick={() => setAction('cancel-delete')}>{t('cancelDeletionRequest')}</button>}
       {can.request_deletion && <button className='acc-button danger subtle' onClick={() => setAction('delete')}>{t('requestDeletion')}</button>}
     </div> : <p className='acc-help'>{t('yourAdministratorRoleCanView')}</p>}
+    <LockoutSupport account={detail} />
     {detail.roles?.length ? <section aria-labelledby='acc-roles'><h3 id='acc-roles'>{t('rolesTitle')}</h3>
       <ul className='acc-list'>{detail.roles.map(role => <li key={role.role}>
         <strong>{t(`roleName.${role.role}`)}</strong>
@@ -285,6 +311,8 @@ function AccountsContent() {
       .acc-button:disabled {opacity:.55;cursor:not-allowed}
       .acc-help {font-size:13px;color:var(--text-muted)}
       .acc-error {color:var(--danger)!important;font-size:13px}
+      .acc-support {display:grid;gap:10px;padding:14px 16px;border-radius:14px;border:1px solid var(--border);background:var(--surface-subtle)}
+      .acc-support .acc-warn {margin:0!important;flex-basis:100%}
       .acc-notice {padding:10px 12px;border-radius:10px;background:var(--surface-subtle);border:1px solid var(--border);color:var(--text)!important}
       .acc-banner {padding:12px 14px;border-radius:12px;border:1px solid var(--danger);background:var(--danger-soft);font-size:14px;line-height:1.6}
       .acc-overlay {position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:16px;background:rgba(4,20,32,.55)}

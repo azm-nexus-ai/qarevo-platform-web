@@ -18,13 +18,18 @@ const detail = (can: Record<string, boolean>, overrides: Record<string, unknown>
 
 async function prepare(context: BrowserContext, can: Record<string, boolean>) {
   const identity = await seedPortalSession(context, 'admin')
-  const state = { writes: [] as { path: string; body: Record<string, unknown> }[], queries: [] as string[], current: detail(can) as Record<string, unknown> }
+  const state = { writes: [] as { path: string; body: Record<string, unknown> }[], queries: [] as string[], current: detail(can) as Record<string, unknown>, lockouts: 1, attempts: 5 }
   await context.route('**/api/v1/**', async route => {
     const request = route.request(), url = new URL(request.url()), path = url.pathname
     if (path.endsWith('/browser-csrf')) return route.fulfill({ json: { csrf_token: 'synthetic-csrf' } })
     if (path.startsWith('/api/v1/session')) return route.fulfill({ json: testSessionTiming(identity) })
     if (path === '/api/v1/admin/accounts') { state.queries.push(url.search); return route.fulfill({ json: { total: 1, limit: 25, offset: 0, accounts: [summary] } }) }
     if (path === `/api/v1/admin/accounts/${patientId}`) return route.fulfill({ json: state.current })
+    if (path === '/api/v1/admin/lockouts/clear' && request.method() === 'POST') {
+      const body = request.postDataJSON(); state.writes.push({ path: '/lockouts/clear', body })
+      const removed = { lockouts_removed: state.lockouts, attempts_removed: state.attempts }; state.lockouts = 0; state.attempts = 0
+      return route.fulfill({ json: { user_id: body.user_id, token_type: null, ...removed } })
+    }
     if (path.startsWith(`/api/v1/admin/accounts/${patientId}/`) && request.method() === 'POST') {
       const body = request.postDataJSON()
       state.writes.push({ path: path.slice(`/api/v1/admin/accounts/${patientId}`.length), body })
@@ -102,6 +107,34 @@ test('Escape closes a confirmation without changing anything', async ({ page, co
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   expect(state.writes).toHaveLength(0)
+})
+
+test('support lifts a sign-in lockout only after confirming, and hears when there was none', async ({ page, context }) => {
+  const state = await prepare(context, {})
+  await page.goto(`/admin/accounts?role=patient&account=${patientId}`)
+  const lockout = page.getByRole('region', { name: 'Sign-in lockout' })
+  await lockout.getByRole('button', { name: 'Allow sign-in again' }).click()
+  await expect(lockout.getByRole('button', { name: 'Lift lockouts' })).toBeFocused()
+  await lockout.getByRole('button', { name: 'Keep as is' }).click()
+  expect(state.writes).toHaveLength(0)
+  await lockout.getByRole('button', { name: 'Allow sign-in again' }).click()
+  await lockout.getByRole('button', { name: 'Lift lockouts' }).click()
+  await expect(lockout.getByRole('status')).toHaveText('Sign-in is possible again. Removed 1 lockout and 5 failed attempts.')
+  expect(state.writes).toEqual([{ path: '/lockouts/clear', body: { user_id: patientId } }])
+  await lockout.getByRole('button', { name: 'Allow sign-in again' }).click()
+  await lockout.getByRole('button', { name: 'Lift lockouts' }).click()
+  await expect(lockout.getByRole('status')).toContainText('There was no lockout and no recorded failed attempt for this account.')
+})
+
+test('the lockout support reads in German', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
+  const state = await prepare(context, {})
+  state.lockouts = 2; state.attempts = 1
+  await page.goto(`/admin/accounts?role=patient&account=${patientId}`)
+  const lockout = page.getByRole('region', { name: 'Anmeldesperre' })
+  await lockout.getByRole('button', { name: 'Anmeldung wieder ermöglichen' }).click()
+  await lockout.getByRole('button', { name: 'Sperren aufheben' }).click()
+  await expect(lockout.getByRole('status')).toHaveText('Die Anmeldung ist wieder möglich. Entfernt: 2 Sperren und 1 Fehlversuch.')
 })
 
 test('accounts fit a 320px screen in both themes', async ({ page, context }) => {

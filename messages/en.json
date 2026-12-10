@@ -3602,7 +3602,18 @@
     "noProfile": "No profile yet",
     "approved": "Approved",
     "emailConfirmed": "Email confirmed",
-    "practiceLine": "{name} ({membership}, {status})"
+    "practiceLine": "{name} ({membership}, {status})",
+    "lockout": {
+      "title": "Sign-in lockout",
+      "body": "After too many wrong passwords or codes, sign-in is blocked for a while. Once you have confirmed who you are speaking to, you can let the person sign in again straight away. This removes the lockouts and the recorded failed attempts for passwords, one-time codes and email links, and is written to the audit log.",
+      "button": "Allow sign-in again",
+      "confirmQuestion": "Lift every sign-in lockout for this account now?",
+      "confirm": "Lift lockouts",
+      "clearing": "Lifting…",
+      "cleared": "Sign-in is possible again. Removed {lockouts, plural, one {# lockout} other {# lockouts}} and {attempts, plural, one {# failed attempt} other {# failed attempts}}.",
+      "none": "There was no lockout and no recorded failed attempt for this account. If the person still cannot sign in, check the account status and the recent activity.",
+      "failed": "The lockout could not be lifted. Try again."
+    }
   },
   "adminUsers": {
     "adminUsers": "Admin Users",

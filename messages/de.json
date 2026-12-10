@@ -3602,7 +3602,18 @@
     "noProfile": "Noch kein Profil",
     "approved": "Freigegeben",
     "emailConfirmed": "E-Mail bestätigt",
-    "practiceLine": "{name} ({membership}, {status})"
+    "practiceLine": "{name} ({membership}, {status})",
+    "lockout": {
+      "title": "Anmeldesperre",
+      "body": "Nach zu vielen falschen Passwörtern oder Codes wird die Anmeldung eine Zeit lang gesperrt. Wenn Sie geprüft haben, mit wem Sie sprechen, können Sie die Anmeldung sofort wieder ermöglichen. Dabei werden die Sperren und die erfassten Fehlversuche für Passwort, Einmalcodes und E-Mail-Links entfernt. Der Vorgang wird im Audit-Protokoll festgehalten.",
+      "button": "Anmeldung wieder ermöglichen",
+      "confirmQuestion": "Alle Anmeldesperren für dieses Konto jetzt aufheben?",
+      "confirm": "Sperren aufheben",
+      "clearing": "Wird aufgehoben…",
+      "cleared": "Die Anmeldung ist wieder möglich. Entfernt: {lockouts, plural, one {# Sperre} other {# Sperren}} und {attempts, plural, one {# Fehlversuch} other {# Fehlversuche}}.",
+      "none": "Für dieses Konto gab es keine Sperre und keine erfassten Fehlversuche. Wenn sich die Person trotzdem nicht anmelden kann, prüfen Sie den Kontostatus und die letzten Aktivitäten.",
+      "failed": "Die Sperre konnte nicht aufgehoben werden. Versuchen Sie es erneut."
+    }
   },
   "adminUsers": {
     "adminUsers": "Administration",

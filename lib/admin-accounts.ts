@@ -58,6 +58,18 @@ export const requestAccountDeletion = (id: string, reason: string, confirmEmail:
   detail(apiPost<unknown>(`${base}/${encodeURIComponent(id)}/deletion`, { reason, confirm_email: confirmEmail }))
 export const cancelAccountDeletion = (id: string, reason: string) => detail(apiPost<unknown>(`${base}/${encodeURIComponent(id)}/deletion/cancel`, { reason }))
 
+/** What support's lockout clearance removed: the sign-in lockouts and the failed attempts behind them. */
+export type LockoutClearance = { lockouts_removed: number; attempts_removed: number }
+const count = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) >= 0
+
+/** Lifts every sign-in lockout of one account (password, one-time codes, email links); the API writes it to the audit log. */
+export async function clearSignInLockouts(id: string): Promise<LockoutClearance> {
+  const value = await apiPost<unknown>('/api/v1/admin/lockouts/clear', { user_id: id })
+  const row = value && typeof value === 'object' ? value as Record<string, unknown> : null
+  if (!row || row.user_id !== id || !count(row.lockouts_removed) || !count(row.attempts_removed)) throw new Error('The lockout clearance could not be confirmed.')
+  return { lockouts_removed: row.lockouts_removed, attempts_removed: row.attempts_removed }
+}
+
 export const STATUS_LABELS: Record<AccountStatus, string> = {
   PENDING_VERIFICATION: 'Awaiting verification', ACTIVE: 'Active', SUSPENDED: 'Suspended', DEACTIVATED: 'Deactivated',
 }
