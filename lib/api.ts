@@ -849,16 +849,6 @@ export type ResendVerificationEmailResponse = {
     message: string;
 };
 
-export type VerifyPhoneCodeRequest = {
-    country_code: string;
-    phone: string;
-    code: string;
-};
-
-export type VerifyPhoneCodeResponse = {
-    message: string;
-};
-
 export type VerifyOtpRequest = {
     code: string;
     email?: string;
@@ -1473,10 +1463,6 @@ export async function resendVerificationEmail(
     body: ResendVerificationEmailRequest,
 ): Promise<ResendVerificationEmailResponse> {
     return apiPost<ResendVerificationEmailResponse>("/api/v1/auth/resend-verification-email", body);
-}
-
-export async function verifyDoctorPhoneCode(body: VerifyPhoneCodeRequest): Promise<VerifyPhoneCodeResponse> {
-    return apiPost<VerifyPhoneCodeResponse>("/api/v1/auth/verify-phone-code", body);
 }
 
 export async function searchPatientDoctors(params: URLSearchParams): Promise<DoctorSearchResponse> {

@@ -33,8 +33,9 @@ const RESPONSE_HEADERS = ['content-type', 'content-disposition', 'retry-after', 
 // every row to the caller). Practice sessions use their own token audience and are refused below.
 const SHARED_NAMESPACES = new Set(['session', 'security', 'consultations', 'meetings', 'notifications']);
 const MFA_PATHS = new Set(['mfa/verify-email', 'mfa/resend-email', 'mfa/verify-phone', 'mfa/resend-phone']);
+// Only routes the API serves: a name kept here after the API dropped it would make a future route of that name public.
 const PUBLIC_AUTH = new Set(['forgot-password', 'resend-password-reset', 'reset-password', 'resend-verification-email',
-  'resend-verification-sms', 'verify-email', 'verify-email-code', 'verify-phone-code', 'verify-otp']);
+  'verify-email', 'verify-email-code', 'verify-otp']);
 
 class BoundaryError extends Error {
   constructor(readonly status: number, message: string, readonly errorCode?: string) { super(message); }

@@ -395,6 +395,18 @@ test('proxy signature binds exact timestamp, method, path, query and client IP w
   }
 });
 
+test('identity routes the API does not serve are refused without an upstream request', async () => {
+  // The physician phone check lives under doctor/; the bare names were never API routes.
+  for (const suffix of ['verify-phone-code', 'resend-verification-sms']) {
+    for (const portal of ['patient', 'doctor', 'admin']) {
+      let calls = 0
+      const response = await run(req(`/api/v1/auth/${suffix}`, { portal, method: 'POST', body: { code: '123456' }, cookies: `qarevo_${portal}_csrf=${csrf}` }), portal, async () => { calls++; return Response.json({}) })
+      assert.equal(response.status, 403)
+      assert.equal(calls, 0)
+    }
+  }
+})
+
 test('doctor registration phone verification is public only within the physician portal', async () => {
   for (const suffix of ['doctor/resend-phone-verification', 'doctor/verify-phone-code']) {
     let calls = 0
