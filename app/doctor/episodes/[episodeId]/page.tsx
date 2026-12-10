@@ -246,7 +246,7 @@ export default function DoctorEpisodeDetailPage() {
           <div>
             <p className="text-sm font-medium text-muted">{t('fieldVerification')}</p>
             <p className="mt-1 text-ink">
-              {episode.verification_verified_count} of {episode.verification_total_count}
+              {t('verifiedOfTotal', { verified: episode.verification_verified_count, total: episode.verification_total_count })}
             </p>
           </div>
         </div>

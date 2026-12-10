@@ -261,7 +261,7 @@ function AccountsContent() {
         </li>)}</ul>}
         {list && total > PAGE && <nav aria-label={t('pages')} className='acc-actions start'>
           <button className='acc-button' disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>{t('previous')}</button>
-          <span className='acc-help'>{offset + 1}–{Math.min(offset + PAGE, total)} of {total}</span>
+          <span className='acc-help'>{t('pageRange', { from: offset + 1, to: Math.min(offset + PAGE, total), total })}</span>
           <button className='acc-button' disabled={offset + PAGE >= total} onClick={() => setOffset(offset + PAGE)}>{t('next')}</button>
         </nav>}
       </div>

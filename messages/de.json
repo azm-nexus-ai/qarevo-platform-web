@@ -3640,7 +3640,8 @@
       "cleared": "Die Anmeldung ist wieder möglich. Entfernt: {lockouts, plural, one {# Sperre} other {# Sperren}} und {attempts, plural, one {# Fehlversuch} other {# Fehlversuche}}.",
       "none": "Für dieses Konto gab es keine Sperre und keine erfassten Fehlversuche. Wenn sich die Person trotzdem nicht anmelden kann, prüfen Sie den Kontostatus und die letzten Aktivitäten.",
       "failed": "Die Sperre konnte nicht aufgehoben werden. Versuchen Sie es erneut."
-    }
+    },
+    "pageRange": "{from}–{to} von {total}"
   },
   "adminUsers": {
     "adminUsers": "Administration",
@@ -5243,7 +5244,8 @@
     "sectionDrafts": "KI-Entwürfe",
     "sectionFields": "Feldwerte (CWS)",
     "sectionTimeline": "Verlauf des Behandlungsfalls",
-    "episodeId": "ID des Behandlungsfalls: {id}"
+    "episodeId": "ID des Behandlungsfalls: {id}",
+    "verifiedOfTotal": "{verified} von {total}"
   },
   "workCertificates": {
     "maxDays": "Nach einer Videosprechstunde umfasst eine Bescheinigung höchstens {days} Tage.",

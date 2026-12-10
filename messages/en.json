@@ -3640,7 +3640,8 @@
       "cleared": "Sign-in is possible again. Removed {lockouts, plural, one {# lockout} other {# lockouts}} and {attempts, plural, one {# failed attempt} other {# failed attempts}}.",
       "none": "There was no lockout and no recorded failed attempt for this account. If the person still cannot sign in, check the account status and the recent activity.",
       "failed": "The lockout could not be lifted. Try again."
-    }
+    },
+    "pageRange": "{from}–{to} of {total}"
   },
   "adminUsers": {
     "adminUsers": "Admin Users",
@@ -5243,7 +5244,8 @@
     "sectionDrafts": "AI Drafts",
     "sectionFields": "CWS Field Values",
     "sectionTimeline": "Episode Timeline",
-    "episodeId": "Episode ID: {id}"
+    "episodeId": "Episode ID: {id}",
+    "verifiedOfTotal": "{verified} of {total}"
   },
   "workCertificates": {
     "maxDays": "After a video consultation a certificate covers at most {days} days.",
