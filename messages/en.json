@@ -5283,7 +5283,7 @@
     "ended": "Call ended",
     "open": "Call open",
     "loadFailed": "Attendance could not be loaded.",
-    "retry": "Try again",
+    "retry": "Load attendance again",
     "loading": "Loading attendance…",
     "none": "No attendance recorded yet. It appears once the video service reports that someone joined the call.",
     "together": "Joint time (both connected)",

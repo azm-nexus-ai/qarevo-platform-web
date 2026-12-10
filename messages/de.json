@@ -5283,7 +5283,7 @@
     "ended": "Anruf beendet",
     "open": "Anruf läuft",
     "loadFailed": "Die Anwesenheit konnte nicht geladen werden.",
-    "retry": "Erneut versuchen",
+    "retry": "Anwesenheit erneut laden",
     "loading": "Anwesenheit wird geladen…",
     "none": "Noch keine Anwesenheit erfasst. Sie erscheint, sobald der Videodienst meldet, dass jemand dem Anruf beigetreten ist.",
     "together": "Gemeinsame Zeit (beide verbunden)",

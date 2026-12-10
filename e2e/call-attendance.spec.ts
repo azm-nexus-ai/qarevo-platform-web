@@ -77,7 +77,7 @@ test('nothing recorded yet, a failed read with retry, and no card for an in-pers
   await page.reload()
   const card = page.locator('section', { has: page.getByRole('heading', { name: 'Call attendance' }) })
   await expect(card.getByRole('alert')).toHaveText('Attendance could not be loaded.')
-  await card.getByRole('button', { name: 'Try again' }).click()
+  await card.getByRole('button', { name: 'Load attendance again' }).click()
   await expect(card.getByRole('definition').first()).toHaveText('14 min 32 s')
   await expect(card.getByRole('alert')).toHaveCount(0)
 
