@@ -58,6 +58,7 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
 
   useEffect(() => {
     let current = true
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loading state of the record request this effect starts
     setLoading(true); setError(''); setErrorRequestId(null); setNotice(''); setReviewed(false)
     apiGet<ClinicalRecordState>(path).then(data => {
       if (!current) return

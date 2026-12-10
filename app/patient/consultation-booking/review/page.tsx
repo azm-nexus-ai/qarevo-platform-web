@@ -118,6 +118,7 @@ function ReviewPageContent() {
   const requestedStart = searchParams.get('start_at')
   useEffect(() => {
     let current = true
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the slot is verified again whenever the request changes
     setVerifiedSlot(null)
     setSlotError('')
     if (!physicianId || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !slot) {

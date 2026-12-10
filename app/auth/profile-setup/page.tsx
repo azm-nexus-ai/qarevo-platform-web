@@ -161,7 +161,7 @@ function LeftPanel() {
 
       <div style={{ position: 'relative', zIndex: 1 }}>
         <Link href='/' style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>
-          <ProfileSetupLogo priority />
+          <ProfileSetupLogo />
         </Link>
       </div>
 

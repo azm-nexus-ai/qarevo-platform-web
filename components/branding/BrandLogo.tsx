@@ -20,7 +20,6 @@ export default function BrandLogo({ variant = 'horizontal', tone = 'auto', width
   const height = Math.round(width * RATIO[variant])
   const src = (t: Exclude<LogoTone, 'auto'>) => `/brand/logo/qarevo-${variant}-${t}.svg`
   const image = (t: Exclude<LogoTone, 'auto'>, className?: string) => (
-    // eslint-disable-next-line @next/next/no-img-element -- static vector asset; next/image adds nothing for SVG
     <img className={className} src={src(t)} width={width} height={height} alt={decorative ? '' : label} draggable={false}
       style={{ width, maxWidth: '100%', height: 'auto', ...(className ? {} : { display: 'block' }) }} />
   )

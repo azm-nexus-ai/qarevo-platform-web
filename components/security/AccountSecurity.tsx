@@ -84,6 +84,7 @@ export default function AccountSecurity({ twoFactor }: { twoFactor?: ReactNode }
       if (current()) showError(getApiErrorDetail(failure) || t('loadFailed'), action, focusOnFailure)
     } finally { if (current()) setLoading(false) }
   }, [captureAction, showError, t])
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- loads the overview; load() shows its own loading state
   useEffect(() => { void load() }, [load])
   useEffect(() => {
     const canFocus = focusError.current

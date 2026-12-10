@@ -41,6 +41,7 @@ export function SessionGuard({ children, initialCheck }: { children: ReactNode; 
   }, [portal])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a new account or session starts its timing from scratch
     setTiming(null); setRemaining(Infinity); setError(''); setAbsoluteDismissed(false)
     if (!scope || !monitorSession) return
     let alive = true, ended = false, pending = false, lastActivityRequest = -Infinity

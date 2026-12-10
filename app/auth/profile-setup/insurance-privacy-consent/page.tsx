@@ -85,7 +85,7 @@ function LeftPanel() {
 
       <div style={{ position: 'relative', zIndex: 1 }}>
         <Link href='/' style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>
-          <ProfileSetupLogo priority />
+          <ProfileSetupLogo />
         </Link>
       </div>
 
@@ -165,8 +165,10 @@ export default function InsurancePrivacyConsentPage() {
   const returning = !!status?.complete
   const earlierStep = status?.next_step && status.next_step !== 'coverage' ? status.next_step : null
 
+  // Asks for the saved coverage again; the page waits for it before autosaving.
+  const reload = () => { setReady(false); setLoadError(''); setReloadKey(n => n + 1) }
+
   useEffect(() => {
-    setReady(false); setLoadError('')
     let live = true
     const request = getOnboarding()
     request.then(value => { if (live) setStatus(value) }).catch(() => { /* reported by the hydration below */ })
@@ -179,6 +181,7 @@ export default function InsurancePrivacyConsentPage() {
 
   useEffect(() => {
     if (!ready) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- shows the status of the autosave this effect schedules
     setSaveMessage(t('draftSaving'))
     const persist = () => {
       try { draftStorage.setItem(STORAGE_KEY, JSON.stringify(form)); setSaveMessage(t('draftSaved')) }
@@ -194,7 +197,7 @@ export default function InsurancePrivacyConsentPage() {
   const reloadSaved = () => {
     try { draftStorage.removeItem(STORAGE_KEY) } catch { /* the server copy is reloaded either way */ }
     setSubmitted(false); setSubmitError(''); setConflict(false); setSavedNotice('')
-    setReloadKey(n => n + 1)
+    reload()
   }
 
   const submit = async (event: FormEvent) => {
@@ -302,7 +305,7 @@ export default function InsurancePrivacyConsentPage() {
 
             {loadError && <div role='alert' className='cv-note danger'>
               <p>{loadError}</p>
-              <button type='button' className='cv-inline-button' onClick={() => setReloadKey(n => n + 1)}>{t('tryAgain')}</button>
+              <button type='button' className='cv-inline-button' onClick={reload}>{t('tryAgain')}</button>
             </div>}
             {returning && !savedNotice && <div className='cv-note'>
               <p><strong>{t('yourProfileIsComplete')}</strong> {t('updateYourCoverageOrAcknowledgements')}</p>

@@ -28,6 +28,7 @@ export default function AppointmentRescheduleDialog({ appointment, onClose, onSa
   useEffect(() => {
     let active = true
     if (!appointment.providerId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- an appointment without a clinician cannot be rescheduled
       setLoading(false)
       setError(t('thisAppointmentHasNoAssigned'))
       return
@@ -46,6 +47,7 @@ export default function AppointmentRescheduleDialog({ appointment, onClose, onSa
   useEffect(() => {
     if (!date || !appointment.providerId) return
     let active = true
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loading state of the times request this effect starts
     setLoading(true)
     setError('')
     getPatientBookingSlots(appointment.providerId, date).then(data => {

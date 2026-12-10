@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { ACCOUNT_CHANGED } from '@/lib/account-storage'
 import { getApiErrorDetail, type DoctorLabOrdersResponse } from '@/lib/api'
@@ -11,7 +11,9 @@ export default function LabResultReviewDialog({ target, isTargetCurrent, save, o
   const t = useTranslations('labReviewDialog')
   const dialog = useRef<HTMLDialogElement>(null), captureAction = usePortalAction(), origin = useRef<ReturnType<typeof captureAction> | null>(null), pending = useRef(false), closed = useRef(false), controller = useRef<AbortController | null>(null)
   const titleId = useId(), descriptionId = useId(), [confirmed, setConfirmed] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('')
-  const targetCheck = useRef(isTargetCurrent); targetCheck.current = isTargetCurrent
+  // Handlers and listeners always ask the latest check; it is updated before any of them can run.
+  const targetCheck = useRef(isTargetCurrent)
+  useLayoutEffect(() => { targetCheck.current = isTargetCurrent })
   useEffect(() => {
     const node = dialog.current; origin.current = captureAction(); closed.current = false; node?.showModal()
     const check = () => { if (!origin.current?.isCurrent() || !targetCheck.current()) { closed.current = true; dialog.current?.close(); onClose() } }

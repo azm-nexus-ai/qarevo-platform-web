@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -142,7 +142,7 @@ function LeftPanel() {
 
       <div style={{ position: 'relative', zIndex: 1 }}>
         <Link href='/' style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>
-          <ProfileSetupLogo priority />
+          <ProfileSetupLogo />
         </Link>
       </div>
 
@@ -327,7 +327,6 @@ export default function MedicalHistoryAllergiesPage() {
   const [continueHover, setContinueHover] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [submitError, setSubmitError] = useState('')
-  const [errors, setErrors] = useState<HealthProfileErrors>({})
 
   useEffect(() => hydrateAccountDraft<HealthProfileForm>(draftStorage, STORAGE_KEY, async () => {
     const saved = (await getOnboarding()).health
@@ -363,9 +362,7 @@ export default function MedicalHistoryAllergiesPage() {
     return () => window.clearTimeout(timer)
   }, [form, draftStorage, draftReady, t])
 
-  useEffect(() => {
-    setErrors(validateForm(form, key => t(key)))
-  }, [form, t])
+  const errors: HealthProfileErrors = useMemo(() => validateForm(form, key => t(key)), [form, t])
 
   const canContinue = draftReady && !submitting
   const progress = 67
@@ -425,9 +422,7 @@ export default function MedicalHistoryAllergiesPage() {
     event.preventDefault()
     setSubmitted(true)
     setSubmitError('')
-    const nextErrors = validateForm(form, key => t(key))
-    setErrors(nextErrors)
-    if (Object.keys(nextErrors).length > 0) { focusValidation(event.currentTarget); return }
+    if (Object.keys(errors).length > 0) { focusValidation(event.currentTarget); return }
 
     setSubmitting(true)
     try {

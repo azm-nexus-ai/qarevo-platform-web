@@ -155,6 +155,7 @@ export default function PatientBillingPage() {
       } catch (error) {
         if (isAuthError(error)) {
           clearPortalSession()
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full page load drops every in-memory patient detail once the session has ended
           window.location.href = '/auth/sign-in'
           return
         }

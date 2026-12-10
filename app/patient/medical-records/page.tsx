@@ -173,6 +173,8 @@ function UploadRecordModal({ onClose, onResolved }: { onClose: () => void; onRes
   const t = useTranslations('patientRecords')
   const captureAction = usePortalAction(), scope = readAccountScope('patient'), path = usePathname(), query = useSearchParams().toString()
   const dialog = useRef<HTMLDialogElement>(null), pending = useRef(false), attempt = useRef<MedicalUploadAttempt | null>(null), controller = useRef<AbortController | null>(null)
+  // Mirrors attempt.current for the button label: a saved attempt is retried with the same upload id.
+  const [hasAttempt, setHasAttempt] = useState(false)
   const [values, setValues] = useState<MedicalUploadFields>({ title: '', record_type: 'Medical Document', description: '', provider_name: '', record_date: '' })
   const [file, setFile] = useState<File | null>(null), [busy, setBusy] = useState(false), [errors, setErrors] = useState<Record<string, string>>({}), [error, setError] = useState(''), [requestId, setRequestId] = useState<string | null>(null), [changed, setChanged] = useState(false)
   const validContext = () => !!scope && scope === readAccountScope('patient') && currentPortal() === 'patient' && window.location.pathname === path && new URLSearchParams(window.location.search).toString() === query
@@ -203,7 +205,7 @@ function UploadRecordModal({ onClose, onResolved }: { onClose: () => void; onRes
     try {
       const savedAttempt = await medicalRecordUploadAttempt(attempt.current, JSON.stringify([action.scope, path, query]), file, validation.fields)
       if (!isCurrent()) return
-      attempt.current = savedAttempt; setChanged(false)
+      attempt.current = savedAttempt; setHasAttempt(true); setChanged(false)
       const body = new FormData(); body.set('file', file); body.set('upload_id', savedAttempt.uploadId)
       for (const [field, value] of Object.entries(validation.fields)) body.set(field, value)
       const response = await uploadMedicalRecord(body, cancel.signal)
@@ -211,7 +213,7 @@ function UploadRecordModal({ onClose, onResolved }: { onClose: () => void; onRes
       const receipt = medicalRecordUploadReceipt(response.upload_receipt, savedAttempt.uploadId)
       const record = response.record && typeof response.record === 'object' && !Array.isArray(response.record) ? response.record : null
       if (!receipt || response.id !== receipt.fileId || (receipt.available ? record?.id !== receipt.fileId : response.record !== null)) throw new Error(t('uploadUnconfirmed'))
-      attempt.current = null
+      attempt.current = null; setHasAttempt(false)
       onResolved(!receipt.available ? t('upload.resolvedUnavailable') : receipt.replayed ? t('upload.resolvedReplayed') : t('upload.resolvedSaved'))
     } catch (failure) {
       if (isCurrent()) {
@@ -230,7 +232,7 @@ function UploadRecordModal({ onClose, onResolved }: { onClose: () => void; onRes
       <div className='grid min-w-0 gap-5 sm:grid-cols-2'>{field('title', t('upload.docName'), true, 255)}<div><label htmlFor='medical-upload-record_type' className='block text-sm font-semibold text-ink'>{t('recordTypeRequired')}</label><select aria-required='true' id='medical-upload-record_type' className='mt-2 min-h-11 w-full rounded-xl border border-theme bg-surface px-3 py-2 text-ink' value={values.record_type} onChange={event => update('record_type', event.target.value)}>{MEDICAL_DOCUMENT_TYPES.map(type => <option key={type} value={type}>{t(`upload.${TYPE_KEYS[type]}`)}</option>)}</select>{errors.record_type && <p role='alert' className='mt-2 text-sm text-danger'>{message(errors.record_type)}</p>}</div>{field('record_date', t('upload.recordDate'), true, 10)}{field('provider_name', t('upload.provider'), false, 255)}</div>{field('description', t('upload.description'), false, 5000, true)}
       <div><label className='block text-sm font-semibold text-ink' htmlFor='medical-upload-file'>{t('fileRequired')}</label><input id='medical-upload-file' type='file' aria-required='true' accept={MEDICAL_FILE_ACCEPT} aria-label={t('chooseMedicalDocument')} aria-invalid={Boolean(errors.file)} aria-describedby='medical-upload-help medical-upload-file-error' className='mt-2 block min-h-11 w-full min-w-0 rounded-xl border border-theme bg-surface px-3 py-2 text-sm text-ink' onChange={changeFile} /><p id='medical-upload-help' className='mt-2 break-all text-sm text-secondary'>{file ? t('upload.fileChosen', { name: file.name }) : t('upload.fileHint')}</p>{errors.file && <p id='medical-upload-file-error' role='alert' className='mt-2 text-sm text-danger'>{message(errors.file)}</p>}</div>
       {error && <div role='alert' className='rounded-xl border border-theme bg-surface-subtle p-4'><p className='text-sm leading-7 text-danger'>{error}</p><p className='mt-2 text-sm leading-7 text-secondary'>{t('retryKeepsTheSameAttempt')}</p><SupportReference requestId={requestId} /></div>}
-      <div className='flex flex-wrap gap-3'><PortalButton type='submit' tone='primary'>{error && attempt.current && !changed ? t('upload.retry') : changed && attempt.current ? t('upload.changed') : t('upload.save')}</PortalButton><PortalButton type='button' onClick={close}>{t('cancel')}</PortalButton></div>
+      <div className='flex flex-wrap gap-3'><PortalButton type='submit' tone='primary'>{error && hasAttempt && !changed ? t('upload.retry') : changed && hasAttempt ? t('upload.changed') : t('upload.save')}</PortalButton><PortalButton type='button' onClick={close}>{t('cancel')}</PortalButton></div>
     </fieldset>{busy && <p role='status' className='mt-4 text-sm leading-7 text-secondary'>{t('uploadingAndConfirmingYourRecord')}</p>}</form>
   </dialog>
 }
@@ -502,6 +504,7 @@ function MedicalRecordsPageInner() {
 
   useEffect(() => {
     if (!previewState) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- closes the preview, its request and dialog once its record is gone
     if (!activePreviewRecord) { closePreview(); return }
     const access = previewState.access, request = previewRequest.current
     const check = (event?: Event) => {

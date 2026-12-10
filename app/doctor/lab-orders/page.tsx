@@ -1,4 +1,9 @@
 'use client'
+/* eslint-disable react-hooks/refs, react-hooks/preserve-manual-memoization --
+   The refs in this page are the synchronous guards of clinical writes: a stale response,
+   an uncertain create or edit, a patient whose access was revoked. The page reads them
+   while rendering on purpose, so a guard and what the screen offers never disagree.
+   React Compiler is not used; the memoization findings follow from the same refs. */
 
 import { useTranslations } from 'next-intl'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -131,7 +136,9 @@ function DoctorLabOrdersPageContent() {
   const [form, setForm] = useState<DoctorLabOrderPayload>(emptyForm)
   const reviewStillCurrent = Boolean(reviewSelection && reviewTargetCurrent(reviewSelection))
   const documentStillCurrent = Boolean(documentAccess && selectedAuthorized && isRenderedContext() && documentAccess.patientId === patientScope.current && labTests.some(order => order.id === documentAccess.orderId && order.result_file_id === documentAccess.fileId))
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- a review whose result is no longer current closes for good
   useEffect(() => { if (reviewSelection && !reviewStillCurrent) setReviewSelection(null) }, [reviewSelection, reviewStillCurrent])
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- a document whose result is no longer current closes for good
   useEffect(() => { if (documentAccess && !documentStillCurrent) setDocumentAccess(null) }, [documentAccess, documentStillCurrent])
 
 

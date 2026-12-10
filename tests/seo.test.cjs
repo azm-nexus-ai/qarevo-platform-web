@@ -11,9 +11,9 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8')
 const seo = (() => {
   const source = read('lib/seo.ts').replace(/^import type .*$/m, '')
   const js = ts.transpile(source, { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS })
-  const module = { exports: {} }
-  new Function('module', 'exports', 'process', js)(module, module.exports, process)
-  return module.exports
+  const sandbox = { exports: {} }
+  new Function('module', 'exports', 'process', js)(sandbox, sandbox.exports, process)
+  return sandbox.exports
 })()
 const withEnv = (env, fn) => {
   const saved = { ...process.env }

@@ -169,7 +169,6 @@ function DateTimeSelectionPageContent() {
   const [selectedDate, setSelectedDate] = useState(initialDate)
   const [selectedSlot, setSelectedSlot] = useState(searchParams.get('slot') ?? (matchingDraft ? bookingState.slot : '') ?? '')
   const [showTimeSheet, setShowTimeSheet] = useState(false)
-  const [dateValidationError, setDateValidationError] = useState('')
   const [availability, setAvailability] = useState<PatientBookingAvailabilityDay[]>([])
   const [workingHours, setWorkingHours] = useState<PatientBookingWorkingHours | null>(null)
   const [availableDays, setAvailableDays] = useState<string[]>([])
@@ -267,32 +266,22 @@ function DateTimeSelectionPageContent() {
   }, [physicianData.id, t])
 
   // Validate selected date against available days
-  useEffect(() => {
-    if (!selectedDateKey || availableDays.length === 0) {
-      setDateValidationError('')
-      return
-    }
-
+  const dateValidationError = useMemo(() => {
+    if (!selectedDateKey || availableDays.length === 0) return ''
     const selectedDayOfWeek = selectedDate.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()
-    const isAvailable = availableDays.includes(selectedDayOfWeek)
-
-    if (!isAvailable) {
-      const nextAvailableDay = availableDays[0]
-      const unavailable = t('notAvailableOn', { name: physicianData.name, date: formatDateLabel(selectedDate, dateLocale) })
-      const errorMessage = nextAvailableDay
-        ? `${unavailable} ${t('availableDays', { days: availableDays.map(day => weekdayLabel(day, dateLocale)).join(', ') })}`
-        : `${unavailable} ${t('checkAvailability')}`
-
-      setDateValidationError(errorMessage)
-    } else {
-      setDateValidationError('')
-    }
+    if (availableDays.includes(selectedDayOfWeek)) return ''
+    const nextAvailableDay = availableDays[0]
+    const unavailable = t('notAvailableOn', { name: physicianData.name, date: formatDateLabel(selectedDate, dateLocale) })
+    return nextAvailableDay
+      ? `${unavailable} ${t('availableDays', { days: availableDays.map(day => weekdayLabel(day, dateLocale)).join(', ') })}`
+      : `${unavailable} ${t('checkAvailability')}`
   }, [selectedDateKey, availableDays, physicianData.name, selectedDate, t, dateLocale])
 
   useEffect(() => {
     if (!physicianData.id || !selectedDateKey) return
 
     let cancelled = false
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loading state of the slot request this effect starts
     setLoadingSlots(true)
     setSlotDetails([])
     setAvailableSlots([])
@@ -333,6 +322,7 @@ function DateTimeSelectionPageContent() {
     if (!physicianId) return
 
     let cancelled = false
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loading state of the clinician request this effect starts
     setDoctorLoading(true)
     setRemoteDoctor(null)
     setDoctorLoadError('')
@@ -540,7 +530,6 @@ function DateTimeSelectionPageContent() {
                     const newDate = new Date(event.target.value)
                     if (!isNaN(newDate.getTime())) {
                       setSelectedDate(newDate)
-                      setDateValidationError('')
                     }
                   }}
                   min={new Date().toISOString().split('T')[0]}

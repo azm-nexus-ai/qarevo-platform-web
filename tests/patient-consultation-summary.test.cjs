@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const vm = require('node:vm')
 const ts = require('typescript')
 const React = require('react')
-const { renderToStaticMarkup, renderToStaticMarkup: renderStatic } = require('react-dom/server')
+const { renderToStaticMarkup: renderStatic } = require('react-dom/server')
 
 function load(file, dependencies = {}) {
   const compiled = { exports: {} }

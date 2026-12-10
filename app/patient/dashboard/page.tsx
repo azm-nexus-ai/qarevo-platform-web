@@ -499,6 +499,7 @@ export default function PatientDashboardPage() {
     }
 
     let cancelled = false
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loading state of the dashboard request this effect starts
     setDashboardLoading(true)
     setDashboardError(false)
     setHealthError(false)

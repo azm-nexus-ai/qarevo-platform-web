@@ -1,4 +1,9 @@
 'use client'
+/* eslint-disable react-hooks/refs --
+   The refs in this component are the synchronous guards of clinical writes: a stale
+   response, an uncertain create, an unconfirmed delete, a patient whose access was
+   revoked. It reads them while rendering on purpose, so a guard and what the screen
+   offers never disagree. React Compiler is not used. */
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'

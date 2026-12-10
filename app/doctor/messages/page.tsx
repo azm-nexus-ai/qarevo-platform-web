@@ -137,6 +137,7 @@ export default function DoctorMessagesPage() {
       router.replace('/auth/doctor/login')
       return
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- first load and polling; loadConversations shows its own loading state
     void loadConversations(true)
     const poll = window.setInterval(() => {
       void loadConversations(false)

@@ -32,6 +32,7 @@ function SafetyScreenContent() {
 
   useEffect(() => {
     let cancelled = false
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a new load clears the previous load error
     setLoadError('')
     getPatientSafetyScreen()
       .then(value => { if (!cancelled) { setScreen(value); setAnswers({}); setResult(null) } })

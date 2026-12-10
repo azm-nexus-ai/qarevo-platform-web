@@ -163,6 +163,7 @@ export default function PatientSettingsPage() {
 
   useEffect(() => {
     let cancelled = false
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loading state of the settings request this effect starts
     setLoading(true)
     setLoadError('')
 

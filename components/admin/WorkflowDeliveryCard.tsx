@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { usePathname } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { apiPost, getApiErrorDetail, getApiErrorRequestId } from '@/lib/api'
@@ -45,7 +45,7 @@ function WorkflowDeliveryView({ scope, pathname }: Owner) {
   }
   const context = useMemo(() => ({ owner, offset: page.offset, permission }), [owner, page.offset, permission])
   const latestContext = useRef(context), changingPage = useRef(false), inFlight = useRef<AbortController | null>(null)
-  latestContext.current = context
+  useLayoutEffect(() => { latestContext.current = context })
   useEffect(() => {
     changingPage.current = false
     return () => { inFlight.current?.abort(); inFlight.current = null }

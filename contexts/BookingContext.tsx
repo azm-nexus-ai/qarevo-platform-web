@@ -47,6 +47,7 @@ export function BookingProvider({ children, portal: selectedPortal }: { children
   useEffect(() => {
     try {
       const saved = draftStorage.getItem(STORAGE_KEY)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- restores the booking draft from this account's storage
       if (saved) setBookingState({ ...initialState, ...JSON.parse(saved) })
     } catch {
       setBookingState(initialState)

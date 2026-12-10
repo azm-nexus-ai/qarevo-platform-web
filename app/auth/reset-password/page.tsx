@@ -546,6 +546,15 @@ function ResetPasswordPageContent() {
   const portal = recoveryPortal(usePathname())
   const [token, setToken] = useState<string | null>(null)
   const activeLink = useRef<string | null>(null)
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [showNew, setShowNew] = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
+  const [touched, setTouched] = useState({ newPassword: false, confirmPassword: false })
+  const [loading, setLoading] = useState(false)
+  const [updated, setUpdated] = useState(false)
+  const [errorKind, setErrorKind] = useState<ErrorKind>(null)
+  const [serverError, setServerError] = useState('')
   useEffect(() => {
     const captureLink = () => {
       const url = new URL(window.location.href)
@@ -569,16 +578,6 @@ function ResetPasswordPageContent() {
       window.removeEventListener('popstate', captureLink)
     }
   }, [])
-
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [showNew, setShowNew] = useState(false)
-  const [showConfirm, setShowConfirm] = useState(false)
-  const [touched, setTouched] = useState({ newPassword: false, confirmPassword: false })
-  const [loading, setLoading] = useState(false)
-  const [updated, setUpdated] = useState(false)
-  const [errorKind, setErrorKind] = useState<ErrorKind>(null)
-  const [serverError, setServerError] = useState('')
 
   const newId = useId()
   const confirmId = useId()

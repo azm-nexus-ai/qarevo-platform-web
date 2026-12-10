@@ -187,7 +187,6 @@ export default function AdminDashboard() {
       return
     }
 
-    setLoading(true)
     let cancelled = false
 
     async function fetchDashboard() {
@@ -242,7 +241,7 @@ export default function AdminDashboard() {
     return (
       <div style={{ background: "var(--surface-glass)", border: '1px solid rgba(220,38,38,0.18)', borderRadius: '16px', padding: '24px', color: T.red }}>
         <p>{error}</p>
-        <button type="button" onClick={() => setRetry(value => value + 1)} style={{ padding: 12, borderRadius: 10, cursor: 'pointer' }}>{t('tryAgain')}</button>
+        <button type="button" onClick={() => { setLoading(true); setRetry(value => value + 1) }} style={{ padding: 12, borderRadius: 10, cursor: 'pointer' }}>{t('tryAgain')}</button>
       </div>
     )
   }

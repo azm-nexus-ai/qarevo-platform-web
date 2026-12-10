@@ -55,11 +55,13 @@ function VerifiedVideoRoom({ role, id }: Props & { id: string }) {
   const audio = useRef<HTMLAudioElement>(null)
   const endDialog = useRef<HTMLDialogElement>(null)
   const connection = useRef<VideoConnection | null>(null)
+  // The media tiles bind to the connection that is in use; the ref serves the handlers, this state the render.
+  const [activeConnection, setActiveConnection] = useState<VideoConnection | null>(null)
   const attempt = useRef(0)
   const busy = useRef(false)
 
   useEffect(() => {
-    const stop = () => { attempt.current++; void connection.current?.stop(); connection.current = null; busy.current = false }
+    const stop = () => { attempt.current++; void connection.current?.stop(); connection.current = null; setActiveConnection(null); busy.current = false }
     const restored = (event: PageTransitionEvent) => { if (event.persisted) { setState('closed'); setTiles([]); setOthers(0); setNotice(t('restored')) } }
     window.addEventListener('pagehide', stop); window.addEventListener('pageshow', restored)
     return () => { window.removeEventListener('pagehide', stop); window.removeEventListener('pageshow', restored); stop() }
@@ -110,6 +112,7 @@ function VerifiedVideoRoom({ role, id }: Props & { id: string }) {
         : await (await import('@/lib/video-connection')).createVideoConnection(payload, audio.current, callbacks)
       if (!current()) { await room.stop(); return }
       connection.current = room
+      setActiveConnection(room)
       const enabled = await room.start(cameraOnJoin)
       if (current()) { setCamera(Boolean(enabled)); setMicrophone(true) }
     } catch (failure) {
@@ -122,7 +125,7 @@ function VerifiedVideoRoom({ role, id }: Props & { id: string }) {
   }
   async function leave() {
     attempt.current++; busy.current = false
-    const room = connection.current; connection.current = null
+    const room = connection.current; connection.current = null; setActiveConnection(null)
     setState('closed'); setTiles([]); setOthers(0); setCamera(false); setNotice(t('leftCall'))
     await room?.stop()
   }
@@ -158,8 +161,8 @@ function VerifiedVideoRoom({ role, id }: Props & { id: string }) {
     {role==='patient'&&!connected&&checkIn&&(checkIn.checked_in_at||checkIn.opens_at)&&<p className='consultation-checkin' role='status'>{checkIn.checked_in_at?t('checkedIn',{time:new Date(checkIn.checked_in_at).toLocaleTimeString(dateLocale,{hour:'2-digit',minute:'2-digit'})}):t('checkInOpens',{time:new Date(checkIn.opens_at!).toLocaleTimeString(dateLocale,{hour:'2-digit',minute:'2-digit'})})}</p>}
     {(error || metadataError)&&<div role='alert' className='consultation-error'>{error || metadataError}{!consultation&&metadataError&&<button className='clinical-action' onClick={retry}>{t('retryCheck')}</button>}</div>}
     <div className='consultation-video-grid' aria-label={t('participantsLabel')}>
-      <MediaTile tile={localTile} connection={connection.current} local name={t('you')} camera={camera}/>
-      {remoteTiles.length?remoteTiles.map(tile=><MediaTile key={tile.id} tile={tile} connection={connection.current} local={false} name={otherName}/>):<MediaTile connection={connection.current} local={false} name={otherName}/>}
+      <MediaTile tile={localTile} connection={activeConnection} local name={t('you')} camera={camera}/>
+      {remoteTiles.length?remoteTiles.map(tile=><MediaTile key={tile.id} tile={tile} connection={activeConnection} local={false} name={otherName}/>):<MediaTile connection={activeConnection} local={false} name={otherName}/>}
     </div>
     {!connected && state!=='connecting' && canJoin&&<div className='consultation-prejoin'><label><input type='checkbox' checked={cameraOnJoin} onChange={event=>setCameraOnJoin(event.target.checked)}/>{t('enableCamera')}</label><button className='clinical-action clinical-action--primary' disabled={loading} onClick={join}>{t('join')}</button></div>}
     {(connected||state==='connecting')&&<div className='consultation-controls' aria-label={t('controls')}>

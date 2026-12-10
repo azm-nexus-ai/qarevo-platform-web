@@ -40,6 +40,9 @@ jobs:
       # the server fails the build. Fix with an update or a pinned override in package.json.
       - name: Refuse production dependencies with known advisories
         run: npx --yes pnpm@10.28.0 audit --prod
+      # A deliberate exception is a disable comment with its reason on the line it concerns.
+      - name: Lint without errors or warnings
+        run: npx --yes pnpm@10.28.0 exec eslint . --max-warnings 0
       - name: Run privacy regressions and production build
         run: npx --yes pnpm@10.28.0 run build
       - name: Verify the pinned browser image matches the lockfile

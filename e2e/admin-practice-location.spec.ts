@@ -25,7 +25,7 @@ async function prepare(page: Page, context: BrowserContext, options: { canEdit?:
       expect(request.headers()['x-qarevo-portal']).toBe('admin')
       const body = request.postDataJSON() as Record<string, unknown>; state.writes.push(body)
       if (state.reply === 'reject') return route.fulfill({ status: 422, headers: { 'X-Request-ID': reference }, json: { detail: [{ msg: 'Value error, Enter both latitude and longitude, or neither' }] } })
-      const { reason: _reason, ...values } = body
+      const values = { ...body }; delete values.reason
       const changed = Object.keys(values).filter(key => (state.location as Record<string, unknown>)[key] !== values[key])
       state.location = { ...state.location, ...values, coordinates_status: values.latitude === null ? 'missing' : 'set' } as typeof state.location
       return route.fulfill({ json: { ...state.location, ...(state.reply === 'foreign' ? { latitude: 1.5 } : {}), can_edit: true, changed } })

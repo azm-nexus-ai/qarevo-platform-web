@@ -8,9 +8,9 @@ const ts = require('typescript')
 const root = path.join(__dirname, '..')
 const load = () => {
   const js = ts.transpile(fs.readFileSync(path.join(root, 'lib', 'imprint.ts'), 'utf8'), { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS })
-  const module = { exports: {} }
-  new Function('module', 'exports', 'process', js)(module, module.exports, process)
-  return module.exports
+  const sandbox = { exports: {} }
+  new Function('module', 'exports', 'process', js)(sandbox, sandbox.exports, process)
+  return sandbox.exports
 }
 const withEnv = (env, fn) => {
   const saved = { ...process.env }

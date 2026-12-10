@@ -2,7 +2,7 @@
 import StepProgress from '@/components/auth/StepProgress'
 
 import { useTranslations } from 'next-intl'
-import { useState, useEffect, useRef, useSyncExternalStore } from 'react'
+import { useState, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { T, Sh, PAGE_BG } from '@/lib/tokens'
@@ -18,6 +18,7 @@ import { SUPPORT_EMAIL } from '@/lib/company'
 const masked = (e: string) => e.replace(/(.{2}).+(@.+)/, '$1•••$2')
 const subscribeSignupEmail = () => () => {}
 const serverSignupEmail = () => ''
+const readLocationQuery = () => window.location.search
 
 // ─── Countdown ─────────────────────────────────────────────────────────────────
 function useCountdown(initial: number) {
@@ -335,12 +336,12 @@ export default function VerifyEmailPage() {
   const describeError = useAuthErrorMessage()
   // Why the visitor is here: a resumed registration, a code that could not be sent,
   // or a sign-in that needs the address confirmed first. Read after mount (no SSR mismatch).
-  const [arrival, setArrival] = useState<{ resumed: boolean; unsent: boolean; fromSignIn: boolean } | null>(null)
-  useEffect(() => {
-    const query = new URLSearchParams(window.location.search)
+  const arrivalQuery = useSyncExternalStore(subscribeSignupEmail, readLocationQuery, serverSignupEmail)
+  const arrival = useMemo(() => {
+    const query = new URLSearchParams(arrivalQuery)
     const next = { resumed: query.get('resumed') === '1', unsent: query.get('sent') === '0', fromSignIn: query.get('from') === 'sign-in' }
-    if (next.resumed || next.unsent || next.fromSignIn) setArrival(next)
-  }, [])
+    return next.resumed || next.unsent || next.fromSignIn ? next : null
+  }, [arrivalQuery])
   const [emailModal, setEmailModal] = useState(false)
   const [tab,        setTab]        = useState<'link' | 'code'>('link')
   // The server and first hydration render use the same anonymous snapshot.

@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
-import { Suspense, useEffect, useMemo, useRef, useState, useCallback, useSyncExternalStore } from 'react'
+import { Suspense, useEffect, useEffectEvent, useMemo, useRef, useState, useCallback, useSyncExternalStore } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { T, Sh } from '@/lib/tokens'
 import { ICONS } from '@/constants/icons'
@@ -167,8 +167,9 @@ function LabRequestsPageContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router])
 
-  const refreshCurrent = useRef(refresh); refreshCurrent.current = refresh
-  useEffect(() => { const onFocus = () => { if (document.visibilityState === 'visible') void refreshCurrent.current() }; window.addEventListener('focus', onFocus); return () => window.removeEventListener('focus', onFocus) }, [])
+  // The focus listener always calls the latest refresh without re-subscribing.
+  const refreshOnFocus = useEffectEvent(() => { if (document.visibilityState === 'visible') void refresh() })
+  useEffect(() => { const onFocus = () => refreshOnFocus(); window.addEventListener('focus', onFocus); return () => window.removeEventListener('focus', onFocus) }, [])
 
   const preparationItems = useMemo(() => {
     if (!selectedRequest) return []

@@ -94,7 +94,7 @@ const statuses = load('lib/clinical-status.ts')
 const cards = load('components/clinical/InstructionRecords.tsx', {
   '@/lib/clinical-instructions': helpers,
   '@/components/ui/ClinicalStatusBadge': { default: ({ status, domain }) => React.createElement('span', { 'data-tone': statuses.clinicalStatus(status, domain).tone }, statuses.clinicalStatus(status, domain).label) },
-  '@/components/patient/PatientPortalPrimitives': { PortalCard: ({ children, ...props }) => React.createElement('section', props, children), PortalButton: ({ children, tone, ...props }) => React.createElement('button', props, children) },
+  '@/components/patient/PatientPortalPrimitives': { PortalCard: ({ children, ...props }) => React.createElement('section', props, children), PortalButton: ({ children, ...props }) => { delete props.tone; return React.createElement('button', props, children) } },
 })
 // The cards translate their labels, so they render inside the same provider as the app.
 const { NextIntlClientProvider } = require('next-intl')

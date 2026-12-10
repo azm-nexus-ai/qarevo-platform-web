@@ -66,16 +66,18 @@ export default function ClinicalSafetyPage() {
     } finally { setLoading(false) }
   }, [t])
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- loads the versions; load() shows its own loading state
   useEffect(() => { void load() }, [load, revision])
 
   useEffect(() => {
-    if (mode.kind !== 'view') { setDetail(null); return }
+    if (mode.kind !== 'view') return
     let cancelled = false
     getSafetyVersion(mode.id).then(value => { if (!cancelled) setDetail(value) })
       .catch(err => { if (!cancelled) setError(getApiErrorDetail(err) || t('versionFailed')) })
     return () => { cancelled = true }
   }, [mode, revision, t])
 
+  const shown = mode.kind === 'view' && detail?.id === mode.id ? detail : null
   const can = new Set(perms?.permissions ?? [])
   const live = versions.filter(version => version.status === 'ACTIVE')
   const refresh = (next?: Mode, message?: string) => { if (next) setMode(next); setNotice(message ?? ''); setRevision(n => n + 1) }
@@ -109,11 +111,11 @@ export default function ClinicalSafetyPage() {
         <VersionList versions={versions} onOpen={id => setMode({ kind: 'view', id })} />
         <GrantsPanel perms={perms} grants={grants} admins={admins} onChanged={message => refresh(undefined, message)} />
       </>}
-      {mode.kind === 'view' && (detail ? <VersionView detail={detail} canAuthor={can.has('AUTHOR')}
-        onEdit={() => setMode({ kind: 'edit', id: detail.id })}
-        onBranch={() => setMode({ kind: 'edit', basedOn: detail.id })}
-        onChanged={(message, next) => refresh(next ?? { kind: 'view', id: detail.id }, message)} /> : <p role='status'>{t('loadingVersion')}</p>)}
-      {mode.kind === 'edit' && <Editor mode={mode} onSaved={(saved, message) => refresh({ kind: 'view', id: saved.id }, message)} onCancel={() => setMode(mode.id ? { kind: 'view', id: mode.id } : { kind: 'list' })} />}
+      {mode.kind === 'view' && (shown ? <VersionView detail={shown} canAuthor={can.has('AUTHOR')}
+        onEdit={() => setMode({ kind: 'edit', id: shown.id })}
+        onBranch={() => setMode({ kind: 'edit', basedOn: shown.id })}
+        onChanged={(message, next) => refresh(next ?? { kind: 'view', id: shown.id }, message)} /> : <p role='status'>{t('loadingVersion')}</p>)}
+      {mode.kind === 'edit' && <Editor key={mode.id ?? mode.basedOn ?? 'new'} mode={mode} onSaved={(saved, message) => refresh({ kind: 'view', id: saved.id }, message)} onCancel={() => setMode(mode.id ? { kind: 'view', id: mode.id } : { kind: 'list' })} />}
     </>}
 
     <style jsx global>{`
@@ -273,7 +275,8 @@ function Editor({ mode, onSaved, onCancel }: { mode: Extract<Mode, { kind: 'edit
   // route is derived from t; t identifies the language.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [t])
-  const [draft, setDraft] = useState<Draft | null>(null)
+  // A new draft starts empty; an edit or a branch waits for its source version.
+  const [draft, setDraft] = useState<Draft | null>(() => mode.id ?? mode.basedOn ? null : { title: '', locale: 'de-DE', change_note: '', content: emptySafetyContent() })
   const [touchedIds, setTouchedIds] = useState<Record<number, boolean>>({})
   const [attempted, setAttempted] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -281,7 +284,7 @@ function Editor({ mode, onSaved, onCancel }: { mode: Extract<Mode, { kind: 'edit
 
   useEffect(() => {
     const source = mode.id ?? mode.basedOn
-    if (!source) { setDraft({ title: '', locale: 'de-DE', change_note: '', content: emptySafetyContent() }); return }
+    if (!source) return
     getSafetyVersion(source).then(version => setDraft({
       title: mode.id ? version.title : `${version.title}`, locale: version.locale, change_note: mode.id ? version.change_note ?? '' : '',
       content: copyContent(version.content), lock_version: mode.id ? version.lock_version : undefined,

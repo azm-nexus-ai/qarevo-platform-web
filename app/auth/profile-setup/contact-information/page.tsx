@@ -67,9 +67,6 @@ const INITIAL_FORM: ContactForm = {
 const COUNTRY_CODES: Record<string, string> = { Germany: '+49' }
 const COUNTRY_OPTIONS = ['Germany']
 const STATE_OPTIONS: Record<string, string[]> = { Germany: GERMAN_STATES }
-function formatPhone(input: string, _country: string) {
-  return input
-}
 
 function LeftPanel() {
   const t = useTranslations('onboarding.contact')
@@ -95,7 +92,7 @@ function LeftPanel() {
 
       <div style={{ position: 'relative', zIndex: 1 }}>
         <Link href='/' style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>
-          <ProfileSetupLogo priority />
+          <ProfileSetupLogo />
         </Link>
       </div>
 
@@ -389,7 +386,7 @@ export default function ContactInformationPage() {
               <div className='ci-grid' style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <label htmlFor='primaryPhone' style={{ fontSize: '13px', fontWeight: 600, color: T.navy, letterSpacing: '-0.01em' }}>{t('primaryPhoneNumberRequired')}</label>
-                  <input id='primaryPhone' type='tel' aria-invalid={!!(touched.primaryPhone && errors.primaryPhone)} aria-describedby={['primaryPhone-hint', touched.primaryPhone && errors.primaryPhone ? 'primaryPhone-error' : null].filter(Boolean).join(' ') || undefined} required aria-required='true' value={form.primaryPhone} autoComplete='tel' onChange={(e) => updateField('primaryPhone', formatPhone(e.target.value, form.country))} onBlur={(event) => markTouched('primaryPhone', event.relatedTarget)} placeholder={form.country && COUNTRY_CODES[form.country] ? `${COUNTRY_CODES[form.country]} 801 234 5678` : '+234 801 234 5678'} style={{ width: '100%', padding: '11px 12px', borderRadius: '11px', border: fieldBorder('primaryPhone'), background: "var(--surface-glass)", color: T.navy, fontSize: '14px', fontFamily: 'inherit', outline: 'none' }} />
+                  <input id='primaryPhone' type='tel' aria-invalid={!!(touched.primaryPhone && errors.primaryPhone)} aria-describedby={['primaryPhone-hint', touched.primaryPhone && errors.primaryPhone ? 'primaryPhone-error' : null].filter(Boolean).join(' ') || undefined} required aria-required='true' value={form.primaryPhone} autoComplete='tel' onChange={(e) => updateField('primaryPhone', e.target.value)} onBlur={(event) => markTouched('primaryPhone', event.relatedTarget)} placeholder={form.country && COUNTRY_CODES[form.country] ? `${COUNTRY_CODES[form.country]} 801 234 5678` : '+234 801 234 5678'} style={{ width: '100%', padding: '11px 12px', borderRadius: '11px', border: fieldBorder('primaryPhone'), background: "var(--surface-glass)", color: T.navy, fontSize: '14px', fontFamily: 'inherit', outline: 'none' }} />
                   <FieldFeedback name='primaryPhone' error={touched.primaryPhone ? errors.primaryPhone : undefined} hint={t('phoneHint')} />
                 </div>
 
@@ -408,7 +405,7 @@ export default function ContactInformationPage() {
                 <div className='ci-grid' style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     <label htmlFor='alternativePhone' style={{ fontSize: '13px', fontWeight: 600, color: T.navy, letterSpacing: '-0.01em' }}>{t('alternativePhoneNumber')} <span style={{ color: T.slate2, fontWeight: 500 }}>{t('optional')}</span></label>
-                    <input id='alternativePhone' type='tel' aria-invalid={!!(touched.alternativePhone && errors.alternativePhone)} aria-describedby={['alternativePhone-hint', touched.alternativePhone && errors.alternativePhone ? 'alternativePhone-error' : null].filter(Boolean).join(' ') || undefined} value={form.alternativePhone} autoComplete='tel' onChange={(e) => updateField('alternativePhone', formatPhone(e.target.value, form.country))} onBlur={(event) => markTouched('alternativePhone', event.relatedTarget)} placeholder={t('alternativeNumber2')} style={{ width: '100%', padding: '11px 12px', borderRadius: '11px', border: fieldBorder('alternativePhone'), background: "var(--surface-glass)", color: T.navy, fontSize: '14px', fontFamily: 'inherit', outline: 'none' }} />
+                    <input id='alternativePhone' type='tel' aria-invalid={!!(touched.alternativePhone && errors.alternativePhone)} aria-describedby={['alternativePhone-hint', touched.alternativePhone && errors.alternativePhone ? 'alternativePhone-error' : null].filter(Boolean).join(' ') || undefined} value={form.alternativePhone} autoComplete='tel' onChange={(e) => updateField('alternativePhone', e.target.value)} onBlur={(event) => markTouched('alternativePhone', event.relatedTarget)} placeholder={t('alternativeNumber2')} style={{ width: '100%', padding: '11px 12px', borderRadius: '11px', border: fieldBorder('alternativePhone'), background: "var(--surface-glass)", color: T.navy, fontSize: '14px', fontFamily: 'inherit', outline: 'none' }} />
                     <FieldFeedback name='alternativePhone' error={touched.alternativePhone ? errors.alternativePhone : undefined} hint={t('phoneHint')} />
                   </div>
                 </div>
@@ -508,7 +505,7 @@ export default function ContactInformationPage() {
               <div className='ci-grid' style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <label htmlFor='emergencyPhone' style={{ fontSize: '13px', fontWeight: 600, color: T.navy, letterSpacing: '-0.01em' }}>{t('emergencyContactPhoneNumberRequired')}</label>
-                  <input id='emergencyPhone' type='tel' aria-invalid={!!(touched.emergencyPhone && errors.emergencyPhone)} aria-describedby={['emergencyPhone-hint', touched.emergencyPhone && errors.emergencyPhone ? 'emergencyPhone-error' : null].filter(Boolean).join(' ') || undefined} required aria-required='true' value={form.emergencyPhone} autoComplete='tel' onChange={(e) => updateField('emergencyPhone', formatPhone(e.target.value, form.country))} onBlur={(event) => markTouched('emergencyPhone', event.relatedTarget)} placeholder={t('primaryEmergencyNumber')} style={{ width: '100%', padding: '11px 12px', borderRadius: '11px', border: fieldBorder('emergencyPhone'), background: "var(--surface-glass)", color: T.navy, fontSize: '14px', fontFamily: 'inherit', outline: 'none' }} />
+                  <input id='emergencyPhone' type='tel' aria-invalid={!!(touched.emergencyPhone && errors.emergencyPhone)} aria-describedby={['emergencyPhone-hint', touched.emergencyPhone && errors.emergencyPhone ? 'emergencyPhone-error' : null].filter(Boolean).join(' ') || undefined} required aria-required='true' value={form.emergencyPhone} autoComplete='tel' onChange={(e) => updateField('emergencyPhone', e.target.value)} onBlur={(event) => markTouched('emergencyPhone', event.relatedTarget)} placeholder={t('primaryEmergencyNumber')} style={{ width: '100%', padding: '11px 12px', borderRadius: '11px', border: fieldBorder('emergencyPhone'), background: "var(--surface-glass)", color: T.navy, fontSize: '14px', fontFamily: 'inherit', outline: 'none' }} />
                   <FieldFeedback name='emergencyPhone' error={touched.emergencyPhone ? errors.emergencyPhone : undefined} hint={t('phoneHint')} />
                 </div>
               </div>
@@ -521,7 +518,7 @@ export default function ContactInformationPage() {
                 <div className='ci-grid' style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     <label htmlFor='emergencyAltPhone' style={{ fontSize: '13px', fontWeight: 600, color: T.navy, letterSpacing: '-0.01em' }}>{t('alternativeNumber')} <span style={{ color: T.slate2, fontWeight: 500 }}>{t('optional')}</span></label>
-                    <input id='emergencyAltPhone' type='tel' aria-invalid={!!(touched.emergencyAltPhone && errors.emergencyAltPhone)} aria-describedby={['emergencyAltPhone-hint', touched.emergencyAltPhone && errors.emergencyAltPhone ? 'emergencyAltPhone-error' : null].filter(Boolean).join(' ') || undefined} value={form.emergencyAltPhone} autoComplete='tel' onChange={(e) => updateField('emergencyAltPhone', formatPhone(e.target.value, form.country))} onBlur={(event) => markTouched('emergencyAltPhone', event.relatedTarget)} placeholder={t('alternativeEmergencyNumber')} style={{ width: '100%', padding: '11px 12px', borderRadius: '11px', border: fieldBorder('emergencyAltPhone'), background: "var(--surface-glass)", color: T.navy, fontSize: '14px', fontFamily: 'inherit', outline: 'none' }} />
+                    <input id='emergencyAltPhone' type='tel' aria-invalid={!!(touched.emergencyAltPhone && errors.emergencyAltPhone)} aria-describedby={['emergencyAltPhone-hint', touched.emergencyAltPhone && errors.emergencyAltPhone ? 'emergencyAltPhone-error' : null].filter(Boolean).join(' ') || undefined} value={form.emergencyAltPhone} autoComplete='tel' onChange={(e) => updateField('emergencyAltPhone', e.target.value)} onBlur={(event) => markTouched('emergencyAltPhone', event.relatedTarget)} placeholder={t('alternativeEmergencyNumber')} style={{ width: '100%', padding: '11px 12px', borderRadius: '11px', border: fieldBorder('emergencyAltPhone'), background: "var(--surface-glass)", color: T.navy, fontSize: '14px', fontFamily: 'inherit', outline: 'none' }} />
                     <FieldFeedback name='emergencyAltPhone' error={touched.emergencyAltPhone ? errors.emergencyAltPhone : undefined} hint={t('phoneHint')} />
                   </div>
 

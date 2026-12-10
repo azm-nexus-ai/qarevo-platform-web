@@ -178,6 +178,7 @@ function PhysicianProfilePageContent() {
   useEffect(() => {
     let cancelled = false
     if (!physicianId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- a link without a clinician id cannot load anything
       setRemoteDoctorError('invalidLink')
       setLoadingRemoteDoctor(false)
       return () => { cancelled = true }

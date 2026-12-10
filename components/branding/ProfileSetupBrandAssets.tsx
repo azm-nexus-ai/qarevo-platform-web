@@ -2,17 +2,12 @@ import Image from 'next/image'
 import BrandLogo from '@/components/branding/BrandLogo'
 import type { CSSProperties } from 'react'
 
-type ProfileSetupLogoProps = {
-  priority?: boolean
-  style?: CSSProperties
-}
-
 type ProfileSetupMarkProps = {
   priority?: boolean
   style?: CSSProperties
 }
 
-export function ProfileSetupLogo({ priority = false, style }: ProfileSetupLogoProps) {
+export function ProfileSetupLogo() {
   return (
     <BrandLogo tone='white' width={160} />
   )
