@@ -45,7 +45,7 @@ function Schedule({ schedule }: { schedule: FeeSchedule }) {
       <div><dt className='text-secondary'>{t('minimum')}</dt><dd className='font-semibold text-ink'>{t('seconds', { count: schedule.minimum_billable_seconds })}</dd></div>
     </dl>
     <div className='min-w-0 overflow-x-auto'>
-      <table className='w-full min-w-[28rem] text-left text-sm'>
+      <table className='w-full text-left text-sm'>
         <caption className='sr-only'>{t('feesCaption', { key: schedule.key })}</caption>
         <thead><tr className='text-secondary'><th scope='col' className='py-2 pr-3 font-semibold'>{t('segment')}</th><th scope='col' className='py-2 pr-3 font-semibold'>{perMinute ? t('ratePerMinute') : t('feePerConsultation')}</th><th scope='col' className='py-2 font-semibold'>{t('reference')}</th></tr></thead>
         <tbody>{Object.entries(fees).map(([code, value]) => <tr key={code} className='border-t border-theme text-ink'>
@@ -55,16 +55,16 @@ function Schedule({ schedule }: { schedule: FeeSchedule }) {
         </tr>)}</tbody>
       </table>
     </div>
-    {schedule.bands.length > 0 && <div className='min-w-0 overflow-x-auto'>
-      <table className='w-full min-w-[28rem] text-left text-sm'>
-        <caption className='mb-2 text-left text-sm leading-7 text-secondary'>{perMinute ? t('bandsCaptionRate') : t('bandsCaption')}</caption>
+    {schedule.bands.length > 0 && <div className='grid min-w-0 gap-2'>
+      <p id={titleId + '-bands'} className='text-sm leading-7 text-secondary'>{perMinute ? t('bandsCaptionRate') : t('bandsCaption')}</p>
+      <div className='min-w-0 overflow-x-auto'><table aria-labelledby={titleId + '-bands'} className='w-full text-left text-sm'>
         <thead><tr className='text-secondary'><th scope='col' className='py-2 pr-3 font-semibold'>{t('band')}</th><th scope='col' className='py-2 pr-3 font-semibold'>{t('jointTime')}</th><th scope='col' className='py-2 font-semibold'>{t('referenceMinutes')}</th></tr></thead>
         <tbody>{schedule.bands.map(band => <tr key={band.number} className='border-t border-theme text-ink'>
           <th scope='row' className='py-2 pr-3 font-normal'>{band.number}</th>
           <td className='py-2 pr-3'>{band.up_to_minutes === null ? t('over', { from: minutes(band.above_minutes) }) : t('range', { from: minutes(band.above_minutes), to: minutes(band.up_to_minutes) })}</td>
           <td className='py-2'>{t('minutes', { value: minutes(band.reference_minutes) })}</td>
         </tr>)}</tbody>
-      </table>
+      </table></div>
     </div>}
     {schedule.pending_input && <p className='text-xs leading-6 text-secondary'>{t('pending', { reference: schedule.pending_input })}</p>}
   </article>
