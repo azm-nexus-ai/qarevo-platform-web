@@ -44,7 +44,8 @@ function Schedule({ schedule }: { schedule: FeeSchedule }) {
       <div><dt className='text-secondary'>{t('vat')}</dt><dd className='font-semibold text-ink'>{t('percent', { value: format.number(Number(schedule.vat_rate_percent), { maximumFractionDigits: 2 }) })}</dd></div>
       <div><dt className='text-secondary'>{t('minimum')}</dt><dd className='font-semibold text-ink'>{t('seconds', { count: schedule.minimum_billable_seconds })}</dd></div>
     </dl>
-    <div className='min-w-0 overflow-x-auto'>
+    {/* Scrolls at narrow widths, so keyboard users can reach it too. */}
+    <div className='min-w-0 overflow-x-auto' role='region' aria-label={t('feesCaption', { key: schedule.key })} tabIndex={0}>
       <table className='w-full text-left text-sm'>
         <caption className='sr-only'>{t('feesCaption', { key: schedule.key })}</caption>
         <thead><tr className='text-secondary'><th scope='col' className='py-2 pr-3 font-semibold'>{t('segment')}</th><th scope='col' className='py-2 pr-3 font-semibold'>{perMinute ? t('ratePerMinute') : t('feePerConsultation')}</th><th scope='col' className='py-2 font-semibold'>{t('reference')}</th></tr></thead>
@@ -57,7 +58,7 @@ function Schedule({ schedule }: { schedule: FeeSchedule }) {
     </div>
     {schedule.bands.length > 0 && <div className='grid min-w-0 gap-2'>
       <p id={titleId + '-bands'} className='text-sm leading-7 text-secondary'>{perMinute ? t('bandsCaptionRate') : t('bandsCaption')}</p>
-      <div className='min-w-0 overflow-x-auto'><table aria-labelledby={titleId + '-bands'} className='w-full text-left text-sm'>
+      <div className='min-w-0 overflow-x-auto' role='region' aria-labelledby={titleId + '-bands'} tabIndex={0}><table aria-labelledby={titleId + '-bands'} className='w-full text-left text-sm'>
         <thead><tr className='text-secondary'><th scope='col' className='py-2 pr-3 font-semibold'>{t('band')}</th><th scope='col' className='py-2 pr-3 font-semibold'>{t('jointTime')}</th><th scope='col' className='py-2 font-semibold'>{t('referenceMinutes')}</th></tr></thead>
         <tbody>{schedule.bands.map(band => <tr key={band.number} className='border-t border-theme text-ink'>
           <th scope='row' className='py-2 pr-3 font-normal'>{band.number}</th>

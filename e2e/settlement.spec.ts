@@ -32,6 +32,7 @@ async function prepare(context: BrowserContext, options: { issued?: boolean } = 
   const state = {
     statements: [] as Row[], writes: [] as { path: string; body: unknown; ifMatch?: string }[], invoiceOpened: 0, changedElsewhere: false,
     issueRefusal: null as { error_code: string; message: string } | null,
+    unsettled: [] as string[], oversightFails: false, oversightReads: [] as string[],
   }
   const issuedRow = (row: Row): Row => ({ ...row, status: 'ISSUED', invoice_number: 'QH-2026-000001', invoice_sha256: 'b'.repeat(64), issued_at: '2026-11-02T08:00:00+00:00', version: row.version + 1 })
   const draft = (): Row => ({ id: STATEMENT, practice_id: PRACTICE, practice_name: 'Synthetic Praxis Mitte', period: '2026-10', currency: 'EUR', status: 'DRAFT', line_count: 3, invoice_number: null, invoice_sha256: null, issued_at: null, version: 1, ...totals })
@@ -76,6 +77,11 @@ async function prepare(context: BrowserContext, options: { issued?: boolean } = 
         return respond({ ...state.statements[index], lines })
       }
       return respond({ ...row, lines })
+    }
+    const oversight = path.match(/^\/api\/v1\/admin\/settlement\/oversight\/([^/]+)\/([^/]+)$/)
+    if (oversight) {
+      state.oversightReads.push(`${oversight[1]} ${oversight[2]}`)
+      return state.oversightFails ? respond({ detail: 'Synthetic outage.' }, 503) : respond({ unsettled_consultations: state.unsettled })
     }
     const entity = path.match(/^\/api\/v1\/(?:practice\/practices|doctor\/independent-practice)\/([^/]+)\/statements(?:\/([^/]+)(?:\/(invoice))?)?$/)
     if (entity) {
@@ -123,6 +129,8 @@ test('an admin creates a draft, reads the exact lines and issues the invoice wit
   await expect(card.getByText('€4.15')).toBeVisible()
   await expect(card.getByText('€25.98')).toBeVisible()
   await expect(card.getByRole('button', { name: 'Open invoice PDF' })).toHaveCount(0)
+  await expect(card.getByText('No consultation this month is waiting for a final attendance record.')).toBeVisible()
+  expect(state.oversightReads).toContain(`${PRACTICE} 2026-10`)
 
   await card.getByRole('button', { name: 'Show lines' }).click()
   const table = card.getByRole('region', { name: 'Statement lines' })
@@ -145,6 +153,8 @@ test('an admin creates a draft, reads the exact lines and issues the invoice wit
   await expect(card.getByText('Invoiced', { exact: true })).toBeVisible()
   await expect(card.getByText(/Invoice QH-2026-000001/).first()).toBeVisible()
   await expect(card.getByRole('button', { name: 'Issue invoice' })).toHaveCount(0)
+  // An issued statement is frozen; what is still waiting belongs to no statement of this card.
+  await expect(card.getByText(/final attendance record/)).toHaveCount(0)
 
   const popup = page.waitForEvent('popup')
   await card.getByRole('button', { name: 'Open invoice PDF' }).click()
@@ -152,6 +162,45 @@ test('an admin creates a draft, reads the exact lines and issues the invoice wit
   await tab.waitForURL(INVOICE_URL)
   expect(await tab.evaluate(() => window.opener)).toBeNull()
   expect(page.url()).toContain('/admin/settlement')
+})
+
+const WAITING = ['c0000000-0000-4000-8000-0000000000a1', 'c0000000-0000-4000-8000-0000000000a2']
+
+test('before issuing, an admin sees the consultations of the month that are not billable yet', async ({ page, context }) => {
+  await page.setViewportSize({ width: 320, height: 900 })
+  await presetTheme(context, 'light')
+  const state = await prepare(context)
+  state.oversightFails = true
+  await page.goto('/admin/settlement')
+  await pickMonth(page)
+  await page.getByLabel(/Treating entity/).selectOption({ label: 'Synthetic Praxis Mitte' })
+  await page.getByRole('button', { name: 'Create or refresh draft' }).click()
+  const card = page.getByRole('heading', { name: 'Synthetic Praxis Mitte · 2026-10' }).locator('xpath=ancestor::*[.//dl][1]')
+  await expect(card.getByRole('alert')).toHaveText('Consultations still waiting for attendance could not be checked.')
+  // The draft itself stays usable; the check failing never hides the statement.
+  await expect(card.getByRole('button', { name: 'Issue invoice' })).toBeVisible()
+
+  state.oversightFails = false; state.unsettled = WAITING
+  await card.getByRole('button', { name: 'Check again' }).click()
+  await expect(card.getByText('Not billable yet: 2 consultations this month without a final attendance record. They are not on this draft; refresh it once the video provider reports the calls as ended.')).toBeVisible()
+  await expect(card.getByRole('alert')).toHaveCount(0)
+  await expect(card.getByText(WAITING[0])).toBeHidden()
+  await card.getByText('Consultation references').click()
+  for (const id of WAITING) await expect(card.getByText(id)).toBeVisible()
+  expect(new Set(state.oversightReads)).toEqual(new Set([`${PRACTICE} 2026-10`]))
+  await noHorizontalOverflow(page)
+  await expectNoSeriousA11yIssues(page, 'light')
+})
+
+test('a malformed answer about waiting consultations is not shown as a count', async ({ page, context }) => {
+  const state = await prepare(context)
+  state.unsettled = ['not-a-consultation-id']
+  await page.goto('/admin/settlement')
+  await pickMonth(page)
+  await page.getByLabel(/Treating entity/).selectOption({ label: 'Synthetic Praxis Mitte' })
+  await page.getByRole('button', { name: 'Create or refresh draft' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Consultations still waiting for attendance could not be checked.' })).toBeVisible()
+  await expect(page.getByText(/Not billable yet/)).toHaveCount(0)
 })
 
 test('a stale statement version is refused and nothing is issued', async ({ page, context }) => {
@@ -249,6 +298,22 @@ test.describe('in German', () => {
     await expect(table.getByRole('row').nth(1)).toContainText('6 Min. 52 Sek.')
     await expect(table.getByRole('row').nth(3)).toContainText('28.10.2026')
     await expect(page.getByRole('button', { name: 'Rechnung (PDF) öffnen' })).toBeVisible()
+  })
+
+  test('waiting consultations read in German', async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
+    const state = await prepare(context)
+    state.unsettled = WAITING.slice(0, 1)
+    await page.goto('/admin/settlement')
+    await page.getByLabel('Monat').fill('2026-10')
+    await page.getByLabel(/Behandelnde Einrichtung/).selectOption({ label: 'Synthetic Praxis Mitte' })
+    await page.getByRole('button', { name: 'Entwurf erstellen oder aktualisieren' }).click()
+    await expect(page.getByText('Noch nicht abrechenbar: 1 Sprechstunde in diesem Monat ohne abgeschlossene Anwesenheit. Sie fehlen in diesem Entwurf; aktualisieren Sie ihn, sobald der Videoanbieter die Gespräche als beendet meldet.')).toBeVisible()
+    await page.getByText('Referenzen der Sprechstunden').click()
+    await expect(page.getByText(WAITING[0])).toBeVisible()
+    state.unsettled = []
+    await page.getByRole('button', { name: 'Entwurf erstellen oder aktualisieren' }).click()
+    await expect(page.getByText('Keine Sprechstunde dieses Monats wartet noch auf eine abgeschlossene Anwesenheit.')).toBeVisible()
   })
 
   test('an invoice with nothing to bill is refused in German', async ({ page, context, baseURL }) => {

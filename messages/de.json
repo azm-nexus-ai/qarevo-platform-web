@@ -155,7 +155,13 @@
       "issued": "Rechnung {number} für {period} gestellt.",
       "issuing": "Rechnung wird gestellt…",
       "confirmIssue": "Bestätigen und Rechnung stellen",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "unsettled": "Noch nicht abrechenbar: {count, plural, one {# Sprechstunde} other {# Sprechstunden}} in diesem Monat ohne abgeschlossene Anwesenheit. Sie fehlen in diesem Entwurf; aktualisieren Sie ihn, sobald der Videoanbieter die Gespräche als beendet meldet.",
+      "unsettledNone": "Keine Sprechstunde dieses Monats wartet noch auf eine abgeschlossene Anwesenheit.",
+      "unsettledChecking": "Prüfe, ob Sprechstunden noch auf ihre Anwesenheit warten…",
+      "unsettledFailed": "Ob noch Sprechstunden auf ihre Anwesenheit warten, konnte nicht geprüft werden.",
+      "unsettledRetry": "Erneut prüfen",
+      "unsettledIds": "Referenzen der Sprechstunden"
     },
     "entity": {
       "title": "Rechnungen",

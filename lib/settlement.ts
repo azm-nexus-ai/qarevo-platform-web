@@ -30,6 +30,11 @@ export function statements(value: unknown): Statement[] | null {
   const rows = value.statements.map(statement)
   return rows.every(Boolean) ? rows as Statement[] : null
 }
+/** Consultations of a month still waiting for a final attendance record, so not on any statement yet. */
+export function unsettled(value: unknown): string[] | null {
+  return object(value) && Array.isArray(value.unsettled_consultations) && value.unsettled_consultations.every(uuid) ? value.unsettled_consultations as string[] : null
+}
+
 export const previousMonth = () => { const now = new Date(); const date = new Date(now.getFullYear(), now.getMonth() - 1, 1); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}` }
 
 /** A platform fee schedule as the API describes it; amounts in ten-thousandths (e4), minutes as decimal strings. */

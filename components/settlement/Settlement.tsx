@@ -5,7 +5,7 @@ import { apiGet, apiPost } from '@/lib/api'
 import { usePortalResource } from '@/lib/use-portal-resource'
 import { usePracticeAction } from '@/lib/use-practice-action'
 import { practicePage, practice, practiceControl, practiceVersion, practiceWorkspace } from '@/lib/practice'
-import { previousMonth, statement as parseStatement, statements as parseStatements, type Statement } from '@/lib/settlement'
+import { previousMonth, statement as parseStatement, statements as parseStatements, unsettled as parseUnsettled, type Statement } from '@/lib/settlement'
 import { PortalButton, PortalCard, PortalEmptyState } from '@/components/patient/PatientPortalPrimitives'
 import { FieldFeedback, ValidationSummary, focusValidation } from '@/components/ui/ValidationFeedback'
 import { ActionFeedback, PracticeReadState, PracticeScope } from '@/components/practice/PracticeShared'
@@ -16,7 +16,7 @@ const ADMIN = '/api/v1/admin/settlement'
 
 /** Settlement oversight: monthly statements per treating entity, drafts, invoices. */
 export function AdminSettlement() {
-  const t = useTranslations('settlement.admin'), [period, setPeriod] = useState(previousMonth), [notice, setNotice] = useState('')
+  const t = useTranslations('settlement.admin'), [period, setPeriod] = useState(previousMonth), [notice, setNotice] = useState(''), [checks, setChecks] = useState(0)
   const resource = usePortalResource<unknown>(`${ADMIN}/statements?period=${period}`, false, { abortOnCleanup: true, refreshOnFocus: true })
   const rows = useMemo(() => parseStatements(resource.data), [resource.data])
   return <PracticeScope>
@@ -31,11 +31,11 @@ export function AdminSettlement() {
           <div><label htmlFor='settlement-period' className='mb-2 block text-sm font-semibold text-ink'>{t('month')}</label>
             <input id='settlement-period' type='month' value={period} onChange={event => { if (event.target.value) { setPeriod(event.target.value); setNotice('') } }} className={practiceControl} /></div>
         </div>
-        <Generate period={period} done={resource.retry} />
+        <Generate period={period} done={() => { resource.retry(); setChecks(value => value + 1) }} />
       </PortalCard>
       {!rows ? <PortalCard><PracticeReadState resource={resource} invalid={!!resource.data && !rows} /></PortalCard>
         : rows.length === 0 ? <PortalEmptyState title={t('emptyTitle')} description={t('emptyText')} />
-        : rows.map(row => <AdminStatement key={row.id} summary={row} refresh={resource.retry} announce={setNotice} />)}
+        : rows.map(row => <AdminStatement key={row.id} summary={row} checks={checks} refresh={resource.retry} announce={setNotice} />)}
       <FeeSchedules path={`${ADMIN}/schedules`} />
     </div>
   </PracticeScope>
@@ -66,7 +66,7 @@ function Generate({ period, done }: { period: string; done: () => void }) {
   </form>
 }
 
-function AdminStatement({ summary, refresh, announce }: { summary: Statement; refresh: () => void; announce: (message: string) => void }) {
+function AdminStatement({ summary, checks, refresh, announce }: { summary: Statement; checks: number; refresh: () => void; announce: (message: string) => void }) {
   const t = useTranslations('settlement.admin'), [detail, setDetail] = useState<Statement | null>(null), [loadError, setLoadError] = useState('')
   const current = detail && detail.version === summary.version ? detail : null, shown = current ?? summary
   const load = async () => {
@@ -75,10 +75,32 @@ function AdminStatement({ summary, refresh, announce }: { summary: Statement; re
     catch { setLoadError(t('linesFailed')) }
   }
   return <StatementView statement={shown} invoicePath={`${ADMIN}/statements/${summary.id}/invoice`}>
+    {shown.status === 'DRAFT' && <Unsettled key={`${shown.version}:${checks}`} statement={shown} />}
     {!current && <PortalButton type='button' onClick={() => void load()}>{t('showLines')}</PortalButton>}
     {shown.status === 'DRAFT' && shown.line_count > 0 && <Issue statement={shown} refresh={refresh} announce={announce} />}
     {loadError && <p role='alert' className='text-sm text-ink'>{loadError}</p>}
   </StatementView>
+}
+
+/** Before issuing: consultations of the month the video provider has not reported as ended are not on the draft yet. */
+function Unsettled({ statement }: { statement: Statement }) {
+  const t = useTranslations('settlement.admin')
+  const resource = usePortalResource<unknown>(`${ADMIN}/oversight/${statement.practice_id}/${statement.period}`, false, { abortOnCleanup: true, refreshOnFocus: true })
+  const ids = useMemo(() => parseUnsettled(resource.data), [resource.data])
+  const box = 'w-full rounded-xl border border-theme bg-surface-subtle p-4 text-sm leading-6 text-ink'
+  if (resource.error || (resource.data !== null && !ids)) return <div className={box}>
+    <p role='alert'>{t('unsettledFailed')}</p>
+    <div className='mt-3'><PortalButton type='button' onClick={resource.retry}>{t('unsettledRetry')}</PortalButton></div>
+  </div>
+  if (!ids) return <p className='w-full text-sm text-secondary' role='status'>{t('unsettledChecking')}</p>
+  if (ids.length === 0) return <p className='w-full text-sm text-secondary'>{t('unsettledNone')}</p>
+  return <div className={box}>
+    <p className='font-semibold'>{t('unsettled', { count: ids.length })}</p>
+    <details className='mt-2'>
+      <summary className='cursor-pointer text-secondary'>{t('unsettledIds')}</summary>
+      <ul className='mt-2 grid gap-1'>{ids.map(id => <li key={id}><code className='break-all text-xs'>{id}</code></li>)}</ul>
+    </details>
+  </div>
 }
 
 function Issue({ statement, refresh, announce }: { statement: Statement; refresh: () => void; announce: (message: string) => void }) {

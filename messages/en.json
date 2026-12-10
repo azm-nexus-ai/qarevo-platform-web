@@ -155,7 +155,13 @@
       "issued": "Invoice {number} issued for {period}.",
       "issuing": "Issuing…",
       "confirmIssue": "Confirm and issue",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "unsettled": "Not billable yet: {count, plural, one {# consultation} other {# consultations}} this month without a final attendance record. They are not on this draft; refresh it once the video provider reports the calls as ended.",
+      "unsettledNone": "No consultation this month is waiting for a final attendance record.",
+      "unsettledChecking": "Checking for consultations still waiting for attendance…",
+      "unsettledFailed": "Consultations still waiting for attendance could not be checked.",
+      "unsettledRetry": "Check again",
+      "unsettledIds": "Consultation references"
     },
     "entity": {
       "title": "Invoices",
