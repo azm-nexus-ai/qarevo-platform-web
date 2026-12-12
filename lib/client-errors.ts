@@ -66,6 +66,10 @@ export const CLIENT_MESSAGES: Readonly<Record<string, string>> = {
 
 /** API `error_code` of a refusal a person can meet → `clientErrors` key. */
 export const REFUSAL_CODES: Readonly<Record<string, string>> = {
+  // Clinician triage (doctor portal). EPISODE_NOT_FOUND and CONSENT_REQUIRED come only from the triage routes.
+  TRIAGE_FORBIDDEN: 'triageForbidden', CONSENT_REQUIRED: 'triageConsentRequired', TRIAGE_CLOSED: 'triageClosed',
+  TRIAGE_STALE: 'triageStale', EPISODE_UNAVAILABLE: 'triageEpisodeUnavailable', TRIAGE_UNAVAILABLE: 'triageUnavailable',
+  TRIAGE_CONTEXT_MISMATCH: 'triageContextMismatch', TRIAGE_UNCONFIRMED: 'triageUnconfirmed', EPISODE_NOT_FOUND: 'triageCaseNotFound',
   BOOKING_TIME_PAST: 'bookingTimePast', BOOKING_TIME_TAKEN: 'bookingTimeTaken', BOOKING_CONFLICTS_EXISTING: 'bookingConflictsExisting',
   EPISODE_ALREADY_BOOKED: 'episodeAlreadyBooked', BOOKING_CHANGED: 'bookingChanged', BOOKING_SERVICE_UNAVAILABLE: 'bookingServiceUnavailable',
   TREATING_ENTITY_NOT_BOOKABLE: 'treatingEntityNotBookable', TREATING_ENTITY_REQUIRED: 'treatingEntityRequired',

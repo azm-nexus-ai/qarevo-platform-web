@@ -9,6 +9,7 @@ export type DoctorNavItem = {
 export const DOCTOR_ROUTES = {
   dashboard: '/doctor/dashboard',
   workspace: '/doctor/workspace',
+  triage: '/doctor/triage',
   appointments: '/doctor/appointments',
   patients: '/doctor/patients',
   practices: '/doctor/practices',
@@ -29,6 +30,7 @@ export const DOCTOR_ROUTES = {
 export const DOCTOR_SIDEBAR_ITEMS: DoctorNavItem[] = [
   { label: 'Dashboard', icon: ICONS.activity, href: DOCTOR_ROUTES.dashboard },
   { label: 'Workspace', icon: ICONS.steth, href: DOCTOR_ROUTES.workspace },
+  { label: 'Triage', icon: ICONS.activity, href: DOCTOR_ROUTES.triage },
   { label: 'Appointments', icon: ICONS.calendar, href: DOCTOR_ROUTES.appointments },
   { label: 'Patients', icon: ICONS.user, href: DOCTOR_ROUTES.patients },
   { label: 'My Practices', icon: ICONS.user, href: DOCTOR_ROUTES.practices },
@@ -55,6 +57,7 @@ export function isDoctorNavActive(pathname: string, href: string) {
       pathname.startsWith('/doctor/video-consultation')
     )
   }
+  if (href === DOCTOR_ROUTES.triage) return pathname.startsWith('/doctor/triage')
   if (href === DOCTOR_ROUTES.patients) return pathname.startsWith('/doctor/patients')
   if (href === DOCTOR_ROUTES.messages) return pathname.startsWith('/doctor/messages')
   if (href === DOCTOR_ROUTES.carePlans) return pathname.startsWith('/doctor/care-plans')

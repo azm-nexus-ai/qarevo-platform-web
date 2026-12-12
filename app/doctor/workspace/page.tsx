@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { ApiError, getApiErrorDetail, getDoctorEpisodes, getDoctorWorkspace, isAuthError, type DoctorEpisodeListResponse, type DoctorWorkspaceResponse } from '@/lib/api'
 import ClinicalStatusBadge from '@/components/ui/ClinicalStatusBadge'
+import { TriageLevelBadge } from '@/components/doctor/TriagePanel'
 import { PortalBadge, PortalButton } from '@/components/patient/PatientPortalPrimitives'
 import { intlLocale } from '@/lib/intl-locale'
 
@@ -147,7 +148,7 @@ export default function PhysicianWorkspace() {
       {!episodeData?.episodes.length ? <p className='py-8 text-center text-muted'>{t('extra.noEpisodes')}</p>
         : <div className='grid gap-3'>{episodeData.episodes.map(episode => <button key={episode.episode_id} type='button' onClick={() => router.push(`/doctor/episodes/${episode.episode_id}`)} className='flex w-full flex-col items-start justify-between gap-4 rounded-xl border border-theme bg-canvas p-4 text-left transition-colors hover:bg-surface-subtle sm:flex-row sm:items-center'>
           <span className='flex min-w-0 items-center gap-3'><span aria-hidden className='grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-subtle font-semibold text-ink'>{initials(episode.patient.name)}</span><span className='min-w-0'><span className='block font-semibold text-ink'>{episode.patient.name}</span><span className='block text-sm text-muted'>{episode.chief_complaint || episode.status.replaceAll('_', ' ')}</span>{episode.intake_submitted_at && <span className='mt-1 block text-xs text-secondary'>{t('extra.intakeSubmitted', { date: formatDate(episode.intake_submitted_at, t('extra.notScheduled'), dateLocale) })}</span>}</span></span>
-          <span className='flex flex-wrap items-center gap-2'><PortalBadge tone={episode.ai_draft_ready ? 'success' : 'neutral'}>{episode.ai_draft_ready ? t('extra.draftReady') : (episode.latest_ai_job_status ? t('extra.draftInProgress') : t('extra.noDraft'))}</PortalBadge><ClinicalStatusBadge status={episode.status} domain='episode' /><span aria-hidden className='text-muted'>→</span></span>
+          <span className='flex flex-wrap items-center gap-2'>{episode.triage_level && <TriageLevelBadge level={episode.triage_level} />}<PortalBadge tone={episode.ai_draft_ready ? 'success' : 'neutral'}>{episode.ai_draft_ready ? t('extra.draftReady') : (episode.latest_ai_job_status ? t('extra.draftInProgress') : t('extra.noDraft'))}</PortalBadge><ClinicalStatusBadge status={episode.status} domain='episode' /><span aria-hidden className='text-muted'>→</span></span>
         </button>)}</div>}
       {episodeData && <Pagination data={episodeData} count={episodeData.episodes.length} name='episodes' onPage={setEpisodePage} />}
     </QueueSection>

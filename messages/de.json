@@ -44,6 +44,7 @@
     "doctor": {
       "dashboard": "Übersicht",
       "workspace": "Arbeitsbereich",
+      "triage": "Triage",
       "appointments": "Termine",
       "patients": "Patientinnen und Patienten",
       "myPractices": "Meine Praxen",
@@ -7724,7 +7725,16 @@
     "reviewAlreadyExists": "Sie haben diesen Termin bereits bewertet.",
     "reviewNotFound": "Diese Bewertung wurde nicht gefunden. Möglicherweise wurde sie entfernt.",
     "reviewPatientProfileMissing": "Nur Patientinnen und Patienten können Bewertungen schreiben.",
-    "reviewClinicianMissing": "Diesem Termin ist keine Ärztin und kein Arzt zugeordnet. Eine Bewertung ist daher nicht möglich."
+    "reviewClinicianMissing": "Diesem Termin ist keine Ärztin und kein Arzt zugeordnet. Eine Bewertung ist daher nicht möglich.",
+    "triageForbidden": "Nur die zugewiesene Ärztin oder der zugewiesene Arzt kann die Dringlichkeit dieses Falls einschätzen.",
+    "triageConsentRequired": "Die Patientin oder der Patient hat der Verarbeitung klinischer Daten für diesen Fall nicht zugestimmt.",
+    "triageClosed": "Für diesen Fall kann keine Dringlichkeit mehr festgelegt werden.",
+    "triageStale": "Die Dringlichkeit wurde geändert, seit diese Seite geladen wurde. Laden Sie sie neu, bevor Sie erneut entscheiden.",
+    "triageEpisodeUnavailable": "Dieser Fall ist nicht mehr verfügbar.",
+    "triageUnavailable": "Die Triage ist gerade nicht verfügbar. Bitte versuchen Sie es später erneut.",
+    "triageContextMismatch": "Der klinische Dienst hat für einen anderen Fall geantwortet. Laden Sie die Seite neu.",
+    "triageUnconfirmed": "Die Dringlichkeit konnte nicht bestätigt werden. Laden Sie die Seite neu, um zu sehen, was gespeichert wurde.",
+    "triageCaseNotFound": "Fall nicht gefunden."
   },
   "intakeAnswers": {
     "fields": {
@@ -7789,5 +7799,73 @@
       "medicalDocument": "Medizinisches Dokument"
     },
     "notHeldIntro": "Dieser Termin hat nicht stattgefunden, daher können die Behandelnden diese Dokumente nicht mehr öffnen. Sie können das Teilen trotzdem beenden."
+  },
+  "doctorTriage": {
+    "title": "Triage",
+    "intro": "Fälle, die auf Sie warten, sortiert nach der von Ihnen festgelegten Dringlichkeit und danach nach Wartezeit. Noch nicht eingeschätzte Fälle folgen direkt auf dringende. Die Dringlichkeit ist Ihre Entscheidung: Qarevo speichert sie und sortiert danach, schlägt aber nie eine vor.",
+    "queue": "Wartende Fälle",
+    "refresh": "Aktualisieren",
+    "loading": "Fälle werden geladen …",
+    "loadFailed": "Die Fälle konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+    "retry": "Erneut versuchen",
+    "empty": "Derzeit warten keine Fälle auf Sie.",
+    "previous": "Vorherige Fälle",
+    "next": "Weitere Fälle",
+    "savedFor": "Dringlichkeit für {name} gespeichert. Die Liste wurde neu sortiert.",
+    "level": {
+      "urgent": "Dringend – zuerst",
+      "inPerson": "Vor-Ort-Versorgung nötig",
+      "routine": "Wie gebucht",
+      "notAssessed": "Noch nicht eingeschätzt"
+    },
+    "case": {
+      "waitingSince": "Wartet seit",
+      "duration": "Dauer",
+      "severity": "Schweregrad",
+      "safetyScreen": "Sicherheitsabfrage",
+      "selfRated": "{value}/10 (Selbsteinschätzung)",
+      "notProvided": "Keine Angabe",
+      "noComplaint": "Kein Hauptanliegen angegeben",
+      "assess": "Dringlichkeit festlegen",
+      "change": "Dringlichkeit ändern",
+      "close": "Schließen",
+      "open": "Fall öffnen"
+    },
+    "safety": {
+      "recorded": "{result} ({date})",
+      "emergency": "Notfallzeichen angegeben (112)",
+      "urgent": "Dringende Warnzeichen angegeben (116117)",
+      "inPerson": "Vor-Ort-Versorgung empfohlen",
+      "noWarningSigns": "Keine Warnzeichen angegeben",
+      "none": "Vor diesem Fall wurde keine Sicherheitsabfrage erfasst"
+    },
+    "panel": {
+      "title": "Dringlichkeit",
+      "loading": "Dringlichkeit wird geladen …",
+      "loadFailed": "Die Dringlichkeit konnte nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "notAssessedYet": "Dieser Fall wurde noch nicht eingeschätzt.",
+      "setOn": "Festgelegt am {date}",
+      "earlier": "{count, plural, one {# frühere Entscheidung} other {# frühere Entscheidungen}}",
+      "saved": "Dringlichkeit gespeichert.",
+      "closed": "Für diesen Fall kann die Dringlichkeit nicht mehr geändert werden.",
+      "set": "Dringlichkeit festlegen",
+      "change": "Dringlichkeit ändern",
+      "save": "Dringlichkeit speichern",
+      "saving": "Wird gespeichert …",
+      "saveFailed": "Die Dringlichkeit konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "reload": "Neu laden"
+    },
+    "form": {
+      "urgentHint": "Vor anderen Fällen",
+      "inPersonHint": "Nicht für Video geeignet; Vor-Ort-Versorgung veranlassen",
+      "routineHint": "Gebuchte Sprechstunde beibehalten",
+      "reasonRequiredLabel": "Begründung (erforderlich)",
+      "reasonOptionalLabel": "Begründung (optional)",
+      "reasonHint": "{count} von {max} Zeichen. Nur für die behandelnde Ärztin oder den behandelnden Arzt sichtbar.",
+      "chooseLevel": "Wählen Sie eine Dringlichkeit.",
+      "reasonRequired": "Geben Sie eine kurze Begründung für diese Dringlichkeit an.",
+      "reasonTooLong": "Kürzen Sie die Begründung auf 500 Zeichen."
+    }
   }
 }

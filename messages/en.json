@@ -44,6 +44,7 @@
     "doctor": {
       "dashboard": "Dashboard",
       "workspace": "Workspace",
+      "triage": "Triage",
       "appointments": "Appointments",
       "patients": "Patients",
       "myPractices": "My Practices",
@@ -7724,7 +7725,16 @@
     "reviewAlreadyExists": "You have already reviewed this appointment.",
     "reviewNotFound": "This review was not found. It may have been removed.",
     "reviewPatientProfileMissing": "Only patients can write reviews.",
-    "reviewClinicianMissing": "This appointment has no clinician to review."
+    "reviewClinicianMissing": "This appointment has no clinician to review.",
+    "triageForbidden": "Only the assigned physician can assess the urgency of this case.",
+    "triageConsentRequired": "The patient has not consented to clinical data processing for this case.",
+    "triageClosed": "Urgency can no longer be set for this case.",
+    "triageStale": "Urgency was changed since this page loaded. Reload it before deciding again.",
+    "triageEpisodeUnavailable": "This case is no longer available.",
+    "triageUnavailable": "Triage is not available right now. Please try again later.",
+    "triageContextMismatch": "The clinical service answered for a different case. Reload the page.",
+    "triageUnconfirmed": "The urgency could not be confirmed. Reload the page to see what was saved.",
+    "triageCaseNotFound": "Case not found."
   },
   "intakeAnswers": {
     "fields": {
@@ -7789,5 +7799,73 @@
       "medicalDocument": "Medical document"
     },
     "notHeldIntro": "This appointment did not take place, so its clinicians can no longer open these documents. You can still stop sharing them."
+  },
+  "doctorTriage": {
+    "title": "Triage",
+    "intro": "Cases waiting for you, in the order of the urgency you set, then by how long they have waited. Cases you have not assessed yet come straight after urgent ones. The urgency is your decision: Qarevo stores and sorts by it and never suggests one.",
+    "queue": "Waiting cases",
+    "refresh": "Refresh",
+    "loading": "Loading cases…",
+    "loadFailed": "The cases could not be loaded. Please try again.",
+    "retry": "Try again",
+    "empty": "No cases are waiting for you.",
+    "previous": "Previous cases",
+    "next": "Next cases",
+    "savedFor": "Urgency saved for {name}. The list has been sorted again.",
+    "level": {
+      "urgent": "Urgent – see first",
+      "inPerson": "Needs in-person care",
+      "routine": "As booked",
+      "notAssessed": "Not assessed yet"
+    },
+    "case": {
+      "waitingSince": "Waiting since",
+      "duration": "Duration",
+      "severity": "Severity",
+      "safetyScreen": "Safety check",
+      "selfRated": "{value}/10 (self-rated)",
+      "notProvided": "Not provided",
+      "noComplaint": "No main concern given",
+      "assess": "Set urgency",
+      "change": "Change urgency",
+      "close": "Close",
+      "open": "Open case"
+    },
+    "safety": {
+      "recorded": "{result} ({date})",
+      "emergency": "Emergency signs reported (112)",
+      "urgent": "Urgent signs reported (116117)",
+      "inPerson": "In-person care advised",
+      "noWarningSigns": "No warning signs reported",
+      "none": "No safety check recorded before this case"
+    },
+    "panel": {
+      "title": "Urgency",
+      "loading": "Loading urgency…",
+      "loadFailed": "The urgency could not be loaded.",
+      "retry": "Try again",
+      "notAssessedYet": "This case has not been assessed yet.",
+      "setOn": "Set on {date}",
+      "earlier": "{count, plural, one {# earlier decision} other {# earlier decisions}}",
+      "saved": "Urgency saved.",
+      "closed": "Urgency can no longer be changed for this case.",
+      "set": "Set the urgency",
+      "change": "Change the urgency",
+      "save": "Save urgency",
+      "saving": "Saving…",
+      "saveFailed": "The urgency could not be saved. Please try again.",
+      "reload": "Reload"
+    },
+    "form": {
+      "urgentHint": "Before other cases",
+      "inPersonHint": "Not suitable for video; arrange in-person care",
+      "routineHint": "Keep the booked consultation",
+      "reasonRequiredLabel": "Reason (required)",
+      "reasonOptionalLabel": "Reason (optional)",
+      "reasonHint": "{count} of {max} characters. Visible only to the treating physician.",
+      "chooseLevel": "Choose an urgency level.",
+      "reasonRequired": "Give a short reason for this urgency.",
+      "reasonTooLong": "Shorten the reason to 500 characters."
+    }
   }
 }

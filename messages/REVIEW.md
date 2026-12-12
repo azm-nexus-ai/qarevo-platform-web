@@ -7,6 +7,7 @@ The message files are written by engineering. Before production, these groups ne
 | Medical wording (symptoms, red flags, consultation, certificates) | `consultation.*`, `safety.*`, `certificates.*` once converted | Clinician |
 | Physician clinical record form (field names, guidance and validation) | `recordEditor.fields.*`, `recordEditor.fieldRequired`, `recordEditor.fieldTooLong` | Clinician |
 | Prescription and care plan form problems | `doctorAuthoring.problem*` | Clinician |
+| Clinician triage: urgency levels, their hints and order, safety-check results (placeholders until the medical lead confirms the levels, deliverable 57) | `doctorTriage.level.*`, `doctorTriage.form.*`, `doctorTriage.safety.*`, `doctorTriage.intro` | Clinician |
 | Prices and fees (PAngV, GOÄ references, self-pay confirmation, the owner's self-pay price, what settlement counts of a call) | `booking.price.*`, `verification.fee.*`, `callAttendance.finalNote`, `callAttendance.openNote`, `settlement.*` once converted | Legal / tax advisor |
 | Legal notices and consent wording | any key ending in `Consent`, `Notice` or `Terms` | Legal |
 

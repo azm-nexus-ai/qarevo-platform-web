@@ -1,6 +1,6 @@
 import {
   BadgeCheck, Bell, Building2, CalendarClock, CalendarDays, ClipboardCheck, ClipboardList, Cog, FileText, FlaskConical, HeartPulse, KeyRound,
-  LayoutDashboard, LifeBuoy, MessageSquare, Pill, Receipt, ScrollText, ShieldAlert, ShieldCheck, SlidersHorizontal,
+  LayoutDashboard, LifeBuoy, ListOrdered, MessageSquare, Pill, Receipt, ScrollText, ShieldAlert, ShieldCheck, SlidersHorizontal,
   Stethoscope, UserCog, UserRound, Users, UsersRound, Video,
 } from 'lucide-react'
 import type { PortalNavGroup } from '@/components/layout/PortalNav'
@@ -12,6 +12,7 @@ export const DOCTOR_NAV_GROUPS: PortalNavGroup[] = [
   { title: 'today', items: [
     { label: 'Dashboard', href: DOCTOR_ROUTES.dashboard, icon: LayoutDashboard },
     { label: 'Workspace', href: DOCTOR_ROUTES.workspace, icon: Stethoscope },
+    { label: 'Triage', href: DOCTOR_ROUTES.triage, icon: ListOrdered },
     { label: 'Appointments', href: DOCTOR_ROUTES.appointments, icon: CalendarDays },
     { label: 'Messages', href: DOCTOR_ROUTES.messages, icon: MessageSquare },
     { label: 'Notifications', href: DOCTOR_ROUTES.notifications, icon: Bell, badge: 'notifications' },

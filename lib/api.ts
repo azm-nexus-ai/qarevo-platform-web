@@ -3,6 +3,7 @@ import { currentPortal, portalKey, readPortalIdentity, retireLegacyCredentials, 
 import { clinicalWriteHeaders } from './clinical-write-version';
 import { notifyProfileChanged, profileRevision } from '@/lib/profile-events';
 import { CLIENT_MESSAGES, translateClientMessage, translateRefusal } from '@/lib/client-errors';
+import { isTriageLevel, type SafetyOutcome, type TriageLevel } from '@/lib/triage';
 
 const getBaseUrl = () => typeof window !== 'undefined' ? window.location.origin : (process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8000');
 /** Public session marker only; credentials are held exclusively in HttpOnly cookies. */
@@ -109,6 +110,11 @@ function apiErrorCode(error: ApiError): string | null {
         const code = detail && typeof detail === "object" && !Array.isArray(detail) ? (detail as { error_code?: unknown }).error_code : null;
         return typeof code === "string" ? code : null;
     } catch { return null; }
+}
+
+/** The `error_code` of an API refusal, or null for anything else. */
+export function getApiErrorCode(error: unknown): string | null {
+    return error instanceof ApiError ? apiErrorCode(error) : null;
 }
 
 /**
@@ -978,6 +984,12 @@ export type DoctorEpisodeSummary = {
     doctor_notes_present: boolean;
     intake_submitted_at: string | null;
     chief_complaint: string | null;
+    duration?: string | null;
+    severity_self_assessment?: number | null;
+    reported_severity?: 'mild' | 'moderate' | 'severe' | null;
+    triage_level?: TriageLevel | null;
+    triage_assessed_at?: string | null;
+    safety_screen?: { outcome: SafetyOutcome; recorded_at: string } | null;
     latest_ai_job_id: string | null;
     latest_ai_job_status: string | null;
     ai_draft_ready: boolean;
@@ -995,6 +1007,7 @@ export type DoctorEpisodeListResponse = {
     has_next: boolean;
     has_previous: boolean;
     episodes_with_ai_ready: number;
+    sort?: 'newest' | 'triage';
 };
 
 export type DoctorEpisodeClinicalContextResponse = {
@@ -1220,12 +1233,52 @@ export type PaginationParams = {
 export async function getDoctorEpisodes(
     status?: string,
     pagination: PaginationParams = {},
+    order: { sort?: 'newest' | 'triage'; openOnly?: boolean } = {},
 ): Promise<DoctorEpisodeListResponse> {
     const params = new URLSearchParams();
     if (status) params.set("status", status);
     params.set("page", String(pagination.page ?? 1));
     params.set("page_size", String(pagination.page_size ?? 25));
+    if (order.sort === 'triage') params.set("sort", "triage");
+    if (order.openOnly) params.set("open_only", "true");
     return apiGet<DoctorEpisodeListResponse>(`/api/v1/doctor/episodes?${params.toString()}`);
+}
+
+export type TriageAssessment = {
+    id: string;
+    episode_id: string;
+    sequence: number;
+    level: TriageLevel;
+    reason: string | null;
+    source: 'CLINICIAN';
+    assessed_by: string;
+    episode_version: number;
+    assessed_at: string;
+};
+
+export type TriageState = { current: TriageAssessment | null; history: TriageAssessment[]; latest_sequence: number };
+
+export type TriageDecision = { level: TriageLevel; reason: string | null; expected_sequence: number };
+
+const isAssessment = (value: unknown, episodeId: string): value is TriageAssessment => {
+    if (!value || typeof value !== "object") return false;
+    const item = value as Record<string, unknown>;
+    return item.episode_id === episodeId && isTriageLevel(item.level) && item.source === 'CLINICIAN'
+        && Number.isInteger(item.sequence) && typeof item.assessed_at === "string";
+};
+
+/** The assigned physician's current urgency for a case and their earlier decisions, newest first. */
+export async function getEpisodeTriage(episodeId: string): Promise<TriageState> {
+    const value = await apiGet<unknown>(`/api/v1/doctor/episodes/${episodeId}/triage`);
+    return requireComplete<TriageState>(value, data =>
+        Number.isInteger(data.latest_sequence) && Array.isArray(data.history)
+        && (data.current === null || isAssessment(data.current, episodeId))
+        && (data.history as unknown[]).every(item => isAssessment(item, episodeId)));
+}
+
+export async function setEpisodeTriage(episodeId: string, decision: TriageDecision): Promise<TriageAssessment> {
+    const value = await apiPost<unknown, TriageDecision>(`/api/v1/doctor/episodes/${episodeId}/triage`, decision);
+    return requireComplete<TriageAssessment>(value, data => isAssessment(data, episodeId) && data.level === decision.level);
 }
 
 export async function getDoctorEpisodeClinicalContext(

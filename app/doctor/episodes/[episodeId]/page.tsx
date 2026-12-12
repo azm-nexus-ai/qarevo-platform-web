@@ -5,6 +5,8 @@ import { ApiError, getApiErrorDetail } from '@/lib/api'
 import { useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import ClinicalStatusBadge from '@/components/ui/ClinicalStatusBadge'
+import TriagePanel from '@/components/doctor/TriagePanel'
+import { triageClosed } from '@/lib/triage'
 import { PortalBadge } from '@/components/patient/PatientPortalPrimitives'
 import { actorRoleKey, aiJobStatusKey, fieldVerificationKey, readableCode } from '@/lib/workflow-labels'
 import type { ReactNode } from 'react'
@@ -251,6 +253,8 @@ export default function DoctorEpisodeDetailPage() {
           </div>
         </div>
       </Section>
+
+      <TriagePanel episodeId={episode.episode_id} closed={triageClosed(episode.status)} headingLevel="h2" />
 
       <Section title={t('sectionIntake')}>
         {Object.keys(intakeResponses).length === 0 ? (
