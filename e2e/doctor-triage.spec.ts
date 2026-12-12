@@ -164,7 +164,7 @@ test('a decision made on an outdated screen is refused and the physician reloads
 test('when triage is unavailable the page says so and offers to try again', async ({ page, context }) => {
   const state = await prepare(context, { triageUnavailable: true })
   await page.goto('/doctor/triage')
-  await expect(page.getByRole('alert')).toContainText('Triage is not available right now.')
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('Triage is not available right now.')
   state.triageUnavailable = false
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByRole('article')).toHaveCount(3)
