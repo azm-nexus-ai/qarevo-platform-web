@@ -102,6 +102,8 @@ function tab(localStorage = storage(), fetchImpl = async () => new Response('{}'
   vm.runInNewContext(compile('clinical-write-version.ts'), { ...shared, module: conditional, exports: conditional.exports })
   const clientErrors = { exports: {} }
   vm.runInNewContext(compile('client-errors.ts'), { module: clientErrors, exports: clientErrors.exports })
+  const triage = { exports: {} }
+  vm.runInNewContext(compile('triage.ts'), { module: triage, exports: triage.exports })
   const api = { exports: {} }
   vm.runInNewContext(apiCode, {
     ...shared, module: api, exports: api.exports,
@@ -111,6 +113,7 @@ function tab(localStorage = storage(), fetchImpl = async () => new Response('{}'
       if (name === '@/lib/profile-events') return profile.exports
       if (name === './clinical-write-version') return conditional.exports
       if (name === '@/lib/client-errors') return clientErrors.exports
+      if (name === '@/lib/triage') return triage.exports
       throw new Error('Unexpected import: ' + name)
     },
   })
