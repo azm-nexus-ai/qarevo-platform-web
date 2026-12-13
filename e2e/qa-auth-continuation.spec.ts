@@ -30,7 +30,7 @@ async function authFixture(context: BrowserContext, held: 'login' | 'onboarding'
     if (path === '/api/v1/patient/settings') return route.fulfill({json: {user_id: patient.user_id, first_name: 'Synthetic', last_name: 'Patient', emergency_contacts: []}})
     if (path === '/api/v1/patient/profile-image') return route.fulfill({json: {image: null}})
     if (path === '/api/v1/patient/dashboard') return route.fulfill({json: {patient_name: 'Synthetic Patient', care_plans: [], medications: [], summary_cards: [], ai_insights: [], notifications: []}})
-    if (path === '/api/v1/patient/doctors') return route.fulfill({json: {doctors: []}})
+    if (path === '/api/v1/patient/doctors/search') return route.fulfill({json: {doctors: []}})
     if (path === '/api/v1/patient/doctors/recent') return route.fulfill({json: {recent_doctors: []}})
     return route.fulfill({status: 404, json: {detail: 'No synthetic auth fixture.'}})
   })

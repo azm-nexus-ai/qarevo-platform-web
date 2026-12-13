@@ -16,7 +16,7 @@ async function patient(context: BrowserContext, search: { fail: boolean; doctors
     if (path === '/api/v1/patient/settings') return route.fulfill({ json: { user_id: identity.user_id, first_name: 'Synthetic', insurance: { insurance_type: 'GKV', insurance_provider_name: 'Synthetic BKK' }, emergency_contacts: [] } })
     if (path.endsWith('/settings/onboarding')) return route.fulfill({ json: { complete: true, next_step: null, completed_steps: [] } })
     if (path === '/api/v1/patient/doctors/recommended') return route.fulfill({ json: { doctors: [] } })
-    if (path === '/api/v1/patient/doctors') return search.fail
+    if (path === '/api/v1/patient/doctors/search') return search.fail
       ? route.fulfill({ status: 500, json: { detail: 'Internal server error' } })
       : route.fulfill({ json: { doctors: search.doctors, total: search.doctors.length, filtered_count: search.doctors.length, has_next: false, has_previous: false } })
     return route.fulfill({ json: {} })

@@ -22,6 +22,7 @@ import { doctorVerification } from '@/lib/doctor-verification'
 import HoverBtn from '@/components/buttons/HoverBtn'
 import TrustCard from '@/components/cards/TrustCard'
 import { bookingFunding } from '@/lib/booking-funding'
+import { takeHandedOffSpecialty } from '@/lib/find-doctor-handoff'
 import { searchPatientDoctors, getPatientSettings, getRecommendedDoctors, isAuthError, clearPortalSession, type PatientSettings, type PatientDoctor } from '@/lib/api'
 import ProfileImage from '@/components/patient/ProfileImage'
 import { physicianPath } from '@/lib/physician-slug'
@@ -45,20 +46,7 @@ function buildProfileHref(
   physician: PatientDoctor,
   intent: 'view' | 'book',
   bookingParams: { toString: () => string },
-  state: {
-    q: string
-    specialty: string
-    availability: string
-    gender: string
-    language: string
-    experience: string
-    consultationType: string
-    insurance: string
-    rating: string
-    price: string
-    distance: string
-    sort: string
-  },
+  state: { consultationType: string },
 ) {
   const preferredService =
     state.consultationType !== 'any'
@@ -67,23 +55,9 @@ function buildProfileHref(
       ? 'video'
       : physician.consultationTypes[0]
 
-  const params = new URLSearchParams({
-    q: state.q,
-    sp: state.specialty,
-    av: state.availability,
-    g: state.gender,
-    l: state.language,
-    exp: state.experience,
-    ct: state.consultationType,
-    ins: state.insurance,
-    r: state.rating,
-    p: state.price,
-    d: state.distance,
-    s: state.sort,
-    intent,
-    from: 'find-doctor',
-    svc: preferredService,
-  })
+  // Search terms and filters stay on this page: they describe a health need, and
+  // a profile URL reaches request logs and browser history (HRD-007).
+  const params = new URLSearchParams({ intent, from: 'find-doctor', svc: preferredService })
 
   for (const [key, value] of buildBookingQueryParams(bookingParams, null, preferredService)) params.set(key, value)
   params.set('from', 'find-doctor')
@@ -180,6 +154,13 @@ function FindDoctorPageContent() {
     price !== 'any' && { key: 'price', label: t(price === 'under-130' ? 'under130' : price === '130-180' ? 'price130to180' : 'priceOver180'), clear: () => { setPrice('any'); setPage(1) } },
     distance !== 'any' && { key: 'distance', label: t(distance === 'under-5' ? 'under5Km' : distance === 'under-10' ? 'under10Km' : 'under25Km'), clear: () => { setDistance('any'); setPage(1) } },
   ].filter((item): item is { key: string; label: string; clear: () => void } => Boolean(item))
+
+  useEffect(() => {
+    // "Book by specialty" on the dashboard hands its choice over in this tab's storage.
+    const handedOff = takeHandedOffSpecialty(QUICK_SPECIALTIES)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- tab storage exists only after hydration
+    if (handedOff) setSpecialty(handedOff)
+  }, [])
 
   useEffect(() => {
     const authFlowState = readAuthFlowState()
@@ -768,7 +749,7 @@ function FindDoctorPageContent() {
                       </p>
 
                       <div style={{ marginTop: '12px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                        <Link href={buildProfileHref(doctor, 'view', bookingParams, { q, specialty, availability, gender, language, experience, consultationType, insurance, rating, price, distance, sort: sortBy })} style={{ minHeight: '40px', padding: '0 14px', borderRadius: '11px', textDecoration: 'none', border: "1px solid var(--border)", background: "var(--surface-glass)", color: T.navy, fontSize: '13px', fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
+                        <Link href={buildProfileHref(doctor, 'view', bookingParams, { consultationType })} style={{ minHeight: '40px', padding: '0 14px', borderRadius: '11px', textDecoration: 'none', border: "1px solid var(--border)", background: "var(--surface-glass)", color: T.navy, fontSize: '13px', fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
                           {t('viewProfile')}
                         </Link>
                         <Link href={buildBookingHref(doctor, bookingParams, { consultationType, insurance })} style={{ minHeight: '40px', padding: '0 14px', borderRadius: '11px', textDecoration: 'none', border: 'none', background: '#20B5DF', color: '#fff', fontSize: '13px', fontWeight: 700, boxShadow: '0 4px 12px rgba(32,181,223,0.3)', display: 'inline-flex', alignItems: 'center' }}>
@@ -831,7 +812,7 @@ function FindDoctorPageContent() {
                   <p style={{ margin: 0, fontSize: '13px', color: T.slate2 }}>{t('tapTheHeartIconOn')}</p>
                 ) : (
                   physicians.filter((p) => favorites[p.id]).map((p) => (
-                    <Link key={p.id} href={buildProfileHref(p, 'view', bookingParams, { q, specialty, availability, gender, language, experience, consultationType, insurance, rating, price, distance, sort: sortBy })} style={{ textDecoration: 'none', border: "1px solid var(--border)", borderRadius: '11px', padding: '9px 10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: T.navy, fontSize: "13px", fontWeight: 600 }}>
+                    <Link key={p.id} href={buildProfileHref(p, 'view', bookingParams, { consultationType })} style={{ textDecoration: 'none', border: "1px solid var(--border)", borderRadius: '11px', padding: '9px 10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: T.navy, fontSize: "13px", fontWeight: 600 }}>
                       {p.name}
                       <Ico p={ICONS.arrowSm} size={13} sw={1.8} color={T.slate2} />
                     </Link>

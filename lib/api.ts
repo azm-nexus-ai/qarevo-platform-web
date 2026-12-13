@@ -4,6 +4,7 @@ import { clinicalWriteHeaders } from './clinical-write-version';
 import { notifyProfileChanged, profileRevision } from '@/lib/profile-events';
 import { CLIENT_MESSAGES, translateClientMessage, translateRefusal } from '@/lib/client-errors';
 import { isTriageLevel, type SafetyOutcome, type TriageLevel } from '@/lib/triage';
+import { doctorSearchBody } from '@/lib/find-doctor-handoff';
 
 const getBaseUrl = () => typeof window !== 'undefined' ? window.location.origin : (process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8000');
 /** Public session marker only; credentials are held exclusively in HttpOnly cookies. */
@@ -1518,9 +1519,10 @@ export async function resendVerificationEmail(
     return apiPost<ResendVerificationEmailResponse>("/api/v1/auth/resend-verification-email", body);
 }
 
+// Search terms describe a health need, so they travel in the body: a query
+// string reaches request logs at every hop (security register HRD-007).
 export async function searchPatientDoctors(params: URLSearchParams): Promise<DoctorSearchResponse> {
-    const query = params.toString();
-    return apiGet<DoctorSearchResponse>(`/api/v1/patient/doctors${query ? `?${query}` : ""}`);
+    return apiPost<DoctorSearchResponse>("/api/v1/patient/doctors/search", doctorSearchBody(params));
 }
 
 export async function getRecommendedDoctors(): Promise<DoctorSearchResponse> {

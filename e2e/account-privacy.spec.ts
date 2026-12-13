@@ -132,7 +132,7 @@ async function mockApi(context: BrowserContext) {
       return route.fulfill({ headers: cors, status: scenario.dashboardStatus || 200, json: { patient_name: 'Synthetic Patient', care_plans: [], medications: [], summary_cards: [], ai_insights: [], notifications: [] } })
     }
     if (pathname === '/api/v1/patient/settings/health-info') return route.fulfill({ headers: cors, json: {} })
-    if (pathname === '/api/v1/patient/doctors') return route.fulfill({ headers: cors, json: { doctors: [] } })
+    if (pathname === '/api/v1/patient/doctors/search') return route.fulfill({ headers: cors, json: { doctors: [] } })
     if (pathname === '/api/v1/patient/doctors/recent') return route.fulfill({ headers: cors, json: { recent_doctors: [] } })
     if (pathname === '/api/v1/patient/referrals') return route.fulfill({ headers: cors, json: { providers: [] } })
     return route.fulfill({ status: 404, headers: cors, json: { detail: 'Unmocked test endpoint: ' + pathname } })

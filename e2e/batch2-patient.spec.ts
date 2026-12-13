@@ -21,7 +21,7 @@ async function prepare(context:BrowserContext, now=Date.now()){
    return route.fulfill({headers,json:{submitted_at:new Date(now).toISOString(),ai_draft:{status:'queued'}}})
   }
   if(path.endsWith(`/episodes/${episode}/billing/authorize`)){state.authorized++;expect(route.request().postDataJSON()).toEqual({insurance_type:'SELF_PAY',currency:'EUR'});return route.fulfill({headers,json:{id:'synthetic-billing',episode_id:episode,patient_id:'synthetic-patient',status:'AUTHORIZED',currency:'EUR',insurance_type:'SELF_PAY'}})}
-  if(path.includes('/patient/doctors/'))return route.fulfill({headers,json:{id:'synthetic-doctor',name:'Assigned Clinician',insurance:['Self pay'],languages:['English'],services:[{type:'video',duration:'30 min',price:50}]}})
+  if(path.includes('/patient/doctors/')&&!path.endsWith('/doctors/search'))return route.fulfill({headers,json:{id:'synthetic-doctor',name:'Assigned Clinician',insurance:['Self pay'],languages:['English'],services:[{type:'video',duration:'30 min',price:50}]}})
   if(path.endsWith('/patient/appointments'))return route.fulfill({headers,json:{time_zone:'Europe/Berlin',appointments:[{id:'photo-a',provider_id:'doctor-a',provider_name:'Assigned Doctor Alpha',provider_image_url:'/synthetic-alpha.png',start_at:new Date(now+600000).toISOString(),end_at:new Date(now+2400000).toISOString(),status:'BOOKED'},{id:'photo-b',provider_id:'doctor-b',provider_name:'Assigned Doctor Beta',provider_image_url:'/synthetic-beta.png',start_at:new Date(now+4200000).toISOString(),end_at:new Date(now+6000000).toISOString(),status:'BOOKED'},{id:'photo-c',provider_id:'doctor-c',provider_name:'Assigned Doctor Gamma',provider_image_url:null,start_at:new Date(now+6600000).toISOString(),end_at:new Date(now+8400000).toISOString(),status:'BOOKED'}]}})
   return route.fulfill({headers,status:404,json:{detail:'No synthetic fixture'}})
  })
@@ -109,7 +109,7 @@ for (const legacy of [true, false]) for (const width of [390, 1440]) {
    if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers})
    if(path==='/api/v1/patient/doctors/recommended')return route.fulfill({headers,json:{doctors:[recommended],recommendations:[recommended],total:1,filters:{}}})
    if(path==='/api/v1/patient/doctors/recent')return route.fulfill({headers,json:{recent_doctors:[recent],total:1}})
-   if(path==='/api/v1/patient/doctors')return route.fulfill({headers,json:{doctors:[search],total:1,filtered_count:1,page:1,page_size:8,has_next:false,has_previous:false,filters:{}}})
+   if(path==='/api/v1/patient/doctors/search')return route.fulfill({headers,json:{doctors:[search],total:1,filtered_count:1,page:1,page_size:8,has_next:false,has_previous:false,filters:{}}})
    if(path==='/api/v1/patient/dashboard')return route.fulfill({headers,json:{patient_name:'Synthetic Patient',upcoming_appointments:[],health_summary:{},notifications:[]}})
    if(path==='/api/v1/patient/health-info')return route.fulfill({headers,json:{}})
    return route.fallback()

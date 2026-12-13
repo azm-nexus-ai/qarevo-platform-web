@@ -18,7 +18,7 @@ async function bookingFixtures(context: BrowserContext) {
     if (path === '/api/v1/patient/settings/health-info') return route.fulfill({json: {}})
     if (path === '/api/v1/patient/profile-image') return route.fulfill({json: {image: null}})
     if (path === '/api/v1/patient/dashboard') return route.fulfill({json: {patient_name: 'Synthetic Patient', care_plans: [], medications: [], summary_cards: [], ai_insights: [], notifications: []}})
-    if (path === '/api/v1/patient/doctors') return route.fulfill({json: {doctors: [doctor], total: 1, filtered_count: 1, has_next: false, has_previous: false}})
+    if (path === '/api/v1/patient/doctors/search') return route.fulfill({json: {doctors: [doctor], total: 1, filtered_count: 1, has_next: false, has_previous: false}})
     if (path === '/api/v1/patient/doctors/recommended') return route.fulfill({json: {doctors: []}})
     if (path === '/api/v1/patient/doctors/recent') return route.fulfill({json: {recent_doctors: []}})
     if (path === `/api/v1/patient/doctors/${provider}`) {

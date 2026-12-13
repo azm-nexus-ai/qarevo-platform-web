@@ -1,6 +1,7 @@
 'use client'
 import { useLocale, useNow, useTranslations } from 'next-intl'
 import { roomWindow } from '@/lib/appointment-room'
+import { handOffSpecialty } from '@/lib/find-doctor-handoff'
 import { nextSlotText } from '@/lib/doctor-slot'
 import { readPortalIdentity } from '@/lib/portal-scope'
 import ProfileImage from '@/components/patient/ProfileImage'
@@ -460,7 +461,9 @@ export default function PatientDashboardPage() {
     if (!specialty) return
     setSelectedSpecialty(specialty)
     setSpecialtyMenuOpen(false)
-    router.push(`${PATIENT_ROUTES.findDoctor}?specialty=${encodeURIComponent(specialty)}`)
+    // The search reads the specialty from this tab's storage, so it never appears in a URL.
+    handOffSpecialty(specialty)
+    router.push(PATIENT_ROUTES.findDoctor)
   }
 
   useEffect(() => {

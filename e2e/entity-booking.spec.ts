@@ -23,7 +23,7 @@ async function prepare(context: BrowserContext, options: unknown, extra: { cover
     if (path.endsWith('/patient/settings')) return route.fulfill({ headers, json: { first_name: 'Synthetic', last_name: 'Patient', email: 'patient@example.invalid', emergency_contacts: [], insurance: extra.coverage ? { id: 'ins', insurance_type: extra.coverage, insurance_provider_name: 'Synthetic BKK' } : undefined } })
     if (path === '/api/v1/patient/booking/options') { expect(url.searchParams.get('provider_id')).toBe(PROVIDER); return route.fulfill({ headers, json: options }) }
     if (path === `/api/v1/patient/doctors/${PROVIDER}`) return route.fulfill({ headers, json: { id: PROVIDER, name: 'Synthetic Clinician', languages: [], insurance: [], services: [] } })
-    if (path === '/api/v1/patient/doctors') { state.searches.push(url.searchParams.get('coverage') ?? ''); return route.fulfill({ headers, json: { doctors: [], total: 0, total_count: 0, filtered_count: 0, page: 1, page_size: 12, has_next: false, has_previous: false } }) }
+    if (path === '/api/v1/patient/doctors/search') { state.searches.push(route.request().postDataJSON()?.coverage ?? ''); return route.fulfill({ headers, json: { doctors: [], total: 0, total_count: 0, filtered_count: 0, page: 1, page_size: 12, has_next: false, has_previous: false } }) }
     if (path === '/api/v1/patient/booking-datetime/slots') return route.fulfill({ headers, json: { date: '2030-07-10', slots: [slot.label], slot_details: [slot], schedule_ready: true } })
     if (path === `/api/v1/patient/episodes/${EPISODE}/intake`) return route.fulfill({ headers, json: { responses: { raw_text: 'Synthetic rehearsal only' } } })
     if (path === '/api/v1/patient/appointments' && route.request().method() === 'POST') {

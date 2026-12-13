@@ -86,7 +86,7 @@ async function profileFixtures(context: import('@playwright/test').BrowserContex
     if(path==='/api/v1/patient/settings/health-info')return route.fulfill({json:{}})
     if(path==='/api/v1/patient/settings/passkeys/status')return route.fulfill({json:{available:false,enabled:false}})
     if(path==='/api/v1/patient/dashboard')return route.fulfill({json:{patient_name:'Synthetic Patient',care_plans:[],medications:[],summary_cards:[],ai_insights:[],notifications:[]}})
-    if(path==='/api/v1/patient/doctors')return route.fulfill({json:{doctors:[]}})
+    if(path==='/api/v1/patient/doctors/search')return route.fulfill({json:{doctors:[]}})
     if(path==='/api/v1/patient/doctors/recent')return route.fulfill({json:{recent_doctors:[]}})
     return route.fulfill({status:404,json:{detail:`No synthetic fixture for ${path}`}})
   })

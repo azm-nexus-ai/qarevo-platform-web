@@ -72,7 +72,7 @@ async function prepare(context: BrowserContext) {
     if (path.endsWith('/patient/medical-records')) return route.fulfill({ json: { records: [], timeline: state.timeline } })
     if (path.endsWith('/patient/dashboard')) return route.fulfill({ json: { patient_name: 'Synthetic Patient', notifications: state.notifications, timeline_items: state.timeline, summary_cards: [], care_plans: [], medications: [] } })
     if (path.endsWith('/patient/prescription-care-plan')) return route.fulfill({ json: { medications: [], care_plans: [] } })
-    if (path.endsWith('/patient/doctors')) return route.fulfill({ json: { doctors: [], total: 0 } })
+    if (path.endsWith('/patient/doctors/search')) return route.fulfill({ json: { doctors: [], total: 0 } })
     if (path.endsWith('/patient/doctors/recent')) return route.fulfill({ json: { recent_doctors: [] } })
     return route.fulfill({ status: 404, json: { detail: 'No synthetic fixture' } })
   })
