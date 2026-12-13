@@ -1,0 +1,6 @@
+# Known false positives, reviewed 13 Dec 2026: synthetic test fixtures, no secrets.
+# Each line is a gitleaks fingerprint (commit:file:rule:line). Add new ones only after review.
+35c30664b288195274514e7a08d514bfb4b88a34:e2e/physician-profile.spec.ts:generic-api-key:6
+4029e0d1f771ee4144b2e8f2f37329d1ca4b2ee4:e2e/settlement.spec.ts:generic-api-key:53
+ee86e6bebe82fa36624196dadc9cc33bfb4e0b54:e2e/treating-entity-verification.spec.ts:generic-api-key:13
+089bdbc10a0ac7ef1e917aebc6576c95bad1edcc:tests/doctor-registration.test.cjs:generic-api-key:13
