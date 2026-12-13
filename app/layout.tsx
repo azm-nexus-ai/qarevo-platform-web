@@ -10,6 +10,7 @@ import { NavigationGuards } from '@/components/ui/NavigationGuards'
 import ScopedMessages from '@/i18n/ScopedMessages'
 import ErrorTranslator from '@/components/i18n/ErrorTranslator'
 import { getLocale, getTranslations } from 'next-intl/server'
+import { headers } from 'next/headers'
 
 const publicSans = localFont({
   src: '../public/fonts/PublicSans-Variable.ttf',
@@ -49,9 +50,11 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale()
+  // proxy.ts issues a nonce per page; without it the policy would block the theme bootstrap.
+  const nonce = (await headers()).get('x-nonce') ?? undefined
   return (
     <html suppressHydrationWarning lang={locale} className={publicSans.variable}>
-      <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} /></head>
+      <head><script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} /></head>
       <body>
         {/* Shared messages only; each portal's layout adds its own (i18n/ScopedMessages). */}
         <ScopedMessages scope='root'><ErrorTranslator /><NavigationGuards><ThemeProvider><PortalSessionBoundary>{children}<Footer /></PortalSessionBoundary></ThemeProvider></NavigationGuards></ScopedMessages>
