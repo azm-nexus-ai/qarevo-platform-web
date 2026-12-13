@@ -60,9 +60,10 @@ export function clinicianPage(value: unknown, requested: ClinicianPageRequest): 
     paginated: false, hasNext: false, hasPrevious: false, canReview: false, statusOptions }
 }
 
-export function clinicianPagePath(kind: 'all' | 'pending', page: ClinicianPageRequest, search: string, status = '') {
-  const params = new URLSearchParams({ limit: String(page.limit), offset: String(page.offset) })
-  if (search.trim()) params.set('search', search.trim())
-  if (kind === 'all' && status) params.set('status', status)
-  return `/api/v1/admin/doctors${kind === 'pending' ? '/pending/page' : ''}?${params.toString()}`
+/** The roster search travels in a POST body, so clinician names and emails stay out of URLs and logs (HRD-007). */
+export function clinicianPageRequest(kind: 'all' | 'pending', page: ClinicianPageRequest, search: string, status = '') {
+  const body: Record<string, string | number> = { limit: page.limit, offset: page.offset }
+  if (search.trim()) body.search = search.trim()
+  if (kind === 'all' && status) body.status = status
+  return { path: `/api/v1/admin/doctors${kind === 'pending' ? '/pending' : ''}/search`, body }
 }

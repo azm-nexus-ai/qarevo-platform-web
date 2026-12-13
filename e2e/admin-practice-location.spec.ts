@@ -19,7 +19,7 @@ async function prepare(page: Page, context: BrowserContext, options: { canEdit?:
     if (path.endsWith('/browser-csrf')) return route.fulfill({ json: { csrf_token: 'synthetic-csrf' } })
     if (path.startsWith('/api/v1/session')) return route.fulfill({ json: testSessionTiming(identity) })
     if (path === `/api/v1/admin/doctors/${provider}/verification`) return route.fulfill({ json: { ...clinician, can_review: state.canEdit } })
-    if (path === '/api/v1/admin/doctors' || path === '/api/v1/admin/doctors/pending/page') return route.fulfill({ json: { doctors: [clinician], total: 1, limit: Number(url.searchParams.get('limit') || 50), offset: 0, has_next: false, has_previous: false, can_review: state.canEdit, status_options: [{ value: 'ACTIVE', label: 'Active' }] } })
+    if (path === '/api/v1/admin/doctors/search' || path === '/api/v1/admin/doctors/pending/search') return route.fulfill({ json: { doctors: [clinician], total: 1, limit: Number(request.postDataJSON()?.limit || 50), offset: 0, has_next: false, has_previous: false, can_review: state.canEdit, status_options: [{ value: 'ACTIVE', label: 'Active' }] } })
     if (path === `/api/v1/admin/doctors/${provider}/practice-location`) {
       if (request.method() === 'GET') return route.fulfill({ json: { ...state.location, can_edit: state.canEdit } })
       expect(request.headers()['x-qarevo-portal']).toBe('admin')

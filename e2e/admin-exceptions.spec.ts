@@ -27,7 +27,7 @@ async function prepare(context: BrowserContext) {
     const request = route.request(), url = new URL(request.url()), path = url.pathname
     if (path.endsWith('/browser-csrf')) return route.fulfill({ json: { csrf_token: 'synthetic-csrf' } })
     if (path.startsWith('/api/v1/session')) return route.fulfill({ json: testSessionTiming(identity) })
-    if (path === '/api/v1/admin/admin-users') return route.fulfill({ json: {
+    if (path === '/api/v1/admin/admin-users/search') return route.fulfill({ json: {
       admin_users: [
         { id: 'a1', user_id: ME, full_name: 'Synthetic Admin One', email: 'admin.one@example.test', role: 'super_admin', status: 'ACTIVE', created_at: null, last_login_at: null },
         { id: 'a2', user_id: OTHER, full_name: 'Synthetic Admin Two', email: 'admin.two@example.test', role: 'operations_admin', status: 'ACTIVE', created_at: null, last_login_at: null },

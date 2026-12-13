@@ -19,9 +19,12 @@ async function prepare(context: BrowserContext, page: Page, count = 63, canRevie
     const request = route.request(), url = new URL(request.url()), path = url.pathname
     if (path.endsWith('/browser-csrf')) return route.fulfill({ json: { csrf_token: 'synthetic-csrf' } })
     if (path.startsWith('/api/v1/session')) return route.fulfill({ json: testSessionTiming(request.headers()['x-qarevo-portal'] === 'patient' ? state.patient : state.identity) })
-    if (path === '/api/v1/admin/doctors' || path === '/api/v1/admin/doctors/pending/page') {
+    if (path === '/api/v1/admin/doctors/search' || path === '/api/v1/admin/doctors/pending/search') {
       expect(request.headers()['x-qarevo-portal']).toBe('admin')
-      const kind = path.endsWith('/pending/page') ? 'pending' : 'all', limit = Number(url.searchParams.get('limit')), requested = Number(url.searchParams.get('offset')), search = url.searchParams.get('search') || '', status = url.searchParams.get('status') || ''
+      // HRD-007: the roster search travels in the body; the URL never carries it.
+      expect(request.method()).toBe('POST'); expect(url.search).toBe('')
+      const filters = request.postDataJSON() ?? {}
+      const kind = path.endsWith('/pending/search') ? 'pending' : 'all', limit = Number(filters.limit), requested = Number(filters.offset), search = filters.search || '', status = filters.status || ''
       state.requests.push({ kind, limit, offset: requested, search, status })
       const rows = state.rows.filter(row => (!search || (row.full_name + row.email).toLowerCase().includes(search.toLowerCase())) &&
         (kind !== 'pending' || (row.verification_status === 'PENDING_VERIFICATION' && row.status === 'ACTIVE')) &&

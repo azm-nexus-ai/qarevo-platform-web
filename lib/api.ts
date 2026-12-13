@@ -2801,14 +2801,13 @@ export async function getAdminDoctors(
     limit: number = 50,
     offset: number = 0,
 ): Promise<AdminDoctorsListResponse> {
-    const params = new URLSearchParams();
-    if (status) params.set("status", status);
-    if (specialty) params.set("specialty", specialty);
-    if (region) params.set("region", region);
-    if (search) params.set("search", search);
-    params.set("limit", String(limit));
-    params.set("offset", String(offset));
-    return apiGet<AdminDoctorsListResponse>(`/api/v1/admin/doctors?${params.toString()}`);
+    // Filters travel in the body so names and emails stay out of URLs and request logs (HRD-007).
+    const body: Record<string, string | number> = { limit, offset };
+    if (status) body.status = status;
+    if (specialty) body.specialty = specialty;
+    if (region) body.region = region;
+    if (search) body.search = search;
+    return apiReadPost<AdminDoctorsListResponse>("/api/v1/admin/doctors/search", body);
 }
 
 export async function getAdminDoctor(providerId: string): Promise<AdminDoctor> {
@@ -2823,9 +2822,9 @@ export async function getPendingDoctors(limit: number = 50, offset: number = 0):
 }
 
 export async function getPendingDoctorsPage(limit: number = 25, offset: number = 0, search?: string): Promise<AdminPendingDoctorsPageResponse> {
-    const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
-    if (search?.trim()) params.set('search', search.trim());
-    return apiGet<AdminPendingDoctorsPageResponse>(`/api/v1/admin/doctors/pending/page?${params.toString()}`);
+    const body: Record<string, string | number> = { limit, offset };
+    if (search?.trim()) body.search = search.trim();
+    return apiReadPost<AdminPendingDoctorsPageResponse>('/api/v1/admin/doctors/pending/search', body);
 }
 
 export async function getDoctorVerificationDetails(providerId: string): Promise<AdminDoctorVerification> {
@@ -2847,12 +2846,10 @@ export async function getAdminPatients(
     limit: number = 50,
     offset: number = 0,
 ): Promise<AdminPatientsListResponse> {
-    const params = new URLSearchParams();
-    if (search) params.set("search", search);
-    if (status) params.set("status", status);
-    params.set("limit", String(limit));
-    params.set("offset", String(offset));
-    return apiGet<AdminPatientsListResponse>(`/api/v1/admin/patients?${params.toString()}`);
+    const body: Record<string, string | number> = { limit, offset };
+    if (search) body.search = search;
+    if (status) body.status = status;
+    return apiReadPost<AdminPatientsListResponse>("/api/v1/admin/patients/search", body);
 }
 
 export async function getAdminPatient(patientId: string): Promise<AdminPatient> {
@@ -2879,13 +2876,11 @@ export async function getAdminUsers(
     limit: number = 50,
     offset: number = 0,
 ): Promise<AdminUsersListResponse> {
-    const params = new URLSearchParams();
-    if (role) params.set("role", role);
-    if (status) params.set("status", status);
-    if (search) params.set("search", search);
-    params.set("limit", String(limit));
-    params.set("offset", String(offset));
-    const value = await apiGet<unknown>(`/api/v1/admin/admin-users?${params.toString()}`);
+    const body: Record<string, string | number> = { limit, offset };
+    if (role) body.role = role;
+    if (status) body.status = status;
+    if (search) body.search = search;
+    const value = await apiReadPost<unknown>("/api/v1/admin/admin-users/search", body);
     return requireComplete<AdminUsersListResponse>(value, data => Array.isArray(data.admin_users) && typeof data.total === "number");
 }
 
@@ -3145,25 +3140,14 @@ export async function searchAdminAuditLogs(
     limit: number = 50,
     offset: number = 0,
 ): Promise<AdminAuditLogsListResponse> {
-    const params = new URLSearchParams();
-    if (adminUserId) params.set("admin_user_id", adminUserId);
-    if (action) params.set("action", action);
-    if (targetType) params.set("target_type", targetType);
-    if (searchTerm) params.set("search_term", searchTerm);
-    if (dateFrom) params.set("date_from", dateFrom);
-    if (dateTo) params.set("date_to", dateTo);
-    params.set("limit", String(limit));
-    params.set("offset", String(offset));
-    return apiPost<AdminAuditLogsListResponse>("/api/v1/admin/audit-logs/search", {
-        admin_user_id: adminUserId,
-        action,
-        target_type: targetType,
-        search_term: searchTerm,
-        date_from: dateFrom,
-        date_to: dateTo,
-        limit,
-        offset,
-    });
+    const body: Record<string, string | number> = { limit, offset };
+    if (adminUserId) body.admin_user_id = adminUserId;
+    if (action) body.action = action;
+    if (targetType) body.target_type = targetType;
+    if (searchTerm) body.search_term = searchTerm;
+    if (dateFrom) body.date_from = dateFrom;
+    if (dateTo) body.date_to = dateTo;
+    return apiReadPost<AdminAuditLogsListResponse>("/api/v1/admin/audit-logs/search", body);
 }
 
 export async function exportAdminAuditLogs(dateFrom?: string, dateTo?: string, format: string = "json"): Promise<Record<string, unknown>> {

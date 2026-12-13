@@ -88,8 +88,8 @@ test('an administrator whose filters hide everyone can clear them', async ({ pag
     const url = new URL(route.request().url())
     if (url.pathname.endsWith('/browser-csrf')) return route.fulfill({ json: { csrf_token: 'synthetic-csrf' } })
     if (url.pathname.startsWith('/api/v1/session')) return route.fulfill({ json: testSessionTiming(identity) })
-    if (url.pathname === '/api/v1/admin/admin-users') {
-      const rows = url.searchParams.get('search') ? [] : [owner]
+    if (url.pathname === '/api/v1/admin/admin-users/search') {
+      const rows = route.request().postDataJSON()?.search ? [] : [owner]
       return route.fulfill({ json: { admin_users: rows, total: rows.length, limit: 50, offset: 0, can_manage: true, current_admin_id: 'synthetic-owner' } })
     }
     return route.fulfill({ status: 404, json: { detail: 'No synthetic fixture.' } })

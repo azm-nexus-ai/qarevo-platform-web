@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { ACCOUNT_CHANGED, readAccountScope } from '@/lib/account-storage'
 import { currentPortal } from '@/lib/portal-scope'
 import { usePortalResource } from '@/lib/use-portal-resource'
-import { clinicianPage, clinicianPagePath, type ClinicianRow } from '@/lib/admin-clinicians'
+import { clinicianPage, clinicianPageRequest, type ClinicianRow } from '@/lib/admin-clinicians'
 import DoctorReviewDialog from '@/components/admin/DoctorReviewDialog'
 import ProfileAvatar from '@/components/branding/ProfileAvatar'
 import { PortalBadge, PortalButton, PortalEmptyState } from '@/components/patient/PatientPortalPrimitives'
@@ -51,8 +51,9 @@ function ClinicianRoster({ scope, pathname }: { scope: string | null; pathname: 
   const [activeTab, setActiveTab] = useState<Tab>('all'), [allPage, setAllPage] = useState({ limit: 25, offset: 0 }), [pendingPage, setPendingPage] = useState({ limit: 25, offset: 0 })
   const [searchDraft, setSearchDraft] = useState(''), [search, setSearch] = useState(''), [status, setStatus] = useState('')
   const [selected, setSelected] = useState<{ providerId: string; context: object } | null>(null), [notice, setNotice] = useState('')
-  const all = usePortalResource<unknown>(scope ? clinicianPagePath('all', allPage, search, status) : null, false, { abortOnCleanup: true, refreshOnFocus: true })
-  const pending = usePortalResource<unknown>(scope ? clinicianPagePath('pending', pendingPage, search) : null, false, { abortOnCleanup: true, refreshOnFocus: true })
+  const allRequest = clinicianPageRequest('all', allPage, search, status), pendingRequest = clinicianPageRequest('pending', pendingPage, search)
+  const all = usePortalResource<unknown>(scope ? allRequest.path : null, false, { abortOnCleanup: true, refreshOnFocus: true, readOnlyPostBody: allRequest.body })
+  const pending = usePortalResource<unknown>(scope ? pendingRequest.path : null, false, { abortOnCleanup: true, refreshOnFocus: true, readOnlyPostBody: pendingRequest.body })
   const allData = useMemo(() => clinicianPage(all.data, allPage), [all.data, allPage]), pendingData = useMemo(() => clinicianPage(pending.data, pendingPage), [pending.data, pendingPage])
   if (allData?.paginated && allData.offset !== allPage.offset) { setAllPage({ ...allPage, offset: allData.offset }); setNotice(t('listChanged')) }
   if (pendingData?.paginated && pendingData.offset !== pendingPage.offset) { setPendingPage({ ...pendingPage, offset: pendingData.offset }); setNotice(t('queueChanged')) }

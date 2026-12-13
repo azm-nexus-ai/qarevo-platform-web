@@ -28,7 +28,7 @@ async function prepare(context: BrowserContext, options: { planStatus?: number; 
       const shown = rows.filter(item => (!type || item.entity.entity_type === type) && (!status || item.entity.verification_status === status))
       return respond({ practices: shown, total: shown.length, limit: 25, offset: 0, has_next: false, has_previous: false, can_manage: false })
     }
-    if (path === '/api/v1/admin/accounts') return respond({ total: 0, limit: 25, offset: 0, accounts: [] })
+    if (path === '/api/v1/admin/accounts/search') return respond({ total: 0, limit: 25, offset: 0, accounts: [] })
     if (path === '/api/v1/admin/account-erasure/plan') {
       if (options.planStatus) return respond({ detail: 'Super admin or compliance admin access required' }, options.planStatus)
       const due = state.due ? [{ user_id: DUE, role: 'patient', requested_at: '2026-10-01T08:00:00+00:00', erase_contact_data_after: '2026-10-31T08:00:00+00:00',

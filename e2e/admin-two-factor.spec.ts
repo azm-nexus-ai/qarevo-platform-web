@@ -38,7 +38,7 @@ async function prepare(context: BrowserContext, initial: Partial<Status> = {}) {
       state.resets.push({ path: endpoint, reason: body.reason }); state.roster[OTHER] = false
       return route.fulfill({ json: { admin_id: OTHER, had_authenticator: true, sessions_signed_out: 2, message: 'Reset.' } })
     }
-    if (endpoint === '/api/v1/admin/admin-users') return route.fulfill({ json: {
+    if (endpoint === '/api/v1/admin/admin-users/search') return route.fulfill({ json: {
       admin_users: [
         { id: OWNER, user_id: 'synthetic-admin', full_name: 'Synthetic Owner', email: 'owner@example.com', role: 'super_admin', status: 'ACTIVE', created_at: null, last_login_at: null },
         { id: OTHER, user_id: 'synthetic-other', full_name: 'Synthetic Colleague', email: 'colleague@example.com', role: 'operations_admin', status: 'ACTIVE', created_at: null, last_login_at: null },

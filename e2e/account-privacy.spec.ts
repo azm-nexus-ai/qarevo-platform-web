@@ -710,7 +710,7 @@ for (const portal of ['doctor', 'admin'] as const) {
       const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'Content-Type,Authorization', 'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS' }
       if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
       if (path.endsWith('/profile')) return route.fulfill({ headers: cors, json: { full_name: 'Synthetic Doctor', specialty: 'General Medicine' } })
-      if (path.endsWith('/admin-users')) return route.fulfill({ headers: cors, json: { admin_users: [], total: 0, limit: 50, offset: 0, can_manage: true, current_admin_id: 'synthetic-owner' } })
+      if (path.endsWith('/admin-users') || path.endsWith('/admin-users/search')) return route.fulfill({ headers: cors, json: { admin_users: [], total: 0, limit: 50, offset: 0, can_manage: true, current_admin_id: 'synthetic-owner' } })
       return route.fulfill({ headers: cors, json: { patients: [], total_count: 0, filtered_count: 0, page: 1, page_size: 20, has_previous: false, has_next: false } })
     })
     const path = portal === 'admin' ? '/admin/admin-users' : '/doctor/patients'
@@ -795,7 +795,8 @@ test('read-only administrator can inspect clinical eligibility without approval 
     const request = route.request(), path = new URL(request.url()).pathname
     const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
-    if (request.method() !== 'GET') { writes.push(path); return route.fulfill({ status: 403, headers, json: { detail: 'Operations access required' } }) }
+    // Roster searches are reads sent as POST (HRD-007); anything else that is not a GET is a write.
+    if (request.method() !== 'GET' && !path.endsWith('/search')) { writes.push(path); return route.fulfill({ status: 403, headers, json: { detail: 'Operations access required' } }) }
     if (path.endsWith('/verification')) return route.fulfill({ headers, json: clinician })
     if (path.endsWith('/pending')) return route.fulfill({ headers, json: [clinician] })
     return route.fulfill({ headers, json: { doctors: [clinician], total: 1 } })
@@ -1323,6 +1324,7 @@ for (const managing of [true, false]) {
     await context.route('**/api/v1/admin/admin-users**',route=>{
       const request=route.request()
       if(request.method()==='OPTIONS')return route.fulfill({status:204,headers})
+      if(new URL(request.url()).pathname.endsWith('/admin-users/search'))return route.fulfill({headers,json:{admin_users:rows,total:rows.length,limit:50,offset:0,can_manage:managing,current_admin_id:'synthetic-owner'}})
       if(request.method()==='POST') {
         const body=request.postDataJSON();writes.push(body)
         expect(body.role).toBe('operations_admin');expect(body.password).toBeUndefined()

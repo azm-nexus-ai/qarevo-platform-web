@@ -6,7 +6,7 @@ import { seedPortalSession, testSessionTiming, type TestPortal } from './helpers
  * browser's internal text such as "Failed to fetch". Synthetic data only.
  */
 const CASES: { portal: TestPortal; path: string; endpoint: string; message: string }[] = [
-  { portal: 'admin', path: '/admin/accounts', endpoint: '/api/v1/admin/accounts', message: 'Accounts could not be loaded.' },
+  { portal: 'admin', path: '/admin/accounts', endpoint: '/api/v1/admin/accounts/search', message: 'Accounts could not be loaded.' },
   { portal: 'doctor', path: '/doctor/messages', endpoint: '/api/v1/doctor/messages', message: 'Unable to load conversations.' },
 ]
 
@@ -33,7 +33,7 @@ test('the German interface shows its own message instead of the API\'s English e
     const url = new URL(route.request().url()).pathname
     if (url.endsWith('/browser-csrf')) return route.fulfill({ json: { csrf_token: 'synthetic-csrf' } })
     if (url.startsWith('/api/v1/session')) return route.fulfill({ json: testSessionTiming(identity) })
-    if (url === '/api/v1/admin/accounts') return route.fulfill({ status: 409, json: { detail: 'Synthetic English refusal from the service.' } })
+    if (url === '/api/v1/admin/accounts/search') return route.fulfill({ status: 409, json: { detail: 'Synthetic English refusal from the service.' } })
     return route.fulfill({ status: 404, json: { detail: 'No synthetic fixture.' } })
   })
   await page.goto('/admin/accounts')

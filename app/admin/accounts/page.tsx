@@ -201,7 +201,8 @@ function AccountsContent() {
   const params = useSearchParams()
   const role: AccountRole = params.get('role') === 'doctor' ? 'doctor' : 'patient'
   const selected = params.get('account')
-  const [search, setSearch] = useState(params.get('q') || '')
+  // The search term lives in component state only, never in the page URL (HRD-007).
+  const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
   const [verification, setVerification] = useState('')
   const [offset, setOffset] = useState(0)
@@ -212,6 +213,7 @@ function AccountsContent() {
   const navigate = useCallback((next: Record<string, string | null>) => {
     const query = new URLSearchParams(params.toString())
     for (const [key, value] of Object.entries(next)) { if (value) query.set(key, value); else query.delete(key) }
+    query.delete('q')
     router.replace(`${pathname}?${query.toString()}`, { scroll: false })
   }, [params, pathname, router])
 

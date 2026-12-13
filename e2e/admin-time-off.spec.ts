@@ -20,7 +20,7 @@ async function prepare(page: Page, context: BrowserContext, canManage = true) {
     if (path.endsWith('/browser-csrf')) return route.fulfill({ json: { csrf_token: 'synthetic-csrf' } })
     if (path.startsWith('/api/v1/session')) return route.fulfill({ json: testSessionTiming(state.identity) })
     if (path === `/api/v1/admin/doctors/${provider}/verification`) return route.fulfill({ json: { ...clinician, can_review: state.canManage } })
-    if (path === '/api/v1/admin/doctors' || path === '/api/v1/admin/doctors/pending/page') return route.fulfill({ json: { doctors: [clinician], total: 1, limit: Number(url.searchParams.get('limit') || 50), offset: 0, has_next: false, has_previous: false, can_review: state.canManage, status_options: [{ value: 'ACTIVE', label: 'Active' }] } })
+    if (path === '/api/v1/admin/doctors/search' || path === '/api/v1/admin/doctors/pending/search') return route.fulfill({ json: { doctors: [clinician], total: 1, limit: Number(request.postDataJSON()?.limit || 50), offset: 0, has_next: false, has_previous: false, can_review: state.canManage, status_options: [{ value: 'ACTIVE', label: 'Active' }] } })
     if (path === `/api/v1/admin/doctors/${provider}/time-off` && request.method() === 'GET') {
       const offset = Number(url.searchParams.get('offset') || 0), status = url.searchParams.get('status')
       state.reads.push(offset)

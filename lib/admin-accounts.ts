@@ -2,7 +2,7 @@
 // The API decides what an administrator may see and do; the UI only reflects
 // the `can` flags it returns and never shows clinical data.
 
-import { apiGet, apiPost, requireComplete } from '@/lib/api'
+import { apiGet, apiPost, apiReadPost, requireComplete } from '@/lib/api'
 
 export type AccountRole = 'patient' | 'doctor'
 export type AccountStatus = 'PENDING_VERIFICATION' | 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'
@@ -35,13 +35,14 @@ export type AccountQuery = { role: AccountRole; search?: string; status?: string
 
 const base = '/api/v1/admin/accounts'
 
-export function accountsQueryString(query: AccountQuery): string {
-  const params = new URLSearchParams({ role: query.role, limit: String(query.limit ?? 25), offset: String(query.offset ?? 0) })
+/** Search filters travel in the body: names and emails never appear in a URL or request log (HRD-007). */
+export function accountsSearchBody(query: AccountQuery): Record<string, string | number> {
+  const body: Record<string, string | number> = { role: query.role, limit: query.limit ?? 25, offset: query.offset ?? 0 }
   const search = (query.search || '').trim().replace(/\s+/g, ' ').slice(0, 120)
-  if (search) params.set('search', search)
-  if (query.status) params.set('status', query.status)
-  if (query.verification) params.set('verification', query.verification)
-  return params.toString()
+  if (search) body.search = search
+  if (query.status) body.status = query.status
+  if (query.verification) body.verification = query.verification
+  return body
 }
 
 const isList = (value: Record<string, unknown>) => Array.isArray(value.accounts) && typeof value.total === 'number'
@@ -50,7 +51,7 @@ const isDetail = (value: Record<string, unknown>) =>
 const detail = (response: Promise<unknown>) => response.then(value => requireComplete<AccountDetail>(value, isDetail))
 
 export const listAccounts = (query: AccountQuery, signal?: AbortSignal) =>
-  apiGet<unknown>(`${base}?${accountsQueryString(query)}`, undefined, signal).then(value => requireComplete<AccountList>(value, isList))
+  apiReadPost<unknown>(`${base}/search`, accountsSearchBody(query), signal).then(value => requireComplete<AccountList>(value, isList))
 export const getAccount = (id: string) => detail(apiGet<unknown>(`${base}/${encodeURIComponent(id)}`))
 export const suspendAccount = (id: string, reason: string) => detail(apiPost<unknown>(`${base}/${encodeURIComponent(id)}/suspend`, { reason }))
 export const reactivateAccount = (id: string, reason: string) => detail(apiPost<unknown>(`${base}/${encodeURIComponent(id)}/reactivate`, { reason }))

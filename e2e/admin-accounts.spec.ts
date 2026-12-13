@@ -18,12 +18,12 @@ const detail = (can: Record<string, boolean>, overrides: Record<string, unknown>
 
 async function prepare(context: BrowserContext, can: Record<string, boolean>) {
   const identity = await seedPortalSession(context, 'admin')
-  const state = { writes: [] as { path: string; body: Record<string, unknown> }[], queries: [] as string[], current: detail(can) as Record<string, unknown>, lockouts: 1, attempts: 5 }
+  const state = { writes: [] as { path: string; body: Record<string, unknown> }[], queries: [] as Record<string, unknown>[], urls: [] as string[], current: detail(can) as Record<string, unknown>, lockouts: 1, attempts: 5 }
   await context.route('**/api/v1/**', async route => {
     const request = route.request(), url = new URL(request.url()), path = url.pathname
     if (path.endsWith('/browser-csrf')) return route.fulfill({ json: { csrf_token: 'synthetic-csrf' } })
     if (path.startsWith('/api/v1/session')) return route.fulfill({ json: testSessionTiming(identity) })
-    if (path === '/api/v1/admin/accounts') { state.queries.push(url.search); return route.fulfill({ json: { total: 1, limit: 25, offset: 0, accounts: [summary] } }) }
+    if (path === '/api/v1/admin/accounts/search' && request.method() === 'POST') { state.queries.push(request.postDataJSON()); state.urls.push(url.search); return route.fulfill({ json: { total: 1, limit: 25, offset: 0, accounts: [summary] } }) }
     if (path === `/api/v1/admin/accounts/${patientId}`) return route.fulfill({ json: state.current })
     if (path === '/api/v1/admin/lockouts/clear' && request.method() === 'POST') {
       const body = request.postDataJSON(); state.writes.push({ path: '/lockouts/clear', body })
@@ -46,7 +46,10 @@ test('admins find a patient and see masked account facts without clinical data',
   const state = await prepare(context, {})
   await page.goto('/admin/accounts')
   await page.getByLabel('Search by name or email').fill('synthetic')
-  await expect.poll(() => state.queries.some(q => q.includes('search=synthetic') && q.includes('role=patient'))).toBe(true)
+  await expect.poll(() => state.queries.some(q => q.search === 'synthetic' && q.role === 'patient')).toBe(true)
+  // HRD-007: the search term never appears in a request URL or the page address.
+  expect(state.urls.every(search => search === '')).toBe(true)
+  expect(page.url()).not.toContain('synthetic')
   await page.getByRole('button', { name: 'Open account Synthetic Patient' }).click()
   const panel = page.getByRole('region', { name: 'Synthetic Patient' })
   await expect(panel.getByText('+••••••••••78')).toBeVisible()

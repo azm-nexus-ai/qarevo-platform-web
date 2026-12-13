@@ -45,10 +45,13 @@ test('malformed rows, totals, page edges and canonical options fail closed', () 
   assert.equal(h.clinicianRow(row({ provider_id: 'synthetic-provider' })).provider_id, 'synthetic-provider')
 })
 
-test('roster requests trim and encode search and keep status filtering out of the pending queue', () => {
-  const all = new URL(h.clinicianPagePath('all', { limit: 50, offset: 50 }, '  Synthetic + Search  ', 'SUSPENDED'), 'http://synthetic.invalid')
-  assert.equal(all.pathname, '/api/v1/admin/doctors'); assert.equal(all.searchParams.get('search'), 'Synthetic + Search')
-  assert.equal(all.searchParams.get('status'), 'SUSPENDED'); assert.equal(all.searchParams.get('offset'), '50')
-  const pending = new URL(h.clinicianPagePath('pending', request, '   ', 'ACTIVE'), 'http://synthetic.invalid')
-  assert.equal(pending.pathname, '/api/v1/admin/doctors/pending/page'); assert.equal(pending.searchParams.has('search'), false); assert.equal(pending.searchParams.has('status'), false)
+test('roster searches trim the term, send it in the body and keep status filtering out of the pending queue', () => {
+  const all = h.clinicianPageRequest('all', { limit: 50, offset: 50 }, '  Synthetic + Search  ', 'SUSPENDED')
+  assert.equal(all.path, '/api/v1/admin/doctors/search')
+  assert.deepEqual({ ...all.body }, { limit: 50, offset: 50, search: 'Synthetic + Search', status: 'SUSPENDED' })
+  const pending = h.clinicianPageRequest('pending', request, '   ', 'ACTIVE')
+  assert.equal(pending.path, '/api/v1/admin/doctors/pending/search')
+  assert.deepEqual({ ...pending.body }, { limit: 25, offset: 0 })
+  // HRD-007: no request path carries a query string, so names and emails never reach a URL.
+  for (const { path } of [all, pending]) assert.equal(path.includes('?'), false)
 })
