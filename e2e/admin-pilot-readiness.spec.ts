@@ -82,10 +82,11 @@ test('the sign-in limit and service-token checks read as plain sentences in Engl
 
   await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
   await page.reload()
-  await expect(items.nth(0).getByRole('heading')).toHaveText('Gemeinsames Anmelde-Limit')
-  await expect(items.nth(0)).toContainText('Speicher: memory')
-  await expect(items.nth(0)).toContainText('Lieferpunkt 61')
-  await expect(items.nth(1).getByRole('heading')).toHaveText('Service-Tokens zwischen Qarevo-Diensten')
+  const german = page.getByRole('list', { name: 'Pilot-Freigabe' }).getByRole('listitem').filter({ has: page.getByRole('heading', { level: 3 }) })
+  await expect(german.nth(0).getByRole('heading')).toHaveText('Gemeinsames Anmelde-Limit')
+  await expect(german.nth(0)).toContainText('Speicher: memory')
+  await expect(german.nth(0)).toContainText('Lieferpunkt 61')
+  await expect(german.nth(1).getByRole('heading')).toHaveText('Service-Tokens zwischen Qarevo-Diensten')
 })
 
 test('administrators without access are told so instead of seeing an error', async ({ page, context }) => {
