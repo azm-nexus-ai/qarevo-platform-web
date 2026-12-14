@@ -14,7 +14,7 @@ type Status = 'ready' | 'missing' | 'decision'
 type Check = { key: string; status: Status; deliverable: number | null; facts: Record<string, unknown> }
 type Readiness = { real_patient_data: boolean; counts: Record<Status, number>; checks: Check[] }
 const KNOWN = new Set(['real_patient_data', 'data_residency', 'clinical_safety', 'video_provider', 'legal_texts',
-  'account_erasure', 'file_storage', 'admin_two_factor', 'aws_access_key'])
+  'account_erasure', 'file_storage', 'admin_two_factor', 'shared_sign_in_limit', 'service_tokens', 'aws_access_key'])
 const STATUSES: Status[] = ['missing', 'decision', 'ready']
 const TONE = { ready: 'success', missing: 'warning', decision: 'info' } as const
 const camel = (key: string) => key.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase())
@@ -58,6 +58,7 @@ export default function PilotReadinessPage() {
       return <ul className='mt-2 list-disc space-y-1 pl-5 text-sm text-muted'>{facts.problems.map(problem => <li key={String(problem)} className='break-words'><code>{String(problem)}</code></li>)}</ul>
     if (check.key === 'video_provider' && facts.provider) return <p className='mt-2 text-sm text-muted'>{t('facts.provider', { provider: String(facts.provider) })}</p>
     if (check.key === 'file_storage' && facts.region) return <p className='mt-2 text-sm text-muted'>{t('facts.region', { region: String(facts.region) })}</p>
+    if (check.key === 'shared_sign_in_limit' && facts.store) return <p className='mt-2 text-sm text-muted'>{t('facts.store', { store: String(facts.store) })}</p>
     if (check.key === 'real_patient_data' && facts.environment) return <p className='mt-2 text-sm text-muted'>{t('facts.environment', { environment: String(facts.environment) })}</p>
     if (check.key === 'legal_texts' && Array.isArray(facts.drafts) && facts.drafts.length)
       return <p className='mt-2 text-sm text-muted'>{t('facts.drafts', { count: facts.drafts.length })}</p>

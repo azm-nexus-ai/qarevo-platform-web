@@ -7421,6 +7421,7 @@
     "facts": {
       "provider": "Dienst: {provider}",
       "region": "Region: {region}",
+      "store": "Speicher: {store}",
       "environment": "Umgebung: {environment}",
       "drafts": "{count, plural, one {# Dokument ist ein Entwurf} other {# Dokumente sind Entwürfe}}"
     },
@@ -7471,6 +7472,18 @@
         "title": "Zwei-Faktor-Anmeldung für Administratoren",
         "ready": "Authenticator-Apps und Wiederherstellungscodes stehen für die Administrator-Anmeldung bereit.",
         "missing": "Setzen Sie MFA_SECRET_KEY, damit Administratoren eine Authenticator-App nutzen können.",
+        "decision": "Wartet auf eine Entscheidung."
+      },
+      "sharedSignInLimit": {
+        "title": "Gemeinsames Anmelde-Limit",
+        "ready": "Alle API-Instanzen zählen Anmeldeversuche in einem gemeinsamen Kontingent in der Datenbank.",
+        "missing": "Jede API-Instanz zählt Anmeldeversuche für sich. Legen Sie die Tabelle an und setzen Sie AUTH_RATE_LIMIT_STORE=database.",
+        "decision": "Wartet auf eine Entscheidung."
+      },
+      "serviceTokens": {
+        "title": "Service-Tokens zwischen Qarevo-Diensten",
+        "ready": "Tokens anderer Qarevo-Dienste müssen diese API, ihren Aussteller und die Patientin oder den Patienten nennen.",
+        "missing": "Setzen Sie PLATFORM_API_TOKEN_STRICT und PLATFORM_API_TOKEN_REQUIRE_PATIENT_SCOPE auf true; sonst startet ein Pilot nicht.",
         "decision": "Wartet auf eine Entscheidung."
       },
       "awsAccessKey": {

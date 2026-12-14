@@ -60,6 +60,34 @@ test('the pilot gate lists open items first with their deliverables', async ({ p
   await expect(page.getByRole('link', { name: 'Pilot Readiness' }).first()).toHaveAttribute('aria-current', 'page')
 })
 
+test('the sign-in limit and service-token checks read as plain sentences in English and German', async ({ page, context, baseURL }) => {
+  const security = {
+    real_patient_data: false,
+    counts: { ready: 1, missing: 1, decision: 0 },
+    checks: [
+      { key: 'service_tokens', status: 'ready', deliverable: null, facts: {} },
+      { key: 'shared_sign_in_limit', status: 'missing', deliverable: 61, facts: { store: 'memory' } },
+    ],
+  }
+  await prepare(context, { json: security })
+  await page.goto('/admin/pilot-readiness')
+  const items = page.getByRole('list', { name: 'Pilot gate' }).getByRole('listitem').filter({ has: page.getByRole('heading', { level: 3 }) })
+  await expect(items.nth(0).getByRole('heading')).toHaveText('Shared sign-in limit')
+  await expect(items.nth(0)).toContainText('Each API instance counts sign-in attempts on its own.')
+  await expect(items.nth(0)).toContainText('Store: memory')
+  await expect(items.nth(0)).toContainText('Deliverable 61')
+  await expect(items.nth(1).getByRole('heading')).toHaveText('Service tokens between Qarevo services')
+  await expect(items.nth(1)).toContainText('must name this API, their issuer and the patient')
+  await expect(items.nth(1)).not.toContainText('Deliverable')
+
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
+  await page.reload()
+  await expect(items.nth(0).getByRole('heading')).toHaveText('Gemeinsames Anmelde-Limit')
+  await expect(items.nth(0)).toContainText('Speicher: memory')
+  await expect(items.nth(0)).toContainText('Lieferpunkt 61')
+  await expect(items.nth(1).getByRole('heading')).toHaveText('Service-Tokens zwischen Qarevo-Diensten')
+})
+
 test('administrators without access are told so instead of seeing an error', async ({ page, context }) => {
   await prepare(context, { status: 403, json: { detail: 'Super admin or operations admin access required' } })
   await page.goto('/admin/pilot-readiness')

@@ -7421,6 +7421,7 @@
     "facts": {
       "provider": "Provider: {provider}",
       "region": "Region: {region}",
+      "store": "Store: {store}",
       "environment": "Environment: {environment}",
       "drafts": "{count, plural, one {# document is a draft} other {# documents are drafts}}"
     },
@@ -7471,6 +7472,18 @@
         "title": "Administrator two-factor sign-in",
         "ready": "Authenticator apps and recovery codes can be used for administrator sign-in.",
         "missing": "Set MFA_SECRET_KEY so administrators can use an authenticator app.",
+        "decision": "Waiting on a decision."
+      },
+      "sharedSignInLimit": {
+        "title": "Shared sign-in limit",
+        "ready": "Every API instance counts sign-in attempts in one shared budget in the database.",
+        "missing": "Each API instance counts sign-in attempts on its own. Add the table and set AUTH_RATE_LIMIT_STORE=database.",
+        "decision": "Waiting on a decision."
+      },
+      "serviceTokens": {
+        "title": "Service tokens between Qarevo services",
+        "ready": "Tokens from other Qarevo services must name this API, their issuer and the patient.",
+        "missing": "Set PLATFORM_API_TOKEN_STRICT and PLATFORM_API_TOKEN_REQUIRE_PATIENT_SCOPE to true; a pilot does not start otherwise.",
         "decision": "Waiting on a decision."
       },
       "awsAccessKey": {
