@@ -7422,6 +7422,7 @@
       "provider": "Dienst: {provider}",
       "region": "Region: {region}",
       "store": "Speicher: {store}",
+      "rpId": "Domain: {rpId}",
       "environment": "Umgebung: {environment}",
       "drafts": "{count, plural, one {# Dokument ist ein Entwurf} other {# Dokumente sind Entwürfe}}"
     },
@@ -7484,6 +7485,18 @@
         "title": "Service-Tokens zwischen Qarevo-Diensten",
         "ready": "Tokens anderer Qarevo-Dienste müssen diese API, ihren Aussteller und die Patientin oder den Patienten nennen.",
         "missing": "Setzen Sie PLATFORM_API_TOKEN_STRICT und PLATFORM_API_TOKEN_REQUIRE_PATIENT_SCOPE auf true; sonst startet ein Pilot nicht.",
+        "decision": "Wartet auf eine Entscheidung."
+      },
+      "serviceSigningKeys": {
+        "title": "Signaturschlüssel der Dienste",
+        "ready": "Legacy-Tokens mit einem gemeinsamen Geheimnis sind abgeschaltet. Jeder Qarevo-Dienst signiert mit seinem eigenen Schlüssel.",
+        "missing": "Diese API akzeptiert noch Legacy-Tokens mit einem gemeinsamen Geheimnis. Richten Sie die Signaturschlüssel der Dienste ein und setzen Sie dann JWT_ALLOW_LEGACY=false; sonst startet ein Pilot nicht.",
+        "decision": "Wartet auf eine Entscheidung."
+      },
+      "passkeyDomain": {
+        "title": "Passkey-Domain",
+        "ready": "Passkeys sind an diese Domain gebunden, und jede zugelassene Anmeldeadresse nutzt HTTPS auf dieser Domain.",
+        "missing": "Setzen Sie WEBAUTHN_RP_ID auf die Pilot-Domain und WEBAUTHN_ORIGIN auf HTTPS-Adressen dieser Domain. Passkeys einer anderen Domain funktionieren hier nicht.",
         "decision": "Wartet auf eine Entscheidung."
       },
       "awsAccessKey": {

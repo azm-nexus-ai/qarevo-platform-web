@@ -89,6 +89,35 @@ test('the sign-in limit and service-token checks read as plain sentences in Engl
   await expect(german.nth(1).getByRole('heading')).toHaveText('Service-Tokens zwischen Qarevo-Diensten')
 })
 
+test('the signing-key and passkey checks name the setting to change in English and German', async ({ page, context, baseURL }) => {
+  const keys = {
+    real_patient_data: false,
+    counts: { ready: 1, missing: 1, decision: 0 },
+    checks: [
+      { key: 'passkey_domain', status: 'ready', deliverable: null, facts: { rp_id: 'qarevo.example' } },
+      { key: 'service_signing_keys', status: 'missing', deliverable: 59, facts: { legacy_allowed: true } },
+    ],
+  }
+  await prepare(context, { json: keys })
+  await page.goto('/admin/pilot-readiness')
+  const items = page.getByRole('list', { name: 'Pilot gate' }).getByRole('listitem').filter({ has: page.getByRole('heading', { level: 3 }) })
+  await expect(items.nth(0).getByRole('heading')).toHaveText('Service signing keys')
+  await expect(items.nth(0)).toContainText('still accepts legacy tokens signed with one shared secret')
+  await expect(items.nth(0)).toContainText('JWT_ALLOW_LEGACY=false')
+  await expect(items.nth(0)).toContainText('Deliverable 59')
+  await expect(items.nth(1).getByRole('heading')).toHaveText('Passkey domain')
+  await expect(items.nth(1)).toContainText('Domain: qarevo.example')
+  await expect(items.nth(1)).not.toContainText('Deliverable')
+
+  await context.addCookies([{ name: 'qarevo_locale', value: 'de', url: baseURL! }])
+  await page.reload()
+  const german = page.getByRole('list', { name: 'Pilot-Freigabe' }).getByRole('listitem').filter({ has: page.getByRole('heading', { level: 3 }) })
+  await expect(german.nth(0).getByRole('heading')).toHaveText('Signaturschlüssel der Dienste')
+  await expect(german.nth(0)).toContainText('Lieferpunkt 59')
+  await expect(german.nth(1).getByRole('heading')).toHaveText('Passkey-Domain')
+  await expect(german.nth(1)).toContainText('Domain: qarevo.example')
+})
+
 test('administrators without access are told so instead of seeing an error', async ({ page, context }) => {
   await prepare(context, { status: 403, json: { detail: 'Super admin or operations admin access required' } })
   await page.goto('/admin/pilot-readiness')
