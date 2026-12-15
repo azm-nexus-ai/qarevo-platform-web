@@ -173,6 +173,13 @@ export const REFUSAL_CODES: Readonly<Record<string, string>> = {
   APPOINTMENT_COMPLETES_IN_WORKSPACE: 'appointmentCompletesInWorkspace', CANCELLATION_REASON_REQUIRED: 'cancellationReasonRequired',
   APPOINTMENT_NOT_CHANGEABLE: 'appointmentNotChangeable', NO_SHOW_TOO_EARLY: 'noShowTooEarly', PATIENT_JOINED_VIDEO: 'patientJoinedVideo',
   APPOINTMENT_STATUS_NOT_ALLOWED: 'appointmentStatusNotAllowed',
+  // GOÄ fee codes for a private or self-pay visit
+  FEE_CODES_DISABLED: 'feeCodesDisabled', FEE_VISIT_NOT_HELD: 'feeVisitNotHeld', FEE_COVERAGE_STATUTORY: 'feeCoverageStatutory',
+  FEE_VISIT_NOT_STARTED: 'feeVisitNotStarted', FEE_SELECTION_VERSION_REQUIRED: 'feeSelectionVersionRequired',
+  FEE_SELECTION_CHANGED: 'feeSelectionChanged', FEE_CODE_UNKNOWN: 'feeCodeUnknown', FEE_CODE_DUPLICATE: 'feeCodeDuplicate',
+  FEE_FACTOR_OUT_OF_RANGE: 'feeFactorOutOfRange', FEE_JUSTIFICATION_TOO_LONG: 'feeJustificationTooLong',
+  FEE_JUSTIFICATION_REQUIRED: 'feeJustificationRequired', FEE_CODE_COMBINATION: 'feeCodeCombination',
+  FEE_SELECTION_RELEASED: 'feeSelectionReleased', FEE_SELECTION_EMPTY: 'feeSelectionEmpty', FEE_CATALOG_NOT_REVIEWED: 'feeCatalogNotReviewed',
   // Reviews of a completed visit
   REVIEW_APPOINTMENT_REQUIRED: 'reviewAppointmentRequired', REVIEW_APPOINTMENT_NOT_COMPLETED: 'reviewAppointmentNotCompleted',
   REVIEW_ALREADY_EXISTS: 'reviewAlreadyExists', REVIEW_NOT_FOUND: 'reviewNotFound',

@@ -3,6 +3,7 @@
 import { useLocale, useNow, useTranslations } from 'next-intl'
 import '@/components/doctor/doctor-clinical.css'
 import AppointmentSharedDocuments from '@/components/doctor/AppointmentSharedDocuments'
+import AppointmentFees from '@/components/doctor/AppointmentFees'
 import ClinicalStatusBadge from '@/components/ui/ClinicalStatusBadge'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import { PortalBadge } from '@/components/patient/PatientPortalPrimitives'
@@ -333,6 +334,7 @@ export default function AppointmentDetailPage() {
       )}
 
       <AppointmentSharedDocuments appointmentId={appointmentId} />
+      <AppointmentFees appointmentId={appointmentId} />
 
       {/* Cancel or record a no-show; completion happens in the consultation workspace. */}
       <section aria-labelledby="appointment-actions" className="bg-surface rounded-lg shadow-sm border border-theme">

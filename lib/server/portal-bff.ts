@@ -332,7 +332,11 @@ async function proxyPortalRequest(request: Request, params: { portal: string; pa
     for (const name of ['content-type', 'accept', 'range', 'user-agent']) {
       const value = request.headers.get(name); if (value) headers.set(name, value);
     }
-    const practiceWrite = ['POST', 'PATCH', 'PUT'].includes(request.method) && /^\/api\/v1\/(?:(?:admin|practice)\/practices|admin\/verifications|admin\/settlement\/statements)\//.test(upstreamPath);
+    // Versioned writes outside clinical records carry a plain saved version ("3"): practices, verification
+    // decisions, settlement statements, and the physician's fee codes for one appointment.
+    const feeWrite = portal === 'doctor' && ((request.method === 'PUT' && /^\/api\/v1\/doctor\/appointments\/[A-Za-z0-9_-]{1,160}\/fees$/.test(upstreamPath))
+      || (request.method === 'POST' && /^\/api\/v1\/doctor\/appointments\/[A-Za-z0-9_-]{1,160}\/fees\/release$/.test(upstreamPath)));
+    const practiceWrite = feeWrite || (['POST', 'PATCH', 'PUT'].includes(request.method) && /^\/api\/v1\/(?:(?:admin|practice)\/practices|admin\/verifications|admin\/settlement\/statements)\//.test(upstreamPath));
     if (((portal !== 'practice' && clinicalConditionalRoute(portal, request.method, upstreamPath)) || practiceWrite) && request.headers.has('If-Match')) {
       const supplied = request.headers.get('If-Match');
       const version = practiceWrite ? supplied && /^"[1-9]\d{0,15}"$/.test(supplied) && Number.isSafeInteger(Number(supplied.slice(1, -1))) ? supplied : null : strongClinicalIfMatch(supplied);
