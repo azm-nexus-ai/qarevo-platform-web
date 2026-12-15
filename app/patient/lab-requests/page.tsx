@@ -76,6 +76,8 @@ function LabRequestsPageContent() {
   const renderedScope = readAccountScope('patient'), renderedPath = usePathname()
   const uploadAttempt = useRef<LabUploadAttempt | null>(null)
   const [failedUpload, setFailedUpload] = useState<{ requestId: string; file: File; note: string } | null>(null)
+  // Upload outcomes show beside the upload button; the page-level notice sits above the fold.
+  const [uploadFeedback, setUploadFeedback] = useState<{ requestId: string; tone: 'status' | 'alert'; text: string } | null>(null)
   const captureAction = usePortalAction()
   const operationInFlight = useRef(false)
   const refreshInFlight = useRef(false)
@@ -237,14 +239,19 @@ function LabRequestsPageContent() {
   }
 
   const handleUpload = async (file?: File, retryNote?: string) => {
-    if (!selectedRequest || !file || operationInFlight.current || refreshInFlight.current || !renderedScope || renderedScope !== readAccountScope('patient') || currentPortal() !== 'patient' || window.location.pathname !== renderedPath || new URLSearchParams(window.location.search).toString() !== renderedQuery) return
+    if (selectedRequest && file && (operationInFlight.current || refreshInFlight.current)) {
+      // A refresh or another change is running: keep the chosen file for a one-click retry.
+      const note = retryNote ?? `${t('uploadedTitle', { title: selectedRequest.title })}`
+      setFailedUpload({ requestId: selectedRequest.id, file, note }); setUploadFeedback({ requestId: selectedRequest.id, tone: 'alert', text: t('uploadBusy') }); return
+    }
+    if (!selectedRequest || !file || !renderedScope || renderedScope !== readAccountScope('patient') || currentPortal() !== 'patient' || window.location.pathname !== renderedPath || new URLSearchParams(window.location.search).toString() !== renderedQuery) return
     const uploadError = medicalUploadError(file.size) || (!['application/pdf', 'image/png', 'image/jpeg', 'image/webp'].includes(file.type) ? t('fileType') : null)
-    if (uploadError) { setError(uploadError); return }
+    if (uploadError) { setUploadFeedback({ requestId: selectedRequest.id, tone: 'alert', text: uploadError }); return }
     operationInFlight.current = true
     ++refreshVersion.current
     const action = captureAction(), requestId = selectedRequest.id
     const note = retryNote ?? `${t('uploadedTitle', { title: selectedRequest.title })}`
-    setSaving(true); setError(null); setNotice('')
+    setSaving(true); setError(null); setNotice(''); setUploadFeedback({ requestId, tone: 'status', text: t('uploading') })
     try {
       const attempt = await labUploadAttempt(uploadAttempt.current, JSON.stringify([action.scope, requestId]), file, note)
       if (!action.isCurrent() || selectedRequestRef.current !== requestId) return
@@ -256,10 +263,10 @@ function LabRequestsPageContent() {
       const receipt = labUploadReceipt(response.upload_receipt, attempt.uploadId)
       if (!receipt) throw new Error(t('uploadUnconfirmed'))
       applyResponse(response); uploadAttempt.current = null; setFailedUpload(null)
-      setNotice(receipt.current ? (receipt.replayed ? t('uploadReplayed') : t('uploadSaved')) : t('uploadSuperseded'))
+      setUploadFeedback({ requestId, tone: 'status', text: receipt.current ? (receipt.replayed ? t('uploadReplayed') : t('uploadSaved')) : t('uploadSuperseded') })
       if (uploadInputRef.current) uploadInputRef.current.value = ''
     } catch (err) {
-      if (action.isCurrent() && selectedRequestRef.current === requestId) { setFailedUpload({ requestId, file, note }); setError(getApiErrorDetail(err) ?? t('uploadFailed')) }
+      if (action.isCurrent() && selectedRequestRef.current === requestId) { setFailedUpload({ requestId, file, note }); setUploadFeedback({ requestId, tone: 'alert', text: getApiErrorDetail(err) ?? t('uploadFailed') }) }
     } finally {
       operationInFlight.current = false
       if (action.isCurrent()) setSaving(false)
@@ -490,6 +497,7 @@ function LabRequestsPageContent() {
                 <input ref={uploadInputRef} type='file' accept='.pdf,image/png,image/jpeg,image/webp' style={{ display: 'none' }} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; void handleUpload(file) }} />
                 <button type='button' className='action-btn primary' onClick={() => uploadInputRef.current?.click()} disabled={saving}>{saving ? t('uploading') : t('uploadResult')}</button>
                 {failedUpload?.requestId === selectedRequestId && <button type='button' className='action-btn' disabled={saving} onClick={() => void handleUpload(failedUpload.file, failedUpload.note)}>{t('retryResultUpload')}</button>}
+                {uploadFeedback?.requestId === selectedRequestId && <p role={uploadFeedback.tone} className='text-sm' style={{ margin: 0, flexBasis: '100%', color: uploadFeedback.tone === 'alert' ? T.red : undefined }}>{uploadFeedback.text}</p>}
               </div>
             )}
             {data.recent_uploads.length > 0 && (

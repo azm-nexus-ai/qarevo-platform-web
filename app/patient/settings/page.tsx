@@ -151,6 +151,8 @@ export default function PatientSettingsPage() {
   })
   const [uploadingInsuranceCard, setUploadingInsuranceCard] = useState(false)
   const [insuranceCardError, setInsuranceCardError] = useState<string | null>(null)
+  // Shown beside the upload button: the page-level message sits above the fold.
+  const [insuranceCardNotice, setInsuranceCardNotice] = useState<string | null>(null)
   const [sessionStatus, setSessionStatus] = useState<'checking' | 'active' | 'signed-out'>('checking')
   const [insuranceEdit, setInsuranceEdit] = useState({
     insurance_provider_name: '',
@@ -630,6 +632,7 @@ export default function PatientSettingsPage() {
     if (!file) return
     const validationError = medicalUploadError(file.size)
     setInsuranceCardError(validationError)
+    setInsuranceCardNotice(null)
     if (validationError) {
       if (insuranceCardInputRef.current) insuranceCardInputRef.current.value = ''
       return
@@ -644,9 +647,10 @@ export default function PatientSettingsPage() {
       formData.append('provider_name', insurance?.insurance_provider_name || t('cardProvider'))
       formData.append('record_date', new Date().toISOString())
       await uploadMedicalRecord(formData)
-      setSaveMessage(t('cardUploaded'))
+      setInsuranceCardNotice(t('cardUploaded'))
     } catch (error) {
-      showError(error, t('cardUploadFailed'))
+      if (isAuthError(error)) showError(error, t('cardUploadFailed'))
+      else setInsuranceCardError(getApiErrorDetail(error) || t('cardUploadFailed'))
     } finally {
       setUploadingInsuranceCard(false)
       if (insuranceCardInputRef.current) insuranceCardInputRef.current.value = ''
@@ -1234,9 +1238,10 @@ export default function PatientSettingsPage() {
                   onChange={(event) => handleInsuranceCardSelected(event.target.files?.[0] || null)}
                   style={{ display: 'none' }}
                 />
-                <PortalButton tone='secondary' onClick={() => insuranceCardInputRef.current?.click()} disabled={uploadingInsuranceCard}>
+                <PortalButton tone='secondary' onClick={() => insuranceCardInputRef.current?.click()} disabled={uploadingInsuranceCard} aria-busy={uploadingInsuranceCard}>
                   {uploadingInsuranceCard ? t('uploading') : t('uploadCard')}
                 </PortalButton>
+                <p role='status' className='mt-2 w-full text-sm text-ink'>{uploadingInsuranceCard ? t('uploading') : insuranceCardNotice ? <>{insuranceCardNotice} <Link href='/patient/medical-records' className='font-semibold underline'>{t('cardViewRecords')}</Link></> : null}</p>
                 <p id='insurance-card-upload-help' className='mt-2 text-sm text-muted'>{t('maximum3MbPerFile')}</p>
                 <p id='insurance-card-upload-error' role={insuranceCardError ? 'alert' : undefined} className='mt-2 text-sm text-ink'>{insuranceCardError}</p>
               </div>

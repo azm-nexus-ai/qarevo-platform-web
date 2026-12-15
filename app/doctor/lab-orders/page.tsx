@@ -93,6 +93,9 @@ function DoctorLabOrdersPageContent() {
   const uploadAttempt = useRef<LabUploadAttempt | null>(null)
   const [failedUpload, setFailedUpload] = useState<{ orderId: string; file: File; note: string } | null>(null)
   const [uploadNotice, setUploadNotice] = useState('')
+  // Result uploads report inside the order's own card, next to the button that started them.
+  const [resultFeedback, setResultFeedback] = useState<{ orderId: string; tone: 'status' | 'alert'; text: string } | null>(null)
+  const [uploadingOrderId, setUploadingOrderId] = useState<string | null>(null)
   const captureAction = usePortalAction()
   const operationInFlight = useRef(false), creatingOrder = useRef(false), uncertainCreateRef = useRef(false)
   const [uncertainCreate, setUncertainCreate] = useState(false)
@@ -171,7 +174,7 @@ function DoctorLabOrdersPageContent() {
     ++readVersion.current
     patientScope.current = patientId
     setDocumentAccess(null); setReviewSelection(null)
-    uploadAttempt.current = null; setFailedUpload(null); setUploadNotice('')
+    uploadAttempt.current = null; setFailedUpload(null); setUploadNotice(''); setResultFeedback(null)
     setSelectedPatientId(patientId); setLabTests([]); setShowAddForm(false)
     uncertainCreateRef.current = false; setUncertainCreate(false); creationAttempt.current = null; setCreateRecovery(false); quickWrites.current.clear(); setQuickRecovery([]); editorWriteVersion.current = null; setEditorConflict(false); ordersReadEpoch.current = 0; ordersReadFailed.current = false
     setEditingId(null); setError(null); setLoading(false)
@@ -339,13 +342,14 @@ function DoctorLabOrdersPageContent() {
 
   const handleUploadResult = async (test: PatientLabRequest, file?: File, retryNote?: string) => {
     if (!file) return
-    if (test.can_upload_result !== true) { setError(t('onlyOrderingUpload')); return }
+    if (test.can_upload_result !== true) { setResultFeedback({ orderId: test.id, tone: 'alert', text: t('onlyOrderingUpload') }); return }
     const uploadError = medicalUploadError(file.size) || (!['application/pdf', 'image/png', 'image/jpeg', 'image/webp'].includes(file.type) ? t('fileType') : null)
-    if (uploadError) { setError(uploadError); return }
-    const operation = beginMutation()
-    if (!operation) return
+    if (uploadError) { setResultFeedback({ orderId: test.id, tone: 'alert', text: uploadError }); return }
     const note = retryNote ?? t('uploadedByClinician')
-    setUploadNotice('')
+    const operation = beginMutation()
+    // Another write or a patient-list refresh is running: keep the chosen file for a one-click retry.
+    if (!operation) { setFailedUpload({ orderId: test.id, file, note }); setResultFeedback({ orderId: test.id, tone: 'alert', text: t('uploadBusy') }); return }
+    setUploadNotice(''); setUploadingOrderId(test.id); setResultFeedback({ orderId: test.id, tone: 'status', text: t('uploadingResult') })
     try {
       const attempt = await labUploadAttempt(uploadAttempt.current, JSON.stringify([operation.scope, operation.patientId, test.id]), file, note)
       if (!operation.isCurrent()) return
@@ -357,9 +361,9 @@ function DoctorLabOrdersPageContent() {
       const receipt = labUploadReceipt(response.upload_receipt, attempt.uploadId)
       if (!receipt) throw new Error(t('uploadUnconfirmed'))
       setLabTests(response.test_requests || []); uploadAttempt.current = null; setFailedUpload(null)
-      setUploadNotice(receipt.current ? (receipt.replayed ? t('uploadReplayed') : t('uploadSaved')) : t('uploadSuperseded'))
-    } catch (err) { if (operation.isCurrent()) { setFailedUpload({ orderId: test.id, file, note }); setError(getApiErrorDetail(err) ?? t('uploadFailed')) } }
-    finally { operation.finish() }
+      setResultFeedback({ orderId: test.id, tone: 'status', text: receipt.current ? (receipt.replayed ? t('uploadReplayed') : t('uploadSaved')) : t('uploadSuperseded') })
+    } catch (err) { if (operation.isCurrent()) { setFailedUpload({ orderId: test.id, file, note }); setResultFeedback({ orderId: test.id, tone: 'alert', text: getApiErrorDetail(err) ?? t('uploadFailed') }) } }
+    finally { setUploadingOrderId(current => current === test.id ? null : current); operation.finish() }
   }
   const saveReview = async (signal: AbortSignal) => {
     if (!reviewSelection || !reviewTargetCurrent(reviewSelection)) throw new Error(t('fileOrAuthorityChanged'))
@@ -532,12 +536,13 @@ function DoctorLabOrdersPageContent() {
                   onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; void handleUploadResult(test, file) }}
                 />
                 <button className='dl-btn primary' type='button' disabled={saving || showAddForm || test.can_upload_result !== true} onClick={() => document.getElementById(`lab-result-${test.id}`)?.click()}>
-                  {t('uploadResult')}
+                  {uploadingOrderId === test.id ? t('uploadingResult') : t('uploadResult')}
                 </button>
                 {test.can_upload_result !== true && <span className='text-sm text-secondary'>{t('onlyTheOrderingClinicianCan')}</span>}
                 {failedUpload?.orderId === test.id && <button className='dl-btn' type='button' disabled={saving} onClick={() => void handleUploadResult(test, failedUpload.file, failedUpload.note)}>{t('retryResultUpload')}</button>}
                 <button className='dl-btn danger' type='button' onClick={() => handleDelete(test)} disabled={saving || showAddForm || test.can_delete !== true}>{t('delete')}</button>
               </div>
+              {resultFeedback?.orderId === test.id && <p role={resultFeedback.tone} className='text-sm' style={{ margin: 0, color: resultFeedback.tone === 'alert' ? T.red : undefined }}>{resultFeedback.text}</p>}
             </article>
           ))}
         </div>
