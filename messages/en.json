@@ -3223,7 +3223,57 @@
       "noShowRecorded": "The no-show is recorded."
     },
     "loadErrorTitle": "The appointment could not be loaded",
-    "retry": "Try again"
+    "retry": "Try again",
+    "fees": {
+      "title": "Fee codes (GOÄ)",
+      "intro": "Choose the GOÄ codes for this private or self-pay visit, save a draft, then release it. Released codes can no longer be changed.",
+      "draftCatalog": "The fee catalog has not been reviewed by a billing expert yet. Use it with synthetic data only.",
+      "releaseNeedsReview": "Releasing is blocked here until the catalog has been reviewed.",
+      "labelNote": "Code descriptions are short German summaries, not the official wording.",
+      "reason": {
+        "statutory": "Statutory (GKV) visit: GOÄ codes do not apply. Billing through EBM follows later.",
+        "notStarted": "Fee codes can be chosen once the visit has started.",
+        "visitNotHeld": "The visit did not take place, so there is nothing to bill."
+      },
+      "status": {
+        "draft": "Draft",
+        "released": "Released"
+      },
+      "code": "Code",
+      "chooseCode": "Choose a code",
+      "factor": "Multiplier",
+      "factorHint": "1.0 to {maximum}; above {threshold} with a reason",
+      "amount": "Amount",
+      "justification": "Reason the patient can follow",
+      "remove": "Remove GOÄ {code}",
+      "removeRow": "Remove this row",
+      "add": "Add code",
+      "total": "Total",
+      "empty": "No codes chosen yet.",
+      "save": "Save draft",
+      "saving": "Saving…",
+      "saved": "Draft saved.",
+      "release": "Release",
+      "releasing": "Releasing…",
+      "releaseConfirm": "Release these fee codes? They can no longer be changed afterwards.",
+      "releaseConfirmAction": "Release now",
+      "cancel": "Cancel",
+      "unsaved": "Save your changes before releasing.",
+      "releasedOn": "Released on {date}.",
+      "loadFailed": "The fee codes could not be loaded.",
+      "saveFailed": "The fee codes could not be saved.",
+      "retry": "Try again",
+      "reload": "Reload",
+      "tooMany": "At most {max} codes per visit.",
+      "conflict": "GOÄ {first} cannot be billed together with GOÄ {second}.",
+      "problem": {
+        "unknown": "Choose a code from the list.",
+        "duplicate": "Each code can be chosen once per visit.",
+        "factor": "Enter a multiplier from 1.0 to {maximum} with at most two decimals.",
+        "justification": "A multiplier above {threshold} needs a reason.",
+        "tooLong": "A reason can have at most 500 characters."
+      }
+    }
   },
   "doctorLabOrders": {
     "resultSelectedFromNotifications": "Result selected from notifications",
@@ -7760,7 +7810,22 @@
     "triageUnavailable": "Triage is not available right now. Please try again later.",
     "triageContextMismatch": "The clinical service answered for a different case. Reload the page.",
     "triageUnconfirmed": "The urgency could not be confirmed. Reload the page to see what was saved.",
-    "triageCaseNotFound": "Case not found."
+    "triageCaseNotFound": "Case not found.",
+    "feeCodesDisabled": "Choosing fee codes is not enabled.",
+    "feeVisitNotHeld": "Fee codes can only be chosen for a visit that took place.",
+    "feeCoverageStatutory": "Statutory (GKV) visits are not billed with GOÄ codes.",
+    "feeVisitNotStarted": "Fee codes can be chosen once the visit has started.",
+    "feeSelectionVersionRequired": "Reload the fee codes before changing them.",
+    "feeSelectionChanged": "The fee codes changed. Reload them before saving.",
+    "feeCodeUnknown": "This fee code is not in the catalog.",
+    "feeCodeDuplicate": "Each fee code can be chosen once per visit.",
+    "feeFactorOutOfRange": "A multiplier is outside the allowed range or has more than two decimals.",
+    "feeJustificationTooLong": "A reason can have at most 500 characters.",
+    "feeJustificationRequired": "A multiplier above the threshold needs a reason the patient can follow.",
+    "feeCodeCombination": "Two of the chosen fee codes cannot be billed together.",
+    "feeSelectionReleased": "Released fee codes can no longer be changed.",
+    "feeSelectionEmpty": "Choose at least one fee code before releasing.",
+    "feeCatalogNotReviewed": "The fee catalog has not been reviewed for billing real patients yet."
   },
   "intakeAnswers": {
     "fields": {

@@ -664,6 +664,28 @@ test('issuing a settlement invoice forwards one strong statement version and ref
   assert.equal(other.status, 403)
 })
 
+test('fee codes forward one saved version for the physician only and refuse weak ones', async () => {
+  const base = '/api/v1/doctor/appointments/11111111-1111-4111-8111-111111111111/fees'
+  for (const [method, endpoint] of [['PUT', base], ['POST', `${base}/release`]]) {
+    let forwarded = null
+    const response = await run(req(endpoint, { portal: 'doctor', method, headers: { 'If-Match': '"4"' }, body: method === 'PUT' ? { items: [] } : {} }), 'doctor', async (_url, init) => {
+      forwarded = new Headers(init.headers).get('If-Match'); return Response.json({ enabled: true })
+    })
+    assert.equal(response.status, 200)
+    assert.equal(forwarded, '"4"')
+    for (const weak of ['W/"4"', '*', '"0"', '"4", "5"']) {
+      const refused = await run(req(endpoint, { portal: 'doctor', method, headers: { 'If-Match': weak }, body: {} }), 'doctor', async () => { throw new Error('must not proxy') })
+      assert.equal(refused.status, 400, weak)
+    }
+  }
+  // The first save has no version yet; nothing is fabricated.
+  const first = await run(req(base, { portal: 'doctor', method: 'PUT', body: { items: [] } }), 'doctor', async (_url, init) => { assert.equal(new Headers(init.headers).get('If-Match'), null); return Response.json({ enabled: true }) })
+  assert.equal(first.status, 200)
+  // Reading never forwards a browser-supplied version.
+  const read = await run(req(base, { portal: 'doctor', method: 'GET', headers: { 'If-Match': '"4"' } }), 'doctor', async (_url, init) => { assert.equal(new Headers(init.headers).get('If-Match'), null); return Response.json({ enabled: true }) })
+  assert.equal(read.status, 200)
+})
+
 test('the notification bell reaches the API for patients, clinicians and administrators', async () => {
   for (const portal of ['patient', 'doctor', 'admin']) {
     for (const [endpoint, method] of [['/api/v1/notifications/unread-count', 'GET'], ['/api/v1/notifications', 'GET'], ['/api/v1/notifications/read-all', 'POST']]) {

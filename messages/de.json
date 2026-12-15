@@ -3223,7 +3223,57 @@
       "noShowRecorded": "Das Nichterscheinen ist erfasst."
     },
     "loadErrorTitle": "Der Termin konnte nicht geladen werden",
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "fees": {
+      "title": "Gebührenziffern (GOÄ)",
+      "intro": "Wählen Sie die GOÄ-Ziffern für diesen privaten oder Selbstzahler-Termin, speichern Sie einen Entwurf und geben Sie ihn dann frei. Freigegebene Ziffern lassen sich nicht mehr ändern.",
+      "draftCatalog": "Der Gebührenkatalog ist noch nicht von einer Abrechnungsfachkraft geprüft. Nur mit synthetischen Daten verwenden.",
+      "releaseNeedsReview": "Die Freigabe ist hier gesperrt, bis der Katalog geprüft ist.",
+      "labelNote": "Die Beschreibungen sind Kurzfassungen, nicht der amtliche Wortlaut.",
+      "reason": {
+        "statutory": "Termin mit gesetzlicher Krankenversicherung (GKV): GOÄ-Ziffern gelten hier nicht. Die Abrechnung über den EBM folgt später.",
+        "notStarted": "Gebührenziffern können gewählt werden, sobald der Termin begonnen hat.",
+        "visitNotHeld": "Der Termin hat nicht stattgefunden; es gibt nichts abzurechnen."
+      },
+      "status": {
+        "draft": "Entwurf",
+        "released": "Freigegeben"
+      },
+      "code": "Ziffer",
+      "chooseCode": "Ziffer wählen",
+      "factor": "Steigerungsfaktor",
+      "factorHint": "1,0 bis {maximum}; über {threshold} mit Begründung",
+      "amount": "Betrag",
+      "justification": "Begründung, für den Zahlungspflichtigen nachvollziehbar",
+      "remove": "GOÄ {code} entfernen",
+      "removeRow": "Diese Zeile entfernen",
+      "add": "Ziffer hinzufügen",
+      "total": "Summe",
+      "empty": "Noch keine Ziffern gewählt.",
+      "save": "Entwurf speichern",
+      "saving": "Wird gespeichert …",
+      "saved": "Entwurf gespeichert.",
+      "release": "Freigeben",
+      "releasing": "Wird freigegeben …",
+      "releaseConfirm": "Diese Gebührenziffern freigeben? Danach lassen sie sich nicht mehr ändern.",
+      "releaseConfirmAction": "Jetzt freigeben",
+      "cancel": "Abbrechen",
+      "unsaved": "Speichern Sie Ihre Änderungen vor der Freigabe.",
+      "releasedOn": "Freigegeben am {date}.",
+      "loadFailed": "Die Gebührenziffern konnten nicht geladen werden.",
+      "saveFailed": "Die Gebührenziffern konnten nicht gespeichert werden.",
+      "retry": "Erneut versuchen",
+      "reload": "Neu laden",
+      "tooMany": "Höchstens {max} Ziffern pro Termin.",
+      "conflict": "GOÄ {first} ist neben GOÄ {second} nicht berechnungsfähig.",
+      "problem": {
+        "unknown": "Wählen Sie eine Ziffer aus der Liste.",
+        "duplicate": "Jede Ziffer kann pro Termin einmal gewählt werden.",
+        "factor": "Geben Sie einen Faktor von 1,0 bis {maximum} mit höchstens zwei Nachkommastellen ein.",
+        "justification": "Ein Faktor über {threshold} braucht eine Begründung.",
+        "tooLong": "Eine Begründung darf höchstens 500 Zeichen haben."
+      }
+    }
   },
   "doctorLabOrders": {
     "resultSelectedFromNotifications": "Aus Benachrichtigungen gewählter Befund",
@@ -7760,7 +7810,22 @@
     "triageUnavailable": "Die Triage ist gerade nicht verfügbar. Bitte versuchen Sie es später erneut.",
     "triageContextMismatch": "Der klinische Dienst hat für einen anderen Fall geantwortet. Laden Sie die Seite neu.",
     "triageUnconfirmed": "Die Dringlichkeit konnte nicht bestätigt werden. Laden Sie die Seite neu, um zu sehen, was gespeichert wurde.",
-    "triageCaseNotFound": "Fall nicht gefunden."
+    "triageCaseNotFound": "Fall nicht gefunden.",
+    "feeCodesDisabled": "Die Auswahl von Gebührenziffern ist nicht aktiviert.",
+    "feeVisitNotHeld": "Gebührenziffern können nur für einen Termin gewählt werden, der stattgefunden hat.",
+    "feeCoverageStatutory": "Termine mit gesetzlicher Krankenversicherung (GKV) werden nicht nach GOÄ abgerechnet.",
+    "feeVisitNotStarted": "Gebührenziffern können gewählt werden, sobald der Termin begonnen hat.",
+    "feeSelectionVersionRequired": "Laden Sie die Gebührenziffern neu, bevor Sie sie ändern.",
+    "feeSelectionChanged": "Die Gebührenziffern wurden geändert. Laden Sie sie vor dem Speichern neu.",
+    "feeCodeUnknown": "Diese Gebührenziffer steht nicht im Katalog.",
+    "feeCodeDuplicate": "Jede Gebührenziffer kann pro Termin einmal gewählt werden.",
+    "feeFactorOutOfRange": "Ein Steigerungsfaktor liegt außerhalb des zulässigen Bereichs oder hat mehr als zwei Nachkommastellen.",
+    "feeJustificationTooLong": "Eine Begründung darf höchstens 500 Zeichen haben.",
+    "feeJustificationRequired": "Ein Steigerungsfaktor über dem Schwellenwert braucht eine für den Zahlungspflichtigen nachvollziehbare Begründung.",
+    "feeCodeCombination": "Zwei der gewählten Gebührenziffern sind nebeneinander nicht berechnungsfähig.",
+    "feeSelectionReleased": "Freigegebene Gebührenziffern lassen sich nicht mehr ändern.",
+    "feeSelectionEmpty": "Wählen Sie vor der Freigabe mindestens eine Gebührenziffer.",
+    "feeCatalogNotReviewed": "Der Gebührenkatalog ist für die Abrechnung echter Patienten noch nicht geprüft."
   },
   "intakeAnswers": {
     "fields": {
