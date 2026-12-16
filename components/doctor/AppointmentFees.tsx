@@ -6,7 +6,7 @@ import { PortalBadge, PortalButton } from '@/components/patient/PatientPortalPri
 import { ApiError, getApiErrorCode, getApiErrorDetail } from '@/lib/api'
 import { intlLocale } from '@/lib/intl-locale'
 import {
-  checkDraft, draftRows, factorText, feeCents, getAppointmentFees, hundredths, MAX_FEE_ITEMS, MAX_JUSTIFICATION, parseFeeState,
+  checkDraft, draftRows, factorText, feeCents, FEES_ANCHOR, getAppointmentFees, hundredths, MAX_FEE_ITEMS, MAX_JUSTIFICATION, parseFeeState,
   releaseAppointmentFees, saveAppointmentFees, type FeeDraftRow, type FeeState,
 } from '@/lib/fee-codes'
 
@@ -49,13 +49,20 @@ export default function AppointmentFees({ appointmentId }: { appointmentId: stri
     return () => controller.abort()
   }, [appointmentId, attempt, locale])
 
+  // The section appears only once the fees have loaded, after the browser has looked for the anchor:
+  // a link from the case status line (#fee-codes) is honoured here instead.
+  const shown = load.status === 'ready' || load.status === 'error'
+  useEffect(() => {
+    if (shown && window.location.hash === `#${FEES_ANCHOR}`) document.getElementById(FEES_ANCHOR)?.scrollIntoView({ block: 'start' })
+  }, [shown])
+
   if (load.status === 'loading' || load.status === 'hidden') return null
 
   const money = (cents: number) => new Intl.NumberFormat(tag, { style: 'currency', currency: 'EUR' }).format(cents / 100)
   const reload = () => { setNotice(null); setLoad({ status: 'loading' }); setAttempt(value => value + 1) }
   const heading = `${id}-fees`
 
-  if (load.status === 'error') return <section className="bg-surface rounded-lg shadow-sm border border-theme p-6" aria-labelledby={heading}>
+  if (load.status === 'error') return <section id={FEES_ANCHOR} className="scroll-mt-24 bg-surface rounded-lg shadow-sm border border-theme p-6" aria-labelledby={heading}>
     <h3 id={heading} className="text-lg font-semibold text-ink">{t('title')}</h3>
     <div role="alert" className="mt-3 flex flex-wrap items-center gap-3">
       <p className="m-0 text-ink">{t('loadFailed')}</p>
@@ -111,7 +118,7 @@ export default function AppointmentFees({ appointmentId }: { appointmentId: stri
     return t(`problem.${problem}`, { maximum, threshold })
   }
 
-  return <section className="bg-surface rounded-lg shadow-sm border border-theme" aria-labelledby={heading}>
+  return <section id={FEES_ANCHOR} className="scroll-mt-24 bg-surface rounded-lg shadow-sm border border-theme" aria-labelledby={heading}>
     <div className="p-6 border-b border-theme">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 id={heading} className="m-0 text-lg font-semibold text-ink">{t('title')}</h3>

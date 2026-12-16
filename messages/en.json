@@ -5502,7 +5502,16 @@
       "notStarted": "Not started",
       "draftSaved": "Draft saved, not yet approved",
       "published": "Approved and shared with the patient",
-      "billingUnavailable": "Not available yet"
+      "billingUnavailable": "Not available yet",
+      "billingCheckFailed": "Could not be checked",
+      "billingStatutory": "Statutory insurance: no GOÄ codes here",
+      "billingNotHeld": "Appointment did not take place: no fee codes",
+      "billingNotStarted": "Possible once the appointment has started",
+      "billingNone": "No fee codes chosen yet",
+      "billingDraft": "Fee codes saved, not yet released",
+      "billingReleased": "Fee codes released for invoicing",
+      "billingReleasedOn": "Fee codes released for invoicing on {date}",
+      "openFees": "Open fee codes"
     },
     "navigator": {
       "title": "Today's patients",

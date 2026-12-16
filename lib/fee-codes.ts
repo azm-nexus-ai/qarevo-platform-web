@@ -100,6 +100,24 @@ export function parseFeeState(value: unknown): FeeState | null {
   }
 }
 
+/** Anchor of the fee section on the appointment page, linked from the case status line. */
+export const FEES_ANCHOR = 'fee-codes'
+
+/**
+ * Where billing stands for the case status line (D9). `off` while the feature is off or the
+ * clinician cannot read it; `released` means released for invoicing, never that anything was billed.
+ */
+export type BillingStage =
+  | { kind: 'loading' | 'off' | 'failed' | 'statutory' | 'notHeld' | 'notStarted' | 'none' | 'draft' }
+  | { kind: 'released'; releasedAt: string | null }
+
+export function billingStage(state: FeeState | null): BillingStage {
+  if (!state) return { kind: 'off' }
+  if (!state.eligible) return { kind: state.reason === 'STATUTORY' ? 'statutory' : state.reason === 'VISIT_NOT_HELD' ? 'notHeld' : 'notStarted' }
+  if (!state.selection) return { kind: 'none' }
+  return state.selection.status === 'RELEASED' ? { kind: 'released', releasedAt: state.selection.releasedAt } : { kind: 'draft' }
+}
+
 /** The multiplier as the interface shows it: 2,30 in German, 2.30 in English. */
 export function factorText(factor: number, locale: string): string {
   const value = (factor / 100).toFixed(2)

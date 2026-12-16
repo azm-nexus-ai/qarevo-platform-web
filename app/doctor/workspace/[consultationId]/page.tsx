@@ -1,6 +1,6 @@
 'use client'
 
-import { getApiErrorDetail } from '@/lib/api'
+import { ApiError, getApiErrorDetail } from '@/lib/api'
 import '@/components/doctor/doctor-clinical.css'
 
 import { useCallback, useEffect, useState } from 'react'
@@ -13,6 +13,7 @@ import CaseStatusLine, { type RecordStage } from '@/components/doctor/CaseStatus
 import ConsultationNavigator from '@/components/doctor/ConsultationNavigator'
 import ClinicalStatusBadge from '@/components/ui/ClinicalStatusBadge'
 import { consultationModalityKey } from '@/lib/appointment-status'
+import { billingStage, FEES_ANCHOR, getAppointmentFees, parseFeeState, type BillingStage } from '@/lib/fee-codes'
 import {
   clearPortalSession,
   getDoctorConsultation,
@@ -31,6 +32,8 @@ export default function ConsultationDetailPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [recordStage, setRecordStage] = useState<RecordStage>('loading')
+  const [billing, setBilling] = useState<{ appointmentId: string; stage: BillingStage } | null>(null)
+  const appointmentId = consultationData?.consultation?.appointment_id ?? null
 
   useEffect(() => {
     if (!readSessionMarker()) {
@@ -63,6 +66,23 @@ export default function ConsultationDetailPage() {
       cancelled = true
     }
   }, [consultationId, router, t])
+
+  // Billing step of the case status line (D9): the appointment's GOÄ fee codes, where the API offers them.
+  useEffect(() => {
+    if (!appointmentId) return
+    const controller = new AbortController()
+    getAppointmentFees(appointmentId, controller.signal)
+      .then(value => setBilling({ appointmentId, stage: billingStage(parseFeeState(value)) }))
+      .catch(err => {
+        if (controller.signal.aborted) return
+        // 404: an API without fee codes, or a clinician not on this appointment.
+        setBilling({ appointmentId, stage: { kind: err instanceof ApiError && err.status === 404 ? 'off' : 'failed' } })
+      })
+    return () => controller.abort()
+  }, [appointmentId])
+  const billingNow: BillingStage = !appointmentId ? { kind: 'off' }
+    : billing?.appointmentId === appointmentId ? billing.stage : { kind: 'loading' }
+  const feesHref = appointmentId ? `/doctor/appointments/${encodeURIComponent(appointmentId)}#${FEES_ANCHOR}` : null
 
   const formatDate = (dateString: string | null) => {
     if (!dateString) return t('notSet')
@@ -128,7 +148,7 @@ export default function ConsultationDetailPage() {
           </button>
         </div>
       ) : consultation ? <>
-      <CaseStatusLine consultationStatus={consultation.status} record={recordStage} />
+      <CaseStatusLine consultationStatus={consultation.status} record={recordStage} billing={billingNow} feesHref={feesHref} />
 
       {/* Patient Information */}
       <div className="bg-surface rounded-lg shadow-sm border border-theme">

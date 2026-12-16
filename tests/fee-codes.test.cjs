@@ -15,7 +15,7 @@ const code = ts.transpileModule(fs.readFileSync('lib/fee-codes.ts', 'utf8'), { c
 vm.runInNewContext(code, { module: compiled, exports: compiled.exports, require: name => { if (name === './api') return api; throw new Error(name) } })
 // Values made inside the module's context have that context's prototypes; compare their plain form.
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected)
-const { checkDraft, factorText, feeCents, hundredths, parseFeeState, releaseAppointmentFees, saveAppointmentFees } = compiled.exports
+const { billingStage, checkDraft, factorText, feeCents, hundredths, parseFeeState, releaseAppointmentFees, saveAppointmentFees } = compiled.exports
 
 const catalogCode = (code, points, extra = {}) => ({ code, points, kind: 'PERSONAL', label_de: `Synthetische Leistung ${code}`, threshold: '2.30', maximum: '3.50', fee_at_threshold_cents: 0, excludes: [], only_with: null, ...extra })
 const response = (overrides = {}) => ({
@@ -91,4 +91,19 @@ test('saving sends dotted multipliers and the version it was based on; releasing
   same(calls[0], ['PUT', '/api/v1/doctor/appointments/appointment%2F1/fees', { items: [{ code: '1', factor: '2.30', justification: null }] }, null])
   same(calls[1], ['PUT', '/api/v1/doctor/appointments/appointment%2F1/fees', { items: [{ code: '5', factor: '3.50', justification: 'Synthetic reason' }] }, { 'If-Match': '"4"' }])
   same(calls[2], ['POST', '/api/v1/doctor/appointments/appointment%2F1/fees/release', {}, { 'If-Match': '"5"' }])
+})
+
+test('the case status billing step follows the fee state and never claims more than a release', () => {
+  const stage = value => JSON.parse(JSON.stringify(billingStage(parseFeeState(value))))
+  const chosen = status => ({ status, version: 2, total_cents: 1072, released_at: status === 'RELEASED' ? '2026-12-14T09:30:00Z' : null,
+    items: [{ code: '1', points: 80, factor: '2.30', amount_cents: 1072, justification: null, label_de: 'Synthetische Beratung' }] })
+  same(stage({ enabled: false }), { kind: 'off' })
+  same(stage(null), { kind: 'off' })
+  same(stage(response({ eligible: false, reason: 'STATUTORY' })), { kind: 'statutory' })
+  same(stage(response({ eligible: false, reason: 'VISIT_NOT_HELD' })), { kind: 'notHeld' })
+  same(stage(response({ eligible: false, reason: 'NOT_STARTED' })), { kind: 'notStarted' })
+  same(stage(response({ eligible: false, reason: 'SOMETHING_NEW' })), { kind: 'notStarted' })
+  same(stage(response()), { kind: 'none' })
+  same(stage(response({ selection: chosen('DRAFT') })), { kind: 'draft' })
+  same(stage(response({ selection: chosen('RELEASED') })), { kind: 'released', releasedAt: '2026-12-14T09:30:00Z' })
 })

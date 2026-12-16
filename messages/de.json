@@ -5502,7 +5502,16 @@
       "notStarted": "Noch nicht begonnen",
       "draftSaved": "Entwurf gespeichert, noch nicht freigegeben",
       "published": "Freigegeben und für die Patientin bzw. den Patienten sichtbar",
-      "billingUnavailable": "Noch nicht verfügbar"
+      "billingUnavailable": "Noch nicht verfügbar",
+      "billingCheckFailed": "Konnte nicht geprüft werden",
+      "billingStatutory": "Gesetzlich versichert: hier keine GOÄ-Ziffern",
+      "billingNotHeld": "Termin nicht stattgefunden: keine Gebührenziffern",
+      "billingNotStarted": "Möglich, sobald der Termin begonnen hat",
+      "billingNone": "Noch keine Gebührenziffern gewählt",
+      "billingDraft": "Gebührenziffern gespeichert, noch nicht freigegeben",
+      "billingReleased": "Gebührenziffern zur Abrechnung freigegeben",
+      "billingReleasedOn": "Gebührenziffern am {date} zur Abrechnung freigegeben",
+      "openFees": "Gebührenziffern öffnen"
     },
     "navigator": {
       "title": "Patientinnen und Patienten heute",
