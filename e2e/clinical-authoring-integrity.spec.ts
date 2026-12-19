@@ -1,6 +1,7 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 import { seedPortalSession, testSessionTiming } from './helpers/portal-session'
 import { expectEnabledControlContrast } from './helpers/contrast'
+import { expectNoSeriousA11yIssues, presetTheme } from './helpers/axe'
 
 const ALPHA = '11111111-1111-4111-8111-111111111111', BETA = '22222222-2222-4222-8222-222222222222'
 const MED = 'med-33333333-3333-4333-8333-333333333333', PLAN = 'cp-44444444-4444-4444-8444-444444444444'
@@ -12,7 +13,7 @@ function hold() { let release!: () => void, entered!: () => void, settled!: () =
 type Hold = ReturnType<typeof hold>
 async function prepare(context: BrowserContext, role: 'doctor' | 'patient' = 'doctor') {
   const identities = { doctor: await seedPortalSession(context, 'doctor'), patient: await seedPortalSession(context, 'patient') }
-  const state = { meds: { [ALPHA]: [] as Record<string, unknown>[], [BETA]: [] as Record<string, unknown>[] } as Record<string, Record<string, unknown>[]>, plans: { [ALPHA]: [] as Record<string, unknown>[], [BETA]: [] as Record<string, unknown>[] } as Record<string, Record<string, unknown>[]>, writes: [] as { method: string; body: Record<string, unknown>; path: string }[], failWrite: false, failReport: false, reportBodies: [] as Record<string, unknown>[], readHold: null as Hold | null, writeHold: null as Hold | null }
+  const state = { meds: { [ALPHA]: [] as Record<string, unknown>[], [BETA]: [] as Record<string, unknown>[] } as Record<string, Record<string, unknown>[]>, plans: { [ALPHA]: [] as Record<string, unknown>[], [BETA]: [] as Record<string, unknown>[] } as Record<string, Record<string, unknown>[]>, writes: [] as { method: string; body: Record<string, unknown>; path: string }[], failWrite: false, failReport: false, failRead: false as false | 'unavailable' | 'invalid', reads: [] as string[], reportBodies: [] as Record<string, unknown>[], readHold: null as Hold | null, writeHold: null as Hold | null }
   const dashboard = () => ({ patient_name: 'Synthetic Patient', medications: state.meds[ALPHA], care_plans: state.plans[ALPHA], summary_cards: [], appointments: [], notifications: [] })
   await context.addInitScript(portal => sessionStorage.setItem('qarevo:active-portal', portal), role)
   await context.route('**/api/v1/**', async route => {
@@ -43,9 +44,13 @@ async function prepare(context: BrowserContext, role: 'doctor' | 'patient' = 'do
     if (match) {
       const kind = match[1], patientId = method === 'GET' ? match[2] : method === 'DELETE' ? match[2] : String(request.postDataJSON().patient_id), key = kind === 'prescriptions' ? 'medications' : 'care_plans', collection = kind === 'prescriptions' ? state.meds : state.plans
       if (method === 'GET') {
-        const rows = JSON.parse(JSON.stringify((collection[patientId] || []).map(record => ({ ...record, write_version: WRITE_VERSION })))), pending = patientId === ALPHA ? state.readHold : null
+        state.reads.push(patientId)
+        const rows = JSON.parse(JSON.stringify((collection[patientId] || []).map(record => ({ ...record, write_version: WRITE_VERSION })))), pending = patientId === ALPHA ? state.readHold : null, failure = state.failRead
         if (pending) { state.readHold = null; pending.start(); await pending.wait }
-        try { await route.fulfill({ json: { patient_id: patientId, [key]: rows } }) } finally { pending?.finish() }
+        try {
+          if (failure === 'unavailable') await route.fulfill({ status: 503, headers: { 'x-request-id': 'aaaaaaaa-1111-4111-8111-111111111111' }, json: { detail: 'Synthetic service unavailable' } })
+          else await route.fulfill({ json: { patient_id: patientId, [key]: failure === 'invalid' ? {} : rows } })
+        } finally { pending?.finish() }
         return
       }
       const body = method === 'DELETE' ? {} : request.postDataJSON(); state.writes.push({ method, body, path })
@@ -187,3 +192,38 @@ test('in German the medication form words its own problems in German and keeps a
   await expect(page.locator('#instruction-dosage-error')).toHaveText('Synthetic exact clinician validation error')
   expect(state.writes).toHaveLength(1)
 })
+
+
+for (const kind of ['prescriptions', 'care-plans'] as const) for (const locale of ['de', 'en'] as const) for (const failure of ['unavailable', 'invalid'] as const) {
+  test(`read recovery: ${kind} ${locale} ${failure} keeps the selected patient and unsaved form`, async ({ page, context, baseURL }) => {
+    const german = locale === 'de', theme = german ? 'dark' : 'light', medicationForm = kind === 'prescriptions'
+    await context.addCookies([{ name: 'qarevo_locale', value: locale, url: baseURL! }])
+    await presetTheme(context, theme)
+    await page.setViewportSize({ width: german ? 320 : 1280, height: 900 })
+    const state = await prepare(context)
+    state.failRead = failure; state.meds[ALPHA] = [medication()]; state.plans[ALPHA] = [plan()]
+    await page.goto(`/doctor/${kind}`)
+    await page.locator('#clinical-patient-select').selectOption(ALPHA)
+    await expect(page.getByRole('heading', { name: german ? 'Ihre Unterlagen konnten nicht geladen werden' : 'We couldn’t load your records', exact: true })).toBeVisible()
+    const retry = page.getByRole('button', { name: german ? 'Erneut versuchen' : 'Try again', exact: true })
+    await expect(retry).toBeVisible()
+    const reference = page.getByRole('group', { name: german ? 'Support-Referenz' : 'Support reference', exact: true })
+    if (failure === 'unavailable') await expect(reference.locator('input')).toHaveValue('aaaaaaaa-1111-4111-8111-111111111111')
+    else await expect(reference).toHaveCount(0)
+    await expectNoSeriousA11yIssues(page, theme)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    await page.getByRole('button', { name: german ? medicationForm ? 'Medikament hinzufügen' : 'Behandlungsplan hinzufügen' : medicationForm ? 'Add Medication' : 'Add Care Plan', exact: true }).click()
+    const field = page.locator(medicationForm ? '#instruction-name' : '#instruction-title')
+    await field.fill('Synthetic unsaved instructions')
+    const pending = hold(); state.readHold = pending; state.failRead = false
+    await retry.focus(); await expect(retry).toBeFocused(); await retry.press('Enter'); await pending.entered
+    await expect(page.getByRole('status').filter({ hasText: german ? 'Gespeicherte Anweisungen werden geladen…' : 'Loading saved instructions…' })).toBeVisible()
+    await expect(retry).toHaveCount(0)
+    pending.release(); await pending.settled
+    await expect(page.getByRole('region', { name: german ? 'Gespeicherte klinische Anweisungen' : 'Saved clinical instructions' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: medicationForm ? SENTINEL : 'Synthetic care plan', exact: true })).toBeVisible()
+    await expect(page.locator('#clinical-patient-select')).toHaveValue(ALPHA)
+    await expect(field).toHaveValue('Synthetic unsaved instructions')
+    expect(state.reads).toEqual([ALPHA, ALPHA]); expect(state.writes).toEqual([])
+  })
+}
