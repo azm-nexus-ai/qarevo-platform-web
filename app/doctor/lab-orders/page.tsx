@@ -6,6 +6,8 @@
    React Compiler is not used; the memoization findings follow from the same refs. */
 
 import { useTranslations } from 'next-intl'
+import { LAB_REQUEST_FORM_CHOICES } from '@/lib/clinical-status'
+import { useClinicalStatusLabel } from '@/components/ui/ClinicalStatusBadge'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { currentPortal } from '@/lib/portal-scope'
@@ -77,6 +79,15 @@ const inputStyle = {
   fontWeight: 600,
   outline: 'none',
 } as const
+
+function LabChoiceOptions({ field, value }: { field: keyof typeof LAB_REQUEST_FORM_CHOICES; value?: string }) {
+  const t = useTranslations('doctorLabOrders'), statusLabel = useClinicalStatusLabel()
+  const choices = LAB_REQUEST_FORM_CHOICES[field]
+  return <>
+    {value && !choices.some(choice => choice.value === value) && <option value={value}>{field === 'status' ? statusLabel(value, 'lab-request') : value}</option>}
+    {choices.map(choice => <option key={choice.value} value={choice.value}>{t(choice.messageKey)}</option>)}
+  </>
+}
 
 function DoctorLabOrdersPageContent() {
   const t = useTranslations('doctorLabOrders');
@@ -441,8 +452,8 @@ function DoctorLabOrdersPageContent() {
             <label className='dl-field'><span>{t('testTitleRequired')}</span><input style={inputStyle} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder={t('completeBloodCount')} /></label>
             <label className='dl-field'><span>{t('category')}</span><input style={inputStyle} value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} placeholder={t('bloodTest')} /></label>
             <label className='dl-field'><span>{t('specificTest')}</span><input style={inputStyle} value={form.test} onChange={(event) => setForm({ ...form, test: event.target.value })} placeholder={t('cbc')} /></label>
-            <label className='dl-field'><span id='doctor-lab-priority-label'>{t('priority')}</span><select aria-labelledby='doctor-lab-priority-label' style={inputStyle} value={form.priority} onChange={(event) => setForm({ ...form, priority: event.target.value })}><option>{t('routine')}</option><option>{t('urgent')}</option><option>{t('high')}</option></select></label>
-            <label className='dl-field'><span id='doctor-lab-status-label'>{t('status')}</span><select aria-labelledby='doctor-lab-status-label' style={inputStyle} value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })}><option>{t('pending')}</option><option>{t('booked')}</option><option>{t('collected')}</option><option>{t('processing')}</option><option>{t('resultsAvailable')}</option><option>{t('completed')}</option></select></label>
+            <label className='dl-field'><span id='doctor-lab-priority-label'>{t('priority')}</span><select aria-labelledby='doctor-lab-priority-label' style={inputStyle} value={form.priority} onChange={(event) => setForm({ ...form, priority: event.target.value })}><LabChoiceOptions field='priority' value={form.priority} /></select></label>
+            <label className='dl-field'><span id='doctor-lab-status-label'>{t('status')}</span><select aria-labelledby='doctor-lab-status-label' style={inputStyle} value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })}><LabChoiceOptions field='status' value={form.status} /></select></label>
             <label className='dl-field'><span>{t('recommendedBy')}</span><input style={inputStyle} type='datetime-local' value={form.recommended_date} onChange={(event) => setForm({ ...form, recommended_date: event.target.value })} /></label>
             <label className='dl-field'><span>{t('knownAppointmentTime')}</span><input style={inputStyle} type='datetime-local' value={form.scheduled_for} onChange={(event) => setForm({ ...form, scheduled_for: event.target.value })} /></label>
             <label className='dl-field'><span>{t('processingTime')}</span><input style={inputStyle} value={form.processing_time} onChange={(event) => setForm({ ...form, processing_time: event.target.value })} placeholder={t('t24Hrs')} /></label>
@@ -488,12 +499,7 @@ function DoctorLabOrdersPageContent() {
                   onChange={(event) => handleStatusChange(test, event.target.value)}
                   disabled={saving || showAddForm || test.can_edit !== true}
                 >
-                  <option>{t('pending')}</option>
-                  <option>{t('booked')}</option>
-                  <option>{t('collected')}</option>
-                  <option>{t('processing')}</option>
-                  <option>{t('resultsAvailable')}</option>
-                  <option>{t('completed')}</option>
+                  <LabChoiceOptions field='status' value={test.status} />
                 </select>
               </div>
               <div className='dl-meta'>

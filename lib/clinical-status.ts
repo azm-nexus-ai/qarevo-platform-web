@@ -1,3 +1,15 @@
+/** Wire values stay independent of the portal language; older saved choices remain visible separately. */
+export const LAB_REQUEST_FORM_CHOICES = {
+  status: [
+    { value: 'Pending', messageKey: 'pending' }, { value: 'Booked', messageKey: 'booked' },
+    { value: 'Collected', messageKey: 'collected' }, { value: 'Processing', messageKey: 'processing' },
+    { value: 'Results Available', messageKey: 'resultsAvailable' }, { value: 'Completed', messageKey: 'completed' },
+  ],
+  priority: [
+    { value: 'Routine', messageKey: 'routine' }, { value: 'Urgent', messageKey: 'urgent' }, { value: 'High', messageKey: 'high' },
+  ],
+} as const
+
 export type ClinicalStatusDomain = 'appointment' | 'consultation' | 'medication' | 'care-plan' | 'lab-request' | 'record' | 'episode'
 export type ClinicalStatusTone = 'info' | 'success' | 'warning' | 'neutral' | 'danger'
 type StatusDescription = { label: string; tone: ClinicalStatusTone }
