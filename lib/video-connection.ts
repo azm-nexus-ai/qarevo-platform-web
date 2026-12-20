@@ -3,7 +3,7 @@ import type { ChimeJoinResponse } from './chime'
 
 export type VideoState = 'connecting' | 'connected' | 'reconnecting' | 'closed'
 export type VideoTile = { id: number; local: boolean; active: boolean }
-type Events = {
+export type VideoConnectionEvents = {
   state: (state: VideoState, message?: string) => void
   tile: (tile: VideoTile) => void
   removeTile: (id: number) => void
@@ -13,7 +13,7 @@ type Events = {
 
 /** Credentials live only in this connection; never persist or log the payload. */
 export async function createVideoConnection(
-  payload: ChimeJoinResponse, audio: HTMLAudioElement, events: Events,
+  payload: ChimeJoinResponse, audio: HTMLAudioElement, events: VideoConnectionEvents,
   loadSdk: () => Promise<typeof import('amazon-chime-sdk-js')> = () => import('amazon-chime-sdk-js'),
 ) {
   const sdk = await loadSdk()

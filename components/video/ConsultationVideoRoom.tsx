@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { apiPost, getApiErrorDetail } from '@/lib/api'
 import { usePatientResource } from '@/lib/use-patient-resource'
-import type { ChimeJoinResponse } from '@/lib/chime'
+import { createSupportedVideoConnection, VideoJoinFailure } from '@/lib/video-provider'
 import type { VideoConnection, VideoState, VideoTile } from '@/lib/video-connection'
 import FeatureAvailability from '@/components/ui/FeatureAvailability'
 import '@/components/doctor/doctor-clinical.css'
@@ -95,7 +95,7 @@ function VerifiedVideoRoom({ role, id }: Props & { id: string }) {
       await connection.current?.stop()
       // Only an explicit join starts these tasks. The join payload names the provider,
       // so its media client (Chime SDK or the simulated one) loads after the handshake.
-      const payload = await apiPost<ChimeJoinResponse>(`/api/v1/consultations/${id}/video-session/join`, {})
+      const payload = await apiPost<unknown>(`/api/v1/consultations/${id}/video-session/join`, {})
       if (version !== attempt.current) return
       const current = () => version === attempt.current
       const callbacks = {
@@ -105,11 +105,8 @@ function VerifiedVideoRoom({ role, id }: Props & { id: string }) {
         participants(count: number) { if (current()) setOthers(count) },
         warning(message: string) { if (current()) setNotice(message) },
       }
-      // The provider named in the join payload decides the media client.
-      const simulated = await import('@/lib/simulated-video-connection')
-      const room: VideoConnection = simulated.isSimulatedPayload(payload)
-        ? await simulated.createSimulatedConnection(payload, audio.current, callbacks)
-        : await (await import('@/lib/video-connection')).createVideoConnection(payload, audio.current, callbacks)
+      // The shared boundary validates the response before either lazy media client loads.
+      const room = await createSupportedVideoConnection(payload, audio.current, callbacks)
       if (!current()) { await room.stop(); return }
       connection.current = room
       setActiveConnection(room)
@@ -118,8 +115,10 @@ function VerifiedVideoRoom({ role, id }: Props & { id: string }) {
     } catch (failure) {
       if (version === attempt.current) {
         setState('closed')
-        setError(getApiErrorDetail(failure) || (failure instanceof Error && failure.name === 'NotAllowedError'
-          ? t('micDenied') : t('connectFailed')))
+        setError(failure instanceof VideoJoinFailure
+          ? t(failure.code === 'UNSUPPORTED_PROVIDER' ? 'unsupportedProvider' : 'invalidJoinResponse')
+          : getApiErrorDetail(failure) || (failure instanceof Error && failure.name === 'NotAllowedError'
+            ? t('micDenied') : t('connectFailed')))
       }
     } finally { if (version === attempt.current) busy.current = false }
   }

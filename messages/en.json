@@ -4729,6 +4729,8 @@
     "restored": "This page was restored. Join again to reconnect your devices.",
     "micDenied": "Microphone access was denied. Allow access in browser settings, then retry.",
     "connectFailed": "The call could not connect. Check your device permissions and connection, then retry.",
+    "invalidJoinResponse": "The video service returned incomplete or invalid room details. Try joining again. If the problem continues, contact support.",
+    "unsupportedProvider": "The video provider returned for this appointment is not supported. Please contact support.",
     "leftCall": "You left the call. You can rejoin while the appointment is active.",
     "cameraFailed": "Camera access failed. Check browser permissions or continue with audio.",
     "endedDoctor": "The video call has ended. Complete and review the clinical record in your workspace.",

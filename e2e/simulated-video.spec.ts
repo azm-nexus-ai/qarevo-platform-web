@@ -1,5 +1,8 @@
 import { seedPortalSession } from './helpers/portal-session'
 import { test, expect, type BrowserContext } from '@playwright/test'
+import { expectNoSeriousA11yIssues, presetTheme } from './helpers/axe'
+import de from '../messages/de.json'
+import en from '../messages/en.json'
 
 // Synthetic only: the simulated provider's media server is mocked; no device permissions are requested.
 const consultationId = '99999999-9999-4999-8999-999999999999', episodeId = '77777777-7777-4777-8777-777777777777'
@@ -7,7 +10,7 @@ const join = { meeting_id: 'sim-meeting', attendee_id: 'sim-att-doctor', join_to
 
 async function prepare(context: BrowserContext, role: 'doctor' | 'patient') {
   const identity = await seedPortalSession(context, role, { user_id: `synthetic-${role}` })
-  const state = { signals: [] as string[], others: 0, ended: false, ends: 0, joins: 0, joinRefusal: null as null | { error_code: string, message: string } }
+  const state = { joinPayload: join as unknown, signals: [] as string[], others: 0, ended: false, ends: 0, joins: 0, joinRefusal: null as null | { error_code: string, message: string } }
   await context.route('**/api/v1/**', async route => {
     const path = new URL(route.request().url()).pathname
     const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }
@@ -16,7 +19,7 @@ async function prepare(context: BrowserContext, role: 'doctor' | 'patient') {
     if (path.startsWith('/api/v1/session')) return route.fulfill({ headers, json: { browser_session: identity, server_time: new Date().toISOString(), idle_expires_at: new Date(Date.now() + 900000).toISOString(), absolute_expires_at: new Date(Date.now() + 28800000).toISOString(), warning_seconds: 120, idle_timeout_seconds: 900 } })
     if (path.endsWith('/doctor/profile')) return route.fulfill({ headers, json: { full_name: 'Synthetic Clinician', specialty: 'General Medicine' } })
     if (path.endsWith(`/consultations/${consultationId}`)) return route.fulfill({ headers, json: { consultation_id: consultationId, status: 'SCHEDULED', scheduled_at: '2030-07-10T08:00:00Z', patient_name: 'Synthetic Patient', provider_names: ['Synthetic Clinician'], episode_id: episodeId } })
-    if (path.endsWith('/video-session/join')) { state.joins++; return state.joinRefusal ? route.fulfill({ headers, status: 409, json: { detail: state.joinRefusal } }) : route.fulfill({ headers, status: 201, json: join }) }
+    if (path.endsWith('/video-session/join')) { state.joins++; return state.joinRefusal ? route.fulfill({ headers, status: 409, json: { detail: state.joinRefusal } }) : route.fulfill({ headers, status: 201, json: state.joinPayload }) }
     if (path === '/api/v1/video/simulated/signal') { const body = route.request().postDataJSON(); expect(body.join_token).toBe(join.join_token); state.signals.push(body.signal); return route.fulfill({ headers, status: 202, json: { stored: 1, ignored: 0 } }) }
     if (path === '/api/v1/video/simulated/presence') return route.fulfill({ headers, json: { others_connected: state.others, roles: state.others ? ['PATIENT'] : [], ended: state.ended } })
     if (path.endsWith('/video-session/end')) { state.ends++; state.ended = true; return route.fulfill({ headers, json: { consultation_id: consultationId } }) }
@@ -77,5 +80,43 @@ for (const width of [320, 1440]) for (const scheme of ['light', 'dark'] as const
     await page.getByRole('button', { name: 'Join consultation', exact: true }).click()
     await expect(page.getByLabel('Synthetic Patient video')).toBeVisible({ timeout: 10_000 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+  })
+}
+
+
+// Invalid handshakes must never fall through to a different media client.
+for (const role of ['doctor', 'patient'] as const) for (const locale of ['de', 'en'] as const) for (const issue of ['unsupported', 'invalid'] as const) {
+  test(`${role} ${locale}: ${issue} video provider response is private, actionable and recoverable`, async ({ page, context, baseURL }) => {
+    const c = (locale === 'de' ? de : en).videoRoom, theme = locale === 'de' ? 'dark' : 'light'
+    await context.addCookies([{ name: 'qarevo_locale', value: locale, url: baseURL! }])
+    await presetTheme(context, theme); await page.setViewportSize({ width: locale === 'de' ? 320 : 1280, height: 900 })
+    await context.addInitScript(() => {
+      Object.defineProperty(window, '__syntheticDeviceRequests', { value: { count: 0 }, configurable: true })
+      const devices = navigator.mediaDevices
+      if (devices) Object.defineProperty(devices, 'getUserMedia', { value: () => { (window as unknown as { __syntheticDeviceRequests: { count: number } }).__syntheticDeviceRequests.count++; return Promise.reject(new Error('No real media in synthetic tests')) }, configurable: true })
+    })
+    const state = await prepare(context, role)
+    state.joinPayload = issue === 'unsupported'
+      ? { ...join, media_placement: { ...join.media_placement, Provider: 'synthetic-private-external-provider' } }
+      : { ...join, join_token: '' }
+    const path = role === 'doctor' ? '/doctor/video-consultation' : '/patient/video-consultation/live'
+    await page.goto(`${path}?consultationId=${consultationId}`)
+    await page.getByRole('button', { name: c.join, exact: true }).click()
+    await expect(page.locator('.consultation-room').getByRole('alert')).toHaveText(issue === 'unsupported' ? c.unsupportedProvider : c.invalidJoinResponse)
+    expect(state.signals).toEqual([]); expect(state.joins).toBe(1)
+    expect(await page.evaluate(() => (window as unknown as { __syntheticDeviceRequests: { count: number } }).__syntheticDeviceRequests.count)).toBe(0)
+    await expect(page.locator('body')).not.toContainText('synthetic-private-external-provider')
+    await expect(page.locator('body')).not.toContainText(join.join_token)
+    expect(await page.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }))).not.toContain(join.join_token)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await expectNoSeriousA11yIssues(page, theme)
+    state.joinPayload = join
+    await page.getByRole('button', { name: c.join, exact: true }).focus()
+    await page.keyboard.press('Enter')
+    await expect.poll(() => state.signals).toEqual(['CONNECTED'])
+    await expect(page.locator('.consultation-room').getByRole('alert')).toHaveCount(0)
+    expect(state.joins).toBe(2)
+    await page.getByRole('button', { name: c.leave, exact: true }).click()
+    await expect.poll(() => state.signals).toEqual(['CONNECTED', 'DISCONNECTED'])
   })
 }

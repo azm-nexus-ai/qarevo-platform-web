@@ -5,7 +5,8 @@ export type ChimeJoinResponse = {
     attendee_id: string;
     join_token: string;
     media_placement: Record<string, string>;
-    join_url: string;
+    // Optional compatibility metadata; media clients never navigate to this URL.
+    join_url?: string;
 };
 
 export function toMeetingSessionConfiguration(res: ChimeJoinResponse): MeetingSessionConfiguration {

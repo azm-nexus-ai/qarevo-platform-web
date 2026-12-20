@@ -4729,6 +4729,8 @@
     "restored": "Diese Seite wurde wiederhergestellt. Treten Sie erneut bei, um Ihre Geräte zu verbinden.",
     "micDenied": "Der Zugriff auf das Mikrofon wurde verweigert. Erlauben Sie ihn in den Browser-Einstellungen und versuchen Sie es erneut.",
     "connectFailed": "Der Anruf konnte nicht verbunden werden. Prüfen Sie die Geräteberechtigungen und Ihre Verbindung und versuchen Sie es erneut.",
+    "invalidJoinResponse": "Der Videodienst hat unvollständige oder ungültige Verbindungsdaten geliefert. Versuchen Sie erneut beizutreten. Wenn das Problem weiterhin besteht, kontaktieren Sie den Support.",
+    "unsupportedProvider": "Der für diesen Termin gemeldete Videodienst wird nicht unterstützt. Bitte kontaktieren Sie den Support.",
     "leftCall": "Sie haben den Anruf verlassen. Solange der Termin aktiv ist, können Sie erneut beitreten.",
     "cameraFailed": "Die Kamera konnte nicht gestartet werden. Prüfen Sie die Browser-Berechtigungen oder fahren Sie nur mit Ton fort.",
     "endedDoctor": "Der Videoanruf ist beendet. Vervollständigen und prüfen Sie die klinische Dokumentation in Ihrem Arbeitsbereich.",

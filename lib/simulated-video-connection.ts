@@ -5,23 +5,12 @@
  * streams. It never asks for device permissions. Same surface as the Chime connection. */
 import { apiPost } from './api'
 import type { ChimeJoinResponse } from './chime'
-import type { VideoState, VideoTile } from './video-connection'
+import type { VideoConnectionEvents } from './video-connection'
 
-type Events = {
-  state: (state: VideoState, message?: string) => void
-  tile: (tile: VideoTile) => void
-  removeTile: (id: number) => void
-  participants: (count: number) => void
-  warning: (message: string) => void
-}
 type Presence = { others_connected: number; roles: string[]; ended: boolean }
 
 const LOCAL_TILE = 1, REMOTE_TILE = 2
 export const SIMULATED_POLL_MS = 3000
-
-export function isSimulatedPayload(payload: ChimeJoinResponse) {
-  return payload.media_placement?.Provider === 'simulated'
-}
 
 function syntheticStream(label: string, hue: number): MediaStream | null {
   if (typeof document === 'undefined') return null
@@ -47,7 +36,7 @@ function syntheticStream(label: string, hue: number): MediaStream | null {
   return stream
 }
 
-export async function createSimulatedConnection(payload: ChimeJoinResponse, _audio: HTMLAudioElement, events: Events) {
+export async function createSimulatedConnection(payload: ChimeJoinResponse, _audio: HTMLAudioElement, events: VideoConnectionEvents) {
   let closed = false, camera = false, remote = false, timer: ReturnType<typeof setInterval> | undefined, stopping: Promise<void> | undefined
   const streams = new Map<number, MediaStream & { stopSynthetic?: () => void }>()
   const signal = (kind: 'CONNECTED' | 'DISCONNECTED') => apiPost('/api/v1/video/simulated/signal', { join_token: payload.join_token, signal: kind })
