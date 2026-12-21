@@ -80,3 +80,45 @@ test('refusals never echo provider names or room credentials', () => {
     return true
   })
 })
+
+
+test('the versioned launch descriptor selects its SDK without legacy provider hints', () => {
+  const payload = { ...base(), launch: { version: 1, mode: 'sdk', provider: 'simulated' }, media_placement: { SignalUrl: '/api/v1/video/simulated/signal', MeetingId: 'synthetic-meeting' } }
+  assert.equal(resolveVideoJoin(payload).provider, 'simulated')
+})
+
+test('unsupported launch modes never fall through to a media SDK', () => {
+  assert.throws(() => resolveVideoJoin({ ...base(), launch: { version: 1, mode: 'hosted', provider: 'chime' } }), refusal('UNSUPPORTED_PROVIDER'))
+})
+
+
+test('launch declarations agree with both legacy provider markers', () => {
+  const launch = { version: 1, mode: 'sdk', provider: 'chime' }
+  assert.equal(resolveVideoJoin({ ...base(), launch }).provider, 'chime')
+  assert.equal(resolveVideoJoin({ ...base(), provider: 'chime', launch }).provider, 'chime')
+  assert.throws(() => resolveVideoJoin({ ...simulated(), launch }), refusal('INVALID_RESPONSE'))
+  assert.throws(() => resolveVideoJoin({ ...base(), provider: 'simulated', launch }), refusal('INVALID_RESPONSE'))
+})
+
+test('malformed launch metadata cannot bypass handshake validation', () => {
+  const good = { version: 1, mode: 'sdk', provider: 'chime' }
+  const invalid = [null, [], '', 1, {}, ...['version', 'mode', 'provider'].flatMap(key => [undefined, null, '', true].map(value => ({ ...good, [key]: value }))), ...[0, -1, 1.5, '1'].map(version => ({ ...good, version }))]
+  for (const launch of invalid) assert.throws(() => resolveVideoJoin({ ...base(), launch }), refusal('INVALID_RESPONSE'))
+})
+
+test('unknown launch versions or providers are refused without private metadata', () => {
+  for (const launch of [{ version: 2, mode: 'sdk', provider: 'chime' }, { version: 1, mode: 'sdk', provider: 'synthetic-private-provider' }]) {
+    assert.throws(() => resolveVideoJoin({ ...base(), launch }), error => {
+      assert.equal(error.code, 'UNSUPPORTED_PROVIDER')
+      assert.doesNotMatch(error.message, /synthetic-private-provider|synthetic-private-token/)
+      return true
+    })
+  }
+})
+
+test('unsupported launch descriptors load no media client', async () => {
+  let loads = 0
+  const loaders = { chime: async () => { loads++; throw Error('Must not load') }, simulated: async () => { loads++; throw Error('Must not load') } }
+  await assert.rejects(createSupportedVideoConnection({ ...base(), launch: { version: 1, mode: 'hosted', provider: 'chime' } }, {}, {}, loaders), refusal('UNSUPPORTED_PROVIDER'))
+  assert.equal(loads, 0)
+})

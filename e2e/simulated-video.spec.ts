@@ -6,7 +6,7 @@ import en from '../messages/en.json'
 
 // Synthetic only: the simulated provider's media server is mocked; no device permissions are requested.
 const consultationId = '99999999-9999-4999-8999-999999999999', episodeId = '77777777-7777-4777-8777-777777777777'
-const join = { meeting_id: 'sim-meeting', attendee_id: 'sim-att-doctor', join_token: 'sim-meeting.sim-att-doctor.user.9999999999.signature-synthetic', join_url: 'https://dev.example/video', media_placement: { Provider: 'simulated', SignalUrl: '/api/v1/video/simulated/signal', MeetingId: 'sim-meeting' } }
+const join = { launch: { version: 1, mode: 'sdk', provider: 'simulated' }, meeting_id: 'sim-meeting', attendee_id: 'sim-att-doctor', join_token: 'sim-meeting.sim-att-doctor.user.9999999999.signature-synthetic', join_url: 'https://dev.example/video', media_placement: { Provider: 'simulated', SignalUrl: '/api/v1/video/simulated/signal', MeetingId: 'sim-meeting' } }
 
 async function prepare(context: BrowserContext, role: 'doctor' | 'patient') {
   const identity = await seedPortalSession(context, role, { user_id: `synthetic-${role}` })
@@ -85,7 +85,7 @@ for (const width of [320, 1440]) for (const scheme of ['light', 'dark'] as const
 
 
 // Invalid handshakes must never fall through to a different media client.
-for (const role of ['doctor', 'patient'] as const) for (const locale of ['de', 'en'] as const) for (const issue of ['unsupported', 'invalid'] as const) {
+for (const role of ['doctor', 'patient'] as const) for (const locale of ['de', 'en'] as const) for (const issue of ['unsupported', 'invalid', 'unsupported-launch', 'conflicting-launch'] as const) {
   test(`${role} ${locale}: ${issue} video provider response is private, actionable and recoverable`, async ({ page, context, baseURL }) => {
     const c = (locale === 'de' ? de : en).videoRoom, theme = locale === 'de' ? 'dark' : 'light'
     await context.addCookies([{ name: 'qarevo_locale', value: locale, url: baseURL! }])
@@ -98,11 +98,15 @@ for (const role of ['doctor', 'patient'] as const) for (const locale of ['de', '
     const state = await prepare(context, role)
     state.joinPayload = issue === 'unsupported'
       ? { ...join, media_placement: { ...join.media_placement, Provider: 'synthetic-private-external-provider' } }
-      : { ...join, join_token: '' }
+      : issue === 'unsupported-launch'
+        ? { ...join, launch: { version: 1, mode: 'hosted', provider: 'simulated' } }
+        : issue === 'conflicting-launch'
+          ? { ...join, launch: { version: 1, mode: 'sdk', provider: 'chime' } }
+          : { ...join, join_token: '' }
     const path = role === 'doctor' ? '/doctor/video-consultation' : '/patient/video-consultation/live'
     await page.goto(`${path}?consultationId=${consultationId}`)
     await page.getByRole('button', { name: c.join, exact: true }).click()
-    await expect(page.locator('.consultation-room').getByRole('alert')).toHaveText(issue === 'unsupported' ? c.unsupportedProvider : c.invalidJoinResponse)
+    await expect(page.locator('.consultation-room').getByRole('alert')).toHaveText(issue === 'unsupported' || issue === 'unsupported-launch' ? c.unsupportedProvider : c.invalidJoinResponse)
     expect(state.signals).toEqual([]); expect(state.joins).toBe(1)
     expect(await page.evaluate(() => (window as unknown as { __syntheticDeviceRequests: { count: number } }).__syntheticDeviceRequests.count)).toBe(0)
     await expect(page.locator('body')).not.toContainText('synthetic-private-external-provider')
@@ -120,3 +124,18 @@ for (const role of ['doctor', 'patient'] as const) for (const locale of ['de', '
     await expect.poll(() => state.signals).toEqual(['CONNECTED', 'DISCONNECTED'])
   })
 }
+
+
+for (const role of ['doctor', 'patient'] as const) test(`${role}: legacy API responses still join without launch metadata`, async ({ page, context }) => {
+  const state = await prepare(context, role)
+  const { launch, ...legacy } = join
+  expect(launch.version).toBe(1)
+  state.joinPayload = legacy
+  const path = role === 'doctor' ? '/doctor/video-consultation' : '/patient/video-consultation/live'
+  await page.goto(`${path}?consultationId=${consultationId}`)
+  await page.getByRole('button', { name: 'Join consultation', exact: true }).click()
+  await expect.poll(() => state.signals).toEqual(['CONNECTED'])
+  await expect(page.locator('.consultation-room').getByRole('alert')).toHaveCount(0)
+  await page.getByRole('button', { name: en.videoRoom.leave, exact: true }).click()
+  await expect.poll(() => state.signals).toEqual(['CONNECTED', 'DISCONNECTED'])
+})

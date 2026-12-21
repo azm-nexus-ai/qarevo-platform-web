@@ -41,7 +41,15 @@ export function resolveVideoJoin(value: unknown): { provider: Provider; payload:
     throw new VideoJoinFailure('INVALID_RESPONSE')
   }
   const placement = value.media_placement
-  const markers = [value.provider, placement.Provider].filter(item => item !== undefined)
+  // The backend owns transport selection. Never ignore a newer or unsupported
+  // launch mode and accidentally start the legacy SDK (and browser devices).
+  const launch = value.launch
+  if (launch !== undefined) {
+    if (!record(launch) || !Number.isSafeInteger(launch.version) || Number(launch.version) < 1
+      || !nonblank(launch.mode) || !nonblank(launch.provider)) throw new VideoJoinFailure('INVALID_RESPONSE')
+    if (launch.version !== 1 || launch.mode !== 'sdk') throw new VideoJoinFailure('UNSUPPORTED_PROVIDER')
+  }
+  const markers = [record(launch) ? launch.provider : undefined, value.provider, placement.Provider].filter(item => item !== undefined)
   if (markers.some(item => item !== 'chime' && item !== 'simulated')) throw new VideoJoinFailure('UNSUPPORTED_PROVIDER')
   if (new Set(markers).size > 1) throw new VideoJoinFailure('INVALID_RESPONSE')
   const provider: Provider = markers[0] === 'simulated' ? 'simulated' : 'chime'
