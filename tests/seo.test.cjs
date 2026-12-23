@@ -69,6 +69,6 @@ test('doctor profiles stay out until switched on, and indexing can be switched o
 test('the site address must be a bare https origin', () => {
   withEnv({ SITE_URL: '' }, () => assert.equal(seo.siteUrl(), 'https://qarevohealth.com'))
   withEnv({ SITE_URL: 'https://dev.qarevohealth.com/' }, () => assert.equal(seo.siteUrl(), 'https://dev.qarevohealth.com'))
-  for (const bad of ['http://qarevohealth.com', 'https://qarevohealth.com/path', 'https://user:pw@qarevohealth.com', 'not a url'])
+  for (const bad of ['http://qarevohealth.com', 'https://qarevohealth.com/path', 'https://user:pw@example.test', 'not a url'])
     withEnv({ SITE_URL: bad }, () => assert.equal(seo.siteUrl(), 'https://qarevohealth.com'))
 })

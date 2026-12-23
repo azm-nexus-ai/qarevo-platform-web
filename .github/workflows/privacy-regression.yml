@@ -58,6 +58,8 @@ jobs:
         with:
           node-version: "22"
           package-manager-cache: false
+      - name: Check tracked text and filenames for private mailboxes
+        run: node scripts/check-public-mailboxes.cjs
       - name: Install pinned dependencies
         run: npx --yes pnpm@10.28.0 install --frozen-lockfile
       # Security register CFG-024: a newly published advisory for anything shipped to browsers or

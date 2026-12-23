@@ -2,6 +2,13 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+This repository is public. After staging changes and before pushing, run
+`node scripts/check-public-mailboxes.cjs`. CI runs the same check on tracked
+filenames and plain-text files. Use `example.test` for synthetic addresses.
+Only the two published company contacts and reserved example domains are
+allowed. Review binary assets, encoded text and commit metadata separately.
+The history-wide secret scan runs independently.
+
 First, run the development server:
 
 ```bash
