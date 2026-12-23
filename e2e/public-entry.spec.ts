@@ -75,6 +75,63 @@ test('the landing page lets each audience register, sign in or read more', async
   }
 })
 
+test('the decorative landing grid follows the latest pointer once per frame after scrolling', async ({ page }) => {
+  await page.goto('/')
+  const bloom = page.locator('[data-cursor-bloom]')
+  await expect(bloom).toHaveAttribute('aria-hidden', 'true')
+  await expect(bloom).toHaveCSS('pointer-events', 'none')
+  await expect.poll(async () => {
+    await page.mouse.move(70, 180)
+    return bloom.evaluate(node => getComputedStyle(node).opacity)
+  }).toBe('1')
+  await page.evaluate(() => window.scrollTo({ top: 320, behavior: 'instant' }))
+  const sample = await bloom.evaluate(async node => {
+    const root = node.parentElement!
+    const measure = root.getBoundingClientRect
+    const { left, top } = measure.call(root)
+    let reads = 0
+    root.getBoundingClientRect = () => {
+      reads++
+      return measure.call(root)
+    }
+    try {
+      for (let x = 101; x <= 160; x++) {
+        root.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: x, clientY: 252 }))
+      }
+      await new Promise(requestAnimationFrame)
+      return { reads, top, expected: `${160 - left}px ${252 - top}px`, mask: getComputedStyle(node).maskImage }
+    } finally {
+      root.getBoundingClientRect = measure
+    }
+  })
+  expect(sample.top).toBeLessThan(0)
+  expect(sample.reads).toBeLessThanOrEqual(1)
+  expect(sample.mask).toContain(`circle at ${sample.expected}`)
+  await page.mouse.move(-5, 180)
+  await expect(bloom).toHaveCSS('opacity', '0')
+})
+
+test('the landing grid respects reduced motion and drops a cancelled pointer without moving focus', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const bloom = page.locator('[data-cursor-bloom]')
+  const link = page.getByRole('navigation', { name: 'Main navigation', exact: true }).getByRole('link', { name: 'For patients', exact: true })
+  await link.focus()
+  await expect.poll(async () => {
+    await page.mouse.move(85, 210)
+    return bloom.evaluate(node => getComputedStyle(node).opacity)
+  }).toBe('1')
+  expect(await bloom.evaluate(node => parseFloat(getComputedStyle(node).transitionDuration))).toBeLessThan(0.001)
+  await bloom.evaluate(async node => {
+    const root = node.parentElement!
+    root.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 120, clientY: 230 }))
+    root.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }))
+    await new Promise(requestAnimationFrame)
+  })
+  await expect(bloom).toHaveCSS('opacity', '0')
+  await expect(link).toBeFocused()
+})
+
 test('sign-in and registration pages point to the other portals', async ({ page }) => {
   const cases = [
     { path: '/auth/practice/login', expected: ['/auth/sign-in', '/auth/doctor/login'] },

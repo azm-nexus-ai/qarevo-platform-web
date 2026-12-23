@@ -1,7 +1,6 @@
 'use client'
 
-import { useState } from 'react'
-import type { PointerEvent } from 'react'
+import { useEffect, useRef } from 'react'
 import { PAGE_BG } from '@/lib/tokens'
 import Glow from '@/components/shared/Glow'
 import FloatingHelp from '@/components/shared/FloatingHelp'
@@ -13,19 +12,52 @@ import PhysicianSection from '@/components/sections/PhysicianSection'
 import PhysicianConsultationSection from '@/components/sections/PhysicianConsultationSection'
 import DashboardSection from '@/components/sections/DashboardSection'
 
+const mask = 'radial-gradient(circle at var(--bloom-position, 0px 0px), #000 72px, transparent 124px)'
+
 export default function LandingPage() {
-  const [hovering, setHovering] = useState(false)
-  const [cursor, setCursor] = useState({ x: 0, y: 0 })
+  const page = useRef<HTMLDivElement>(null)
+  const bloom = useRef<HTMLDivElement>(null)
 
-  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    setCursor({ x: e.clientX - rect.left, y: e.clientY - rect.top })
-  }
+  useEffect(() => {
+    const root = page.current
+    const layer = bloom.current
+    if (!root || !layer) return
 
-  const mask = `radial-gradient(circle at ${cursor.x}px ${cursor.y}px, #000 72px, transparent 124px)`
+    // Sample the latest pointer once per frame without rendering the page again.
+    let frame: number | null = null
+    let x = 0, y = 0
+    const paint = () => {
+      frame = null
+      const rect = root.getBoundingClientRect()
+      layer.style.setProperty('--bloom-position', `${x - rect.left}px ${y - rect.top}px`)
+      layer.style.opacity = '1'
+    }
+    const move = (event: PointerEvent) => {
+      x = event.clientX
+      y = event.clientY
+      if (frame === null) frame = requestAnimationFrame(paint)
+    }
+    const hide = () => {
+      if (frame !== null) cancelAnimationFrame(frame)
+      frame = null
+      layer.style.opacity = '0'
+    }
+    root.addEventListener('pointerenter', move)
+    root.addEventListener('pointermove', move)
+    root.addEventListener('pointerleave', hide)
+    root.addEventListener('pointercancel', hide)
+    return () => {
+      root.removeEventListener('pointerenter', move)
+      root.removeEventListener('pointermove', move)
+      root.removeEventListener('pointerleave', hide)
+      root.removeEventListener('pointercancel', hide)
+      hide()
+    }
+  }, [])
 
   return (
     <div
+      ref={page}
       style={{
         position: 'relative',
         width: '100%',
@@ -33,9 +65,6 @@ export default function LandingPage() {
         overflowX: 'hidden',
         background: PAGE_BG,
       }}
-      onPointerEnter={() => setHovering(true)}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={() => setHovering(false)}
     >
       {/* Static dot grid */}
       <div
@@ -53,6 +82,8 @@ export default function LandingPage() {
       />
       {/* Cursor-bloom dot layer */}
       <div
+        ref={bloom}
+        data-cursor-bloom=""
         aria-hidden="true"
         style={{
           position: 'absolute',
@@ -61,7 +92,7 @@ export default function LandingPage() {
           zIndex: 0,
           backgroundImage: 'radial-gradient(circle at center, rgba(32,181,223,0.26) 1.9px, transparent 2.1px)',
           backgroundSize: '22px 22px',
-          opacity: hovering ? 1 : 0,
+          opacity: 0,
           maskImage: mask,
           WebkitMaskImage: mask,
           transition: 'opacity 0.18s ease',
