@@ -58,8 +58,12 @@ jobs:
         with:
           node-version: "22"
           package-manager-cache: false
+      # The container user differs from the runner that owns the mounted checkout.
+      # Trust only the workspace for this process, without changing global Git config.
       - name: Check tracked text and filenames for private mailboxes
-        run: node scripts/check-public-mailboxes.cjs
+        run: |
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="$GITHUB_WORKSPACE" \
+            node scripts/check-public-mailboxes.cjs
       - name: Install pinned dependencies
         run: npx --yes pnpm@10.28.0 install --frozen-lockfile
       # Security register CFG-024: a newly published advisory for anything shipped to browsers or
