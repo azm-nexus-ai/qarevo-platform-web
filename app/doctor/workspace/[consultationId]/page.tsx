@@ -31,6 +31,8 @@ export default function ConsultationDetailPage() {
   const [consultationData, setConsultationData] = useState<DoctorConsultationDetailResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [unverifiedStatusId, setUnverifiedStatusId] = useState<string | null>(null)
+  const statusUnverified = unverifiedStatusId === consultationId
   const [recordStage, setRecordStage] = useState<RecordStage>('loading')
   const [billing, setBilling] = useState<{ appointmentId: string; stage: BillingStage } | null>(null)
   const appointmentId = consultationData?.consultation?.appointment_id ?? null
@@ -47,7 +49,8 @@ export default function ConsultationDetailPage() {
     async function fetchConsultation() {
       try {
         const data = await getDoctorConsultation(consultationId)
-        if (!cancelled) setConsultationData(data)
+        if (data?.consultation?.consultation_id !== consultationId) throw new Error('Unexpected consultation')
+        if (!cancelled) { setConsultationData(data); setUnverifiedStatusId(null) }
       } catch (err) {
         if (isAuthError(err)) {
           clearPortalSession()
@@ -101,8 +104,8 @@ export default function ConsultationDetailPage() {
     router.push('/doctor/workspace')
   }
 
-  const consultation = !loading && !error ? consultationData?.consultation ?? null : null
-  const canJoinVideo = Boolean(consultation && consultationData?.can_join_video)
+  const consultation = !loading && !error && consultationData?.consultation?.consultation_id === consultationId ? consultationData.consultation : null
+  const canJoinVideo = Boolean(consultation && !statusUnverified && consultationData?.can_join_video)
 
   // One tree for loading and ready, so the patient navigator stays mounted while the next patient
   // loads: a shortcut pressed then (D for documentation) is not lost.
@@ -148,7 +151,7 @@ export default function ConsultationDetailPage() {
           </button>
         </div>
       ) : consultation ? <>
-      <CaseStatusLine consultationStatus={consultation.status} record={recordStage} billing={billingNow} feesHref={feesHref} />
+      <CaseStatusLine consultationStatus={statusUnverified ? null : consultation.status} record={recordStage} billing={billingNow} feesHref={feesHref} />
 
       {/* Patient Information */}
       <div className="bg-surface rounded-lg shadow-sm border border-theme">
@@ -193,7 +196,7 @@ export default function ConsultationDetailPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <p className="text-sm font-medium text-secondary">{t('status')}</p>
-              <p className="mt-1"><ClinicalStatusBadge status={consultation.status} domain='consultation' /></p>
+              <p className="mt-1">{statusUnverified ? t('caseStatus.unconfirmed') : <ClinicalStatusBadge status={consultation.status} domain='consultation' />}</p>
             </div>
             <div>
               <p className="text-sm font-medium text-secondary">{t('modality')}</p>
@@ -227,7 +230,17 @@ export default function ConsultationDetailPage() {
       {!['inPerson', 'phone'].includes(consultationModalityKey(consultation.consultation_modality) ?? '') && <CallAttendance consultationId={consultationId} />}
 
       <ClinicalRecordEditor key={consultationId} consultationId={consultationId} consultationStatus={consultation.status}
-        onPublished={async () => { setConsultationData(await getDoctorConsultation(consultationId)) }} onStage={setRecordStage} />
+        episodeId={consultation.episode_id} onStage={setRecordStage}
+        onRefreshStatus={async expectFinished => {
+          setUnverifiedStatusId(consultationId)
+          const next = await getDoctorConsultation(consultationId)
+          if (next?.consultation?.consultation_id !== consultationId || next.consultation.patient_id !== consultation.patient_id ||
+              (consultation.episode_id && next.consultation.episode_id !== consultation.episode_id) ||
+              typeof next.consultation.patient_name !== 'string' || !next.consultation.status?.trim() ||
+              (expectFinished && !['ENDED', 'COMPLETED'].includes(next.consultation.status))) throw new Error('Unexpected consultation')
+          setConsultationData(current => current?.consultation.consultation_id === consultationId ? next : current)
+          setUnverifiedStatusId(current => current === consultationId ? null : current)
+        }} />
       <div className="mt-6"><WorkCertificates consultationId={consultationId} started={['STARTED', 'COMPLETED', 'ENDED'].includes(String(consultation.status).toUpperCase())} /></div>
       </> : null}
     </div>

@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import type { BillingStage } from '@/lib/fee-codes'
 
-export type RecordStage = 'loading' | 'none' | 'draft' | 'published'
+export type RecordStage = 'loading' | 'none' | 'draft' | 'amendment' | 'published' | 'unavailable'
 type StepState = 'done' | 'current' | 'waiting' | 'unavailable'
 
 /**
@@ -12,7 +12,7 @@ type StepState = 'done' | 'current' | 'waiting' | 'unavailable'
  * yet". "Released" means released for invoicing; it never suggests that anything was billed or paid.
  */
 export default function CaseStatusLine({ consultationStatus, record, billing = { kind: 'off' }, feesHref = null }: {
-  consultationStatus: string
+  consultationStatus: string | null
   record: RecordStage
   billing?: BillingStage
   feesHref?: string | null
@@ -24,11 +24,12 @@ export default function CaseStatusLine({ consultationStatus, record, billing = {
   const billingStep = billingView(billing, finished, dateLocale, t)
   const steps: { key: string; label: string; detail: string; state: StepState; href?: string | null }[] = [
     { key: 'consultation', label: t('consultation'),
-      detail: cancelled ? t('cancelled') : finished ? t('finished') : status === 'STARTED' ? t('inProgress') : t('scheduled'),
-      state: finished ? 'done' : cancelled ? 'unavailable' : 'current' },
+      detail: consultationStatus === null ? t('unconfirmed') : cancelled ? t('cancelled') : finished ? t('finished') : status === 'STARTED' ? t('inProgress') : t('scheduled'),
+      state: finished ? 'done' : consultationStatus === null || cancelled ? 'unavailable' : 'current' },
     { key: 'documentation', label: t('documentation'),
-      detail: record === 'loading' ? t('checking') : record === 'published' ? t('published') : record === 'draft' ? t('draftSaved') : t('notStarted'),
-      state: record === 'published' ? 'done' : finished || record === 'draft' ? 'current' : 'waiting' },
+      detail: record === 'loading' ? t('checking') : record === 'unavailable' ? t('recordUnavailable')
+        : record === 'amendment' ? t('amendmentPending') : record === 'published' ? t('published') : record === 'draft' ? t('draftSaved') : t('notStarted'),
+      state: record === 'unavailable' ? 'unavailable' : record === 'published' ? 'done' : finished || record === 'draft' || record === 'amendment' ? 'current' : 'waiting' },
     { key: 'billing', label: t('billing'), ...billingStep,
       href: feesHref && ['none', 'draft', 'released'].includes(billing.kind) ? feesHref : null },
   ]

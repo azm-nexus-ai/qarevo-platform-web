@@ -96,7 +96,7 @@ test('clinical drafts save themselves after a pause and keep text typed while sa
       const body = request.postDataJSON()
       saves.push(body.summary)
       if (saves.length === 1) await new Promise(resolve => setTimeout(resolve, 1500))
-      draft = { ...body, id: '77777777-7777-4777-8777-777777777777', revision: 1, version: saves.length, published_at: null,
+      draft = { ...body, id: '77777777-7777-4777-8777-777777777777', episode_id: '88888888-8888-4888-8888-888888888888', revision: 1, version: saves.length, published_at: null,
         approved_by: null, updated_at: new Date().toISOString() }
       return route.fulfill({ json: draft })
     }

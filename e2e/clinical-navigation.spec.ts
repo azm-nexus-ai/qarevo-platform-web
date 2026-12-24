@@ -33,7 +33,7 @@ async function prepare(page: Page, context: BrowserContext) {
         if (controls.failSave) return route.fulfill({ status: 503, headers, json: { detail: 'Synthetic save unavailable. Your text is still here.' } })
         if (controls.refuseSave) return route.fulfill({ status: 409, headers, json: { detail: { error_code: 'RECORD_NOT_EDITABLE',
           message: 'Documentation cannot be edited for this consultation status' } } })
-        draft = { ...body, id: '77777777-7777-4777-8777-777777777777', revision: 1, version: body.expected_version + 1,
+        draft = { ...body, id: '77777777-7777-4777-8777-777777777777', episode_id: '88888888-8888-4888-8888-888888888888', revision: 1, version: body.expected_version + 1,
           published_at: null, approved_by: null, updated_at: '2030-07-10T08:00:00Z' }
         return route.fulfill({ headers, json: controls.staleVersion ? { ...draft, version: body.expected_version } : draft })
       }
@@ -153,6 +153,13 @@ test('failed draft reload preserves unsaved text and the navigation warning', as
   await expect(editor.getByRole('checkbox')).toBeDisabled()
   await page.getByRole('button', { name: '← Back', exact: true }).click()
   await expect(page.getByRole('dialog', { name: 'Keep your clinical notes?' })).toBeVisible()
+  await page.getByRole('button', { name: 'Keep editing', exact: true }).click()
+  controls.failSave = controls.failLoad = false
+  await save.click()
+  await expect(editor.getByRole('status')).toContainText('Draft saved')
+  await expect(editor.getByRole('checkbox')).toBeEnabled()
+  await expect(page.locator('#record-summary')).toHaveValue('Synthetic pending revision')
+  expect(controls.writes).toEqual([0, 1, 1])
 })
 
 test('router navigation preserves unsaved notes until explicit discard', async ({ page, context }) => {

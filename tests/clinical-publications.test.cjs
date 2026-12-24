@@ -61,3 +61,63 @@ test('selected immutable records must bind exact consultation, record and curren
   assert.equal(h.selectedPublication(selected, otherConsultation, recordId), null)
   assert.equal(h.selectedPublication(selected, consultation, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), null)
 })
+
+const responses = load('lib/clinical-record-responses.ts', { './clinical-record': records, './patient-consultation-summary': summaries })
+const original = { ...record(1), amendment_reason: null }
+const amendment = { ...record(2), id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', version: 1, published_at: null, approved_by: null, summary: 'Synthetic correction' }
+const corrected = { ...amendment, version: 2, published_at: '2030-07-11T08:00:00Z', approved_by: 'synthetic-clinician' }
+
+test('editor reads require both slots and a matching consultation and episode', () => {
+  const read = value => responses.readRecordState(value, consultation, original.episode_id)
+  assert.ok(read({ draft: null, published: null }))
+  assert.ok(read({ draft: null, published: original }))
+  assert.ok(read({ draft: amendment, published: original }))
+  const initial = { ...original, approved_by: null, published_at: null, summary: '' }
+  assert.ok(read({ draft: initial, published: null }))
+  for (const invalid of [null, [], {}, { published: original }, { draft: null },
+    { published: { ...original, consultation_id: otherConsultation }, draft: null },
+    { published: { ...original, episode_id: otherConsultation }, draft: null },
+    { published: initial, draft: null }, { published: null, draft: amendment }]) assert.equal(read(invalid), null)
+})
+
+test('amendments require a distinct, unpublished successor in the same episode with a bounded reason', () => {
+  for (const invalid of [{ id: original.id }, { id: '' }, { episode_id: otherConsultation }, { consultation_id: otherConsultation },
+    { revision: 1 }, { revision: 3 }, { version: 0 }, { language: 'fr' }, { approved_by: 'other' },
+    { published_at: original.published_at }, { amendment_reason: null }, { amendment_reason: '  abc  ' },
+    { amendment_reason: 'x'.repeat(501) }, { summary: null }, { plan: 'x'.repeat(10001) }]) {
+    assert.equal(responses.readRecordState({ published: original, draft: { ...amendment, ...invalid } }, consultation), null)
+  }
+})
+
+test('a saved correction starts at version one and subsequent saves advance that same draft exactly once', () => {
+  const save = (response, draft = null) => responses.confirmedDraft(response, { published: original, draft },
+    consultation, original.episode_id, records.contentOf(amendment), amendment.amendment_reason)
+  assert.ok(save(amendment))
+  assert.ok(save({ ...amendment, version: 2 }, amendment))
+  for (const invalid of [{ id: original.id }, { version: 2 }, { summary: original.summary }, { amendment_reason: 'Different' }]) {
+    assert.equal(save({ ...amendment, ...invalid }), null)
+  }
+  for (const invalid of [{ version: 1 }, { version: 3 }, { version: 2, id: otherConsultation }]) {
+    assert.equal(save({ ...amendment, ...invalid }, amendment), null)
+  }
+})
+
+test('publication binds approval, exact content and version to the reviewed correction', () => {
+  assert.ok(responses.confirmedPublication(corrected, amendment))
+  for (const invalid of [{ id: original.id }, { version: 1 }, { version: 3 }, { revision: 1 }, { approved_by: null },
+    { published_at: 'invalid' }, { episode_id: otherConsultation }, { consultation_id: otherConsultation },
+    { language: 'de' }, { amendment_reason: null }, ...records.clinicalFields.map(({ key }) => ({ [key]: 'Other' }))]) {
+    assert.equal(responses.confirmedPublication({ ...corrected, ...invalid }, amendment), null)
+  }
+})
+
+test('a late read cannot erase or roll back a confirmed revision', () => {
+  const prior = { draft: amendment, published: original }
+  const read = value => responses.readRecordState(value, consultation, null, prior)
+  assert.ok(read(prior))
+  assert.ok(read({ draft: null, published: corrected }))
+  assert.equal(read({ draft: null, published: null }), null)
+  assert.equal(read({ draft: null, published: original }), null)
+  assert.equal(read({ draft: { ...amendment, id: otherConsultation }, published: original }), null)
+  assert.equal(responses.readRecordState(prior, consultation, null, { draft: null, published: corrected }), null)
+})

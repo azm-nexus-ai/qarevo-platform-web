@@ -1,7 +1,5 @@
 'use client'
 
-import { getApiErrorDetail, getApiErrorRequestId } from '@/lib/api'
-
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
@@ -9,19 +7,21 @@ import { useNavigationGuard } from 'nextjs-nav-guard'
 import SupportReference from '@/components/ui/SupportReference'
 import UnsavedChangesDialog from '@/components/ui/UnsavedChangesDialog'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
-import { apiGet, apiPost, apiPut, completeDoctorConsultation } from '@/lib/api'
+import { ApiError, apiGet, apiPost, apiPut, completeDoctorConsultation, getApiErrorDetail, getApiErrorRequestId } from '@/lib/api'
 import { clinicalFields, contentOf, emptyRecord, matchesDraft, recordErrors, type ClinicalRecordState, type PublishedClinicalRecord, type RecordContent, type RecordProblem } from '@/lib/clinical-record'
 import { intlLocale } from '@/lib/intl-locale'
 import { publicationHref } from '@/lib/clinical-publications'
+import { confirmedDraft, confirmedPublication, readRecordState } from '@/lib/clinical-record-responses'
+import type { RecordStage } from './CaseStatusLine'
 import { isSaveChord } from '@/lib/doctor-queue'
 
-type Props = { consultationId: string; consultationStatus: string; onPublished: () => Promise<void>; onStage?: (stage: 'none' | 'draft' | 'published') => void }
+type Props = { consultationId: string; episodeId?: string | null; consultationStatus: string; onRefreshStatus: (expectFinished: boolean) => Promise<void>; onStage?: (stage: RecordStage) => void }
 const control = 'mt-2 w-full rounded-xl border border-theme bg-canvas px-4 py-3 text-ink focus:outline-none focus:ring-2 focus:ring-blue-500'
 /** Pause after the last keystroke before a draft is saved automatically. */
 const AUTOSAVE_DELAY_MS = 4000
 const secondary = 'rounded-xl border border-theme bg-surface px-4 py-3 font-semibold text-ink hover:bg-surface-subtle disabled:opacity-60'
 
-export default function ClinicalRecordEditor({ consultationId, consultationStatus, onPublished, onStage }: Props) {
+export default function ClinicalRecordEditor({ consultationId, episodeId, consultationStatus, onRefreshStatus, onStage }: Props) {
   const t = useTranslations('recordEditor'), locale = useLocale(), timeLocale = intlLocale(locale)
   const problemText = (field: (typeof clinicalFields)[number], problem: RecordProblem | undefined) => !problem ? ''
     : problem === 'required' ? t('fieldRequired', { label: t(`fields.${field.message}.label`) })
@@ -34,6 +34,8 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
   const [dirty, setDirty] = useState(false)
   const [reviewedDraft, setReviewedDraft] = useState<PublishedClinicalRecord | null>(null)
   const [loading, setLoading] = useState(true)
+  const [unavailable, setUnavailable] = useState(false)
+  const [refreshError, setRefreshError] = useState<{ requestId: string | null; expectFinished: boolean } | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState<string | null>(null)
   const [confirmingReload, setConfirmingReload] = useState(false)
@@ -48,30 +50,53 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
   const [autosaveStopped, setAutosaveStopped] = useState(false)
   const latest = useRef({ form, amendment })
   const saving = useRef(false)
-  const canReview = !dirty && !autosaveStopped && autosave.state !== 'saving' && matchesDraft(state.draft, consultationId, form, amendment)
+  const canReview = !unavailable && !dirty && !autosaveStopped && autosave.state !== 'saving' && matchesDraft(state.draft, consultationId, form, amendment)
   const reviewed = canReview && reviewedDraft === state.draft
   // Tell the page where documentation stands, for its case status line.
-  const stage = state.draft ? 'draft' : state.published ? 'published' : 'none'
-  useEffect(() => { if (!loading) onStage?.(stage) }, [stage, loading, onStage])
+  const stage: RecordStage = loading ? 'loading' : unavailable ? 'unavailable'
+    : editing && state.published ? 'amendment'
+    : state.draft ? 'draft' : state.published ? 'published' : 'none'
+  useEffect(() => { onStage?.(stage) }, [stage, onStage])
   useLayoutEffect(() => { latest.current = { form, amendment } }, [form, amendment])
   const navigation = useNavigationGuard({
     // Session expiry/logout must still remove clinical content from the screen.
     enabled: ({ to }) => (dirty || busy !== null || autosave.state === 'saving') && !to.startsWith('/auth/'),
   })
 
+  // Reading the case status is independent of the confirmed clinical write.
+  // A retry here must never publish or complete a second time.
+  async function refreshStatus(expectFinished = ['ENDED', 'COMPLETED'].includes(consultationStatus)) {
+    setBusy('refresh')
+    try { await onRefreshStatus(expectFinished); setRefreshError(null) }
+    catch (err) { setRefreshError({ expectFinished, requestId: getApiErrorRequestId(err) }) }
+    finally { setBusy(null) }
+  }
+  const refreshAfterReload = useEffectEvent(refreshStatus)
+  const handleLoadError = useEffectEvent((err: unknown) => {
+    // A temporary outage must still allow an explicit save against the last known version.
+    // Autosave and approval remain paused until the server confirms the new draft.
+    if (!dirty || (err instanceof ApiError && err.status >= 400 && err.status < 500)) setUnavailable(true)
+    setError(getApiErrorDetail(err) || t('loadFailed')); setErrorRequestId(getApiErrorRequestId(err))
+  })
+  const checkReload = useEffectEvent((response: unknown) => readRecordState(response, consultationId, episodeId, state))
+
   useEffect(() => {
     let current = true
     // eslint-disable-next-line react-hooks/set-state-in-effect -- loading state of the record request this effect starts
     setLoading(true); setError(''); setErrorRequestId(null); setNotice(''); setReviewedDraft(null)
-    apiGet<ClinicalRecordState>(path).then(data => {
+    apiGet<unknown>(path).then(async response => {
       if (!current) return
+      const data = checkReload(response)
+      if (!data) { setUnavailable(true); setError(t('loadFailed')); return }
+      setUnavailable(false)
       setState(data); setForm(contentOf(data.draft ?? data.published)); setDirty(false)
       setAmendment(data.draft?.amendment_reason ?? ''); setEditing(Boolean(data.draft) || !data.published)
       setErrors({}); setAmendmentError(''); setAutosave({ state: 'idle' }); setAutosaveStopped(false)
-    }).catch(err => { if (current) { setError(getApiErrorDetail(err) || t('loadFailed')); setErrorRequestId(getApiErrorRequestId(err)) } })
+      if (attempt > 0 && data.published && !data.draft) await refreshAfterReload()
+    }).catch(err => { if (current) handleLoadError(err) })
       .finally(() => { if (current) setLoading(false) })
     return () => { current = false }
-  }, [path, attempt, t])
+  }, [path, consultationId, episodeId, attempt, t])
 
   function changed() {
     setDirty(true); setReviewedDraft(null); setNotice('')
@@ -80,7 +105,7 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
   // Every save path shares the same in-flight lock and server version. Only a
   // manual save locks the fields. Autosave must preserve subsequent typing.
   async function save(automatic = false) {
-    if (saving.current || busy || loading || confirmingReload) return
+    if (saving.current || busy || loading || confirmingReload || unavailable) return
     if (automatic && (!dirty || autosaveStopped)) return
     const validation = recordErrors(form, false)
     const reasonError = state.published && amendment.trim().length < 4 ? t('amendmentReasonError') : ''
@@ -95,10 +120,10 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
     else setBusy('save')
     const base = state.draft ?? state.published
     try {
-      const draft = await apiPut<PublishedClinicalRecord>(path, { ...form, consultation_id: consultationId,
+      const response = await apiPut<unknown>(path, { ...form, consultation_id: consultationId,
         record_id: base?.id ?? null, expected_version: base?.version ?? 0, amendment_reason: amendment.trim() || null })
-      if (!matchesDraft(draft, consultationId, form, amendment) ||
-          (state.draft && (draft.id !== state.draft.id || draft.version !== state.draft.version + 1))) {
+      const draft = confirmedDraft(response, state, consultationId, episodeId, form, amendment)
+      if (!draft) {
         setError(t('draftUnconfirmed')); setErrorRequestId(null)
         setAutosave({ state: 'failed' }); setAutosaveStopped(true)
         return
@@ -139,10 +164,10 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
   }, [editing, busy, dirty, autosave.state])
 
   useEffect(() => {
-    if (!editing || !dirty || busy || loading || confirmingReload || autosaveStopped || autosave.state === 'saving') return
+    if (!editing || !dirty || busy || loading || unavailable || confirmingReload || autosaveStopped || autosave.state === 'saving') return
     const timer = window.setTimeout(() => { void saveFromEffect(true) }, AUTOSAVE_DELAY_MS)
     return () => window.clearTimeout(timer)
-  }, [form, amendment, editing, dirty, busy, loading, confirmingReload, autosaveStopped, autosave.state])
+  }, [form, amendment, editing, dirty, busy, loading, unavailable, confirmingReload, autosaveStopped, autosave.state])
 
   async function publish() {
     setError(''); setErrorRequestId(null); setNotice('')
@@ -152,17 +177,30 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
     if (!reviewed) { setError(t('confirmReview')); return }
     setBusy('publish')
     try {
-      const published = await apiPost<PublishedClinicalRecord>(`${path}/publish`, { record_id: state.draft.id, expected_version: state.draft.version, reviewed: true })
+      const response = await apiPost<unknown>(`${path}/publish`, { record_id: state.draft.id, expected_version: state.draft.version, reviewed: true })
+      const published = confirmedPublication(response, state.draft)
+      if (!published) {
+        setReviewedDraft(null); setUnavailable(true); setError(t('publicationMismatch'))
+        return
+      }
       setState({ draft: null, published }); setEditing(false); setDirty(false); setReviewedDraft(null)
+      setForm(contentOf(published)); setAutosave({ state: 'idle' })
       setNotice(t('published'))
-      await onPublished()
+      await refreshStatus()
     } catch (err) { setError(getApiErrorDetail(err) || t('publishUnconfirmed')); setErrorRequestId(getApiErrorRequestId(err)) }
     finally { setBusy(null) }
   }
 
   async function reconcile() {
-    setBusy('reconcile'); setError('')
-    try { await completeDoctorConsultation(consultationId); await onPublished(); setNotice(t('completed')) }
+    setBusy('reconcile'); setError(''); setErrorRequestId(null)
+    try {
+      const result = await completeDoctorConsultation(consultationId)
+      if (result?.consultation?.consultation_id !== consultationId || !['ENDED', 'COMPLETED'].includes(result.consultation.status)) {
+        setError(t('completeFailed')); return
+      }
+      setNotice(t('completed'))
+      await refreshStatus(true)
+    }
     catch (err) { setError(getApiErrorDetail(err) || t('completeFailed')); setErrorRequestId(getApiErrorRequestId(err)) }
     finally { setBusy(null) }
   }
@@ -172,9 +210,9 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
     onKeepEditing={navigation.reject} onDiscard={navigation.accept} /><section id='clinical-record' tabIndex={-1} aria-labelledby='clinical-record-title' className='scroll-mt-24 rounded-2xl border border-theme bg-surface p-5 sm:p-8 focus:outline-none'>
     <div className='mb-6 flex flex-wrap items-start justify-between gap-4'>
       <div><p className='text-xs font-semibold uppercase tracking-widest text-muted'>{t('eyebrow')}</p>
-        <h2 id='clinical-record-title' className='mt-2 text-2xl font-semibold text-ink'>{editing ? t('title') : t('publishedTitle')}</h2>
+        <h2 id='clinical-record-title' className='mt-2 text-2xl font-semibold text-ink'>{!editing && state.published ? t('publishedTitle') : t('title')}</h2>
         <p className='mt-2 max-w-2xl text-sm leading-6 text-secondary'>{t('intro')}</p></div>
-      <div className='flex flex-wrap items-center gap-3'><span className='rounded-full border border-theme px-3 py-2 text-sm text-secondary'>{state.draft ? t('draftRevision', { revision: state.draft.revision }) : state.published ? t('publishedRevision', { revision: state.published.revision }) : t('notRecorded')}</span>
+      <div className='flex flex-wrap items-center gap-3'><span className='rounded-full border border-theme px-3 py-2 text-sm text-secondary'>{unavailable ? t('unavailable') : state.draft ? t('draftRevision', { revision: state.draft.revision }) : state.published ? t('publishedRevision', { revision: state.published.revision }) : t('notRecorded')}</span>
         {state.published && publicationHref('doctor', consultationId, state.published.id) && <Link href={publicationHref('doctor', consultationId, state.published.id)!} prefetch={false} className={secondary}>{t('viewVersions')}</Link>}</div>
     </div>
     {error && <div role='alert' className='mb-5 rounded-xl border border-red-400 bg-surface-subtle p-4 text-ink'><p>{error}</p><SupportReference requestId={errorRequestId} />
@@ -187,8 +225,12 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
       {t('reloadText')}
     </ConfirmDialog>}
     {notice && <p role='status' className='mb-5 rounded-xl border border-theme bg-surface-subtle p-4 text-ink'>{notice}</p>}
+    {refreshError && <div role='alert' className='mb-5 rounded-xl border border-red-400 bg-surface-subtle p-4 text-ink'>
+      <p>{t('statusRefreshFailed')}</p><SupportReference requestId={refreshError.requestId} />
+      <button type='button' className={`${secondary} mt-3`} disabled={Boolean(busy)} onClick={() => void refreshStatus(refreshError.expectFinished)}>{t('refreshStatus')}</button>
+    </div>}
     {editing ? <form onSubmit={event => { event.preventDefault(); void save() }} noValidate>
-      <fieldset disabled={Boolean(busy)} className='space-y-6'>
+      <fieldset disabled={Boolean(busy) || unavailable} className='space-y-6'>
         <div><label htmlFor='record-language' className='font-semibold text-ink'>{t('language')} <span className='text-sm font-normal text-muted'>{t('requiredSuffix')}</span></label>
           <select id='record-language' value={form.language} className={control} onChange={event => { setForm({ ...form, language: event.target.value as 'en' | 'de' }); changed() }}><option value='en'>English</option><option value='de'>Deutsch</option></select></div>
         {clinicalFields.map(field => <div key={field.key}>
@@ -208,7 +250,7 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
           <label className='flex items-start gap-3 text-sm leading-6 text-ink'><input type='checkbox' className='mt-1 h-5 w-5 shrink-0' disabled={!canReview} checked={reviewed} onChange={event => setReviewedDraft(event.target.checked ? state.draft : null)} />
             <span>{t('approval')}</span></label>
           <p className='mt-3 text-sm text-muted'>{dirty ? t('unsaved') : t('publishRequires')}</p>
-          <p className='mt-2 text-sm font-medium text-secondary' aria-live='polite'>{autosave.state === 'saving' ? t('autosaving')
+          <p className='mt-2 text-sm font-medium text-secondary' aria-live='polite'>{unavailable ? t('unavailable') : autosave.state === 'saving' ? t('autosaving')
             : !dirty && autosave.state === 'saved' && autosave.at ? t('draftSavedAt', { time: new Date(autosave.at).toLocaleTimeString(timeLocale, { hour: '2-digit', minute: '2-digit' }) })
             : autosave.state === 'failed' ? t('autosaveStopped') : autosaveStopped ? '' : t('autosaveOn')}</p>
         </div>
@@ -217,9 +259,12 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
       </fieldset>
     </form> : state.published && <>
       <p className='text-sm text-muted'>{t('approvedOn', { date: new Date(state.published.published_at!).toLocaleString(timeLocale, { dateStyle: 'medium', timeStyle: 'short' }) })} · {state.published.language === 'de' ? 'Deutsch' : 'English'}</p>
-      <dl className='mt-6 space-y-6'>{clinicalFields.map(field => <div key={field.key}><dt className='font-semibold text-ink'>{t(`fields.${field.message}.label`)}</dt><dd className='mt-2 whitespace-pre-wrap break-words leading-7 text-secondary'>{state.published![field.key]}</dd></div>)}</dl>
-      <div className='mt-6 flex flex-wrap gap-3'><button type='button' className={secondary} onClick={() => { setEditing(true); setAmendment(''); setReviewedDraft(null); setNotice('') }}>{t('createAmendment')}</button>
-        {consultationStatus !== 'ENDED' && <button type='button' className={secondary} disabled={Boolean(busy)} onClick={() => void reconcile()}>{busy === 'reconcile' ? t('confirming') : t('confirmCompletion')}</button>}</div>
+      <dl className='mt-6 space-y-6'>{clinicalFields.map(field => <div key={field.key}><dt className='font-semibold text-ink'>{t(`fields.${field.message}.label`)}</dt><dd className='mt-2 whitespace-pre-wrap break-words leading-7 text-secondary'>{state.published![field.key]}</dd></div>)}
+        {state.published.amendment_reason && <div><dt className='font-semibold text-ink'>{t('publishedAmendmentReason')}</dt>
+          <dd className='mt-2 whitespace-pre-wrap break-words leading-7 text-secondary'>{state.published.amendment_reason}</dd></div>}
+      </dl>
+      <div className='mt-6 flex flex-wrap gap-3'><button type='button' className={secondary} disabled={Boolean(busy) || unavailable || Boolean(refreshError)} onClick={() => { setEditing(true); setAmendment(''); setReviewedDraft(null); setNotice('') }}>{t('createAmendment')}</button>
+        {!refreshError && busy !== 'refresh' && !unavailable && !['ENDED', 'COMPLETED'].includes(consultationStatus) && <button type='button' className={secondary} disabled={Boolean(busy)} onClick={() => void reconcile()}>{busy === 'reconcile' ? t('confirming') : t('confirmCompletion')}</button>}</div>
     </>}
   </section></>
 }
