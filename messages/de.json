@@ -5167,6 +5167,7 @@
     "loadFailed": "Der gespeicherte Eintrag konnte nicht geladen werden.",
     "amendmentReasonError": "Geben Sie einen Änderungsgrund mit 4–500 Zeichen ein.",
     "draftSaveFailed": "Der Entwurf konnte nicht gespeichert werden. Ihr Text bleibt erhalten.",
+    "draftUnconfirmed": "Die gespeicherte Fassung konnte nicht bestätigt werden. Ihr Text bleibt hier erhalten. Prüfen Sie den Speicherstand vor der Freigabe.",
     "completeFields": "Füllen Sie die markierten Felder vor der Veröffentlichung aus.",
     "saveThenReview": "Speichern Sie den Entwurf und prüfen Sie die gespeicherte Fassung vor der Veröffentlichung.",
     "confirmReview": "Bestätigen Sie, dass Sie diese gespeicherte Fassung vor der Veröffentlichung geprüft haben.",

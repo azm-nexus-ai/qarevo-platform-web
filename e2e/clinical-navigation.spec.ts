@@ -1,5 +1,7 @@
 import {seedPortalSession} from './helpers/portal-session'
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+import { presetTheme } from './helpers/axe'
+import { clinicalFields } from '../lib/clinical-record'
 
 const consultationId = '66666666-6666-4666-8666-666666666666'
 const editorPath = `/doctor/workspace/${consultationId}`
@@ -8,26 +10,34 @@ const note = 'Synthetic unsaved clinical note'
 async function prepare(page: Page, context: BrowserContext) {
   const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }
   let draft: Record<string, unknown> | null = null
-  const controls = { failSave: false, refuseSave: false }
+  const controls = { failSave: false, refuseSave: false, failLoad: false, hold: null as Promise<void> | null,
+    staleVersion: false, writes: [] as number[], publications: [] as unknown[] }
   const consultation = { consultation_id: consultationId, patient_name: 'Synthetic navigation patient',
     patient_id: 'synthetic-patient', status: 'STARTED', started_at: '2030-07-10T07:00:00Z',
     scheduled_time: '2030-07-10T07:00:00Z', waiting_duration_minutes: null }
   const identity = await seedPortalSession(context, 'doctor', {user_id:'synthetic-role-owner'})
-  await context.route('**/api/v1/**', route => {
+  await context.route('**/api/v1/**', async route => {
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
     const path = new URL(route.request().url()).pathname
     if(path.endsWith('/browser-csrf'))return route.fulfill({json:{csrf_token:'synthetic-csrf'}})
     if (path === '/api/v1/session' || path === '/api/v1/session/activity') return route.fulfill({ headers: headers, json:{browser_session:identity,server_time: new Date().toISOString(), idle_expires_at: new Date(Date.now()+900_000).toISOString(), absolute_expires_at: new Date(Date.now()+28_800_000).toISOString(), warning_seconds: 120, idle_timeout_seconds: 900 } })
+    if (path.endsWith('/clinical-record/publish')) {
+      controls.publications.push(route.request().postDataJSON())
+      return route.fulfill({ status: 503, headers, json: { detail: 'Synthetic publication unavailable' } })
+    }
     if (path.endsWith('/clinical-record')) {
       if (route.request().method() === 'PUT') {
+        const body = route.request().postDataJSON()
+        controls.writes.push(body.expected_version)
+        if (controls.hold) await controls.hold
         if (controls.failSave) return route.fulfill({ status: 503, headers, json: { detail: 'Synthetic save unavailable. Your text is still here.' } })
         if (controls.refuseSave) return route.fulfill({ status: 409, headers, json: { detail: { error_code: 'RECORD_NOT_EDITABLE',
           message: 'Documentation cannot be edited for this consultation status' } } })
-        const body = route.request().postDataJSON()
-        draft = { ...body, id: '77777777-7777-4777-8777-777777777777', revision: 1, version: 1,
+        draft = { ...body, id: '77777777-7777-4777-8777-777777777777', revision: 1, version: body.expected_version + 1,
           published_at: null, approved_by: null, updated_at: '2030-07-10T08:00:00Z' }
-        return route.fulfill({ headers, json: draft })
+        return route.fulfill({ headers, json: controls.staleVersion ? { ...draft, version: body.expected_version } : draft })
       }
+      if (controls.failLoad) return route.fulfill({ status: 503, headers, json: { detail: 'Synthetic reload unavailable' } })
       return route.fulfill({ headers, json: { draft, published: null } })
     }
     if (path.endsWith(`/workspace/${consultationId}`)) return route.fulfill({ headers, json: { consultation, can_join_video: false } })
@@ -42,6 +52,108 @@ async function prepare(page: Page, context: BrowserContext) {
   await page.locator('#record-summary').fill(note)
   return controls
 }
+
+for (const [locale, theme, width] of [
+  ['de', 'dark', 320], ['en', 'light', 1440], ['de', 'light', 1440], ['en', 'dark', 320],
+] as const) {
+  test(`review belongs to the saved draft after autosave (${locale}, ${theme})`, async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: 'qarevo_locale', value: locale, url: baseURL! }])
+    await presetTheme(context, theme)
+    await page.setViewportSize({ width, height: 900 })
+    await page.clock.install()
+    const controls = await prepare(page, context)
+    const editor = page.locator('#clinical-record')
+    const review = editor.getByRole('checkbox')
+    const publish = editor.getByRole('button', { name: /^(Approve and publish|Freigeben und veröffentlichen)$/ })
+    for (const field of clinicalFields) await page.locator('#record-' + field.key).fill('Synthetic ' + field.key)
+    await editor.getByRole('button', { name: /^(Save draft|Entwurf speichern)$/ }).click()
+    await review.check()
+    await page.locator('#record-summary').fill('Synthetic revision')
+    await expect(review).not.toBeChecked()
+    // A check made before acknowledgement must never approve a future version.
+    await expect(review).toBeDisabled()
+    await page.clock.fastForward(4100)
+    await expect.poll(() => controls.writes).toEqual([0, 1])
+    await expect(review).toBeEnabled()
+    await publish.click()
+    await expect(editor.getByRole('alert')).toBeVisible()
+    expect(controls.publications).toEqual([])
+    await expect(review).not.toBeChecked()
+    await review.focus()
+    await page.keyboard.press('Space')
+    await publish.click()
+    await expect.poll(() => controls.publications).toEqual([{
+      record_id: '77777777-7777-4777-8777-777777777777', expected_version: 2, reviewed: true,
+    }])
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  })
+}
+
+test('a stale draft response keeps the text and requires a confirmed version before review', async ({ page, context }) => {
+  const controls = await prepare(page, context)
+  const editor = page.locator('#clinical-record')
+  const save = editor.getByRole('button', { name: 'Save draft', exact: true })
+  await save.click()
+  await expect(editor.getByRole('status')).toContainText('Draft saved')
+  controls.staleVersion = true
+  await page.locator('#record-summary').fill('Synthetic revision')
+  await save.click()
+  await expect(editor.getByRole('alert')).toContainText('The saved version could not be confirmed')
+  await expect(editor.getByRole('checkbox')).toBeDisabled()
+  await expect(page.locator('#record-summary')).toHaveValue('Synthetic revision')
+  await expect(editor).not.toContainText('Draft saved at')
+  await editor.getByRole('button', { name: 'Reload saved record' }).click()
+  await page.getByRole('button', { name: 'Discard and reload' }).click()
+  await expect(editor.getByRole('checkbox')).toBeEnabled()
+  await expect(editor.getByRole('checkbox')).not.toBeChecked()
+  await expect(page.locator('#record-summary')).toHaveValue('Synthetic revision')
+  expect(controls.writes).toEqual([0, 1])
+})
+
+test('autosave serializes draft submissions and keeps later edits pending', async ({ page, context }) => {
+  await page.clock.install()
+  const controls = await prepare(page, context)
+  let release!: () => void
+  controls.hold = new Promise<void>(resolve => { release = resolve })
+  const editor = page.locator('#clinical-record')
+  const review = editor.getByRole('checkbox')
+  const save = editor.getByRole('button', { name: 'Save draft', exact: true })
+  try {
+    await page.clock.fastForward(4100)
+    await expect.poll(() => controls.writes).toEqual([0])
+    await page.locator('#record-summary').fill('Synthetic later text')
+    await page.keyboard.press('Control+s')
+    await editor.locator('form').evaluate((form: HTMLFormElement) => form.requestSubmit())
+    await expect(save).toBeDisabled()
+    await expect(review).toBeDisabled()
+  } finally { release() }
+  await expect(save).toBeEnabled()
+  await expect(review).toBeDisabled()
+  await expect(editor).not.toContainText('Draft saved at')
+  await expect(page.locator('#record-summary')).toHaveValue('Synthetic later text')
+  await save.click()
+  await expect(editor.getByRole('status')).toContainText('Draft saved')
+  expect(controls.writes).toEqual([0, 1])
+})
+
+test('failed draft reload preserves unsaved text and the navigation warning', async ({ page, context }) => {
+  const controls = await prepare(page, context)
+  const editor = page.locator('#clinical-record')
+  const save = editor.getByRole('button', { name: 'Save draft', exact: true })
+  await save.click()
+  await expect(editor.getByRole('status')).toContainText('Draft saved')
+  controls.failSave = controls.failLoad = true
+  await page.locator('#record-summary').fill('Synthetic pending revision')
+  await save.click()
+  await editor.getByRole('button', { name: 'Reload saved record' }).click()
+  await page.getByRole('button', { name: 'Discard and reload' }).click()
+  await expect(editor.getByRole('alert')).toContainText('Synthetic reload unavailable')
+  await expect(page.locator('#record-summary')).toHaveValue('Synthetic pending revision')
+  await expect(editor.getByRole('checkbox')).toBeDisabled()
+  await page.getByRole('button', { name: '← Back', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'Keep your clinical notes?' })).toBeVisible()
+})
 
 test('router navigation preserves unsaved notes until explicit discard', async ({ page, context }) => {
   await prepare(page, context)

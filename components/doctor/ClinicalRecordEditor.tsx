@@ -2,7 +2,7 @@
 
 import { getApiErrorDetail, getApiErrorRequestId } from '@/lib/api'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useNavigationGuard } from 'nextjs-nav-guard'
@@ -10,7 +10,7 @@ import SupportReference from '@/components/ui/SupportReference'
 import UnsavedChangesDialog from '@/components/ui/UnsavedChangesDialog'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import { apiGet, apiPost, apiPut, completeDoctorConsultation } from '@/lib/api'
-import { clinicalFields, contentOf, emptyRecord, recordErrors, type ClinicalRecordState, type PublishedClinicalRecord, type RecordContent, type RecordProblem } from '@/lib/clinical-record'
+import { clinicalFields, contentOf, emptyRecord, matchesDraft, recordErrors, type ClinicalRecordState, type PublishedClinicalRecord, type RecordContent, type RecordProblem } from '@/lib/clinical-record'
 import { intlLocale } from '@/lib/intl-locale'
 import { publicationHref } from '@/lib/clinical-publications'
 import { isSaveChord } from '@/lib/doctor-queue'
@@ -32,7 +32,7 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
   const [amendment, setAmendment] = useState('')
   const [editing, setEditing] = useState(false)
   const [dirty, setDirty] = useState(false)
-  const [reviewed, setReviewed] = useState(false)
+  const [reviewedDraft, setReviewedDraft] = useState<PublishedClinicalRecord | null>(null)
   const [loading, setLoading] = useState(true)
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState<string | null>(null)
@@ -47,10 +47,13 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
   const [autosave, setAutosave] = useState<{ state: 'idle' | 'saving' | 'saved' | 'failed'; at?: string }>({ state: 'idle' })
   const [autosaveStopped, setAutosaveStopped] = useState(false)
   const latest = useRef({ form, amendment })
+  const saving = useRef(false)
+  const canReview = !dirty && !autosaveStopped && autosave.state !== 'saving' && matchesDraft(state.draft, consultationId, form, amendment)
+  const reviewed = canReview && reviewedDraft === state.draft
   // Tell the page where documentation stands, for its case status line.
   const stage = state.draft ? 'draft' : state.published ? 'published' : 'none'
   useEffect(() => { if (!loading) onStage?.(stage) }, [stage, loading, onStage])
-  useEffect(() => { latest.current = { form, amendment } }, [form, amendment])
+  useLayoutEffect(() => { latest.current = { form, amendment } }, [form, amendment])
   const navigation = useNavigationGuard({
     // Session expiry/logout must still remove clinical content from the screen.
     enabled: ({ to }) => (dirty || busy !== null || autosave.state === 'saving') && !to.startsWith('/auth/'),
@@ -59,7 +62,7 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
   useEffect(() => {
     let current = true
     // eslint-disable-next-line react-hooks/set-state-in-effect -- loading state of the record request this effect starts
-    setLoading(true); setError(''); setErrorRequestId(null); setNotice(''); setReviewed(false)
+    setLoading(true); setError(''); setErrorRequestId(null); setNotice(''); setReviewedDraft(null)
     apiGet<ClinicalRecordState>(path).then(data => {
       if (!current) return
       setState(data); setForm(contentOf(data.draft ?? data.published)); setDirty(false)
@@ -70,76 +73,87 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
     return () => { current = false }
   }, [path, attempt, t])
 
-  async function save() {
-    setError(''); setErrorRequestId(null); setNotice('')
+  function changed() {
+    setDirty(true); setReviewedDraft(null); setNotice('')
+  }
+
+  // Every save path shares the same in-flight lock and server version. Only a
+  // manual save locks the fields. Autosave must preserve subsequent typing.
+  async function save(automatic = false) {
+    if (saving.current || busy || loading || confirmingReload) return
+    if (automatic && (!dirty || autosaveStopped)) return
     const validation = recordErrors(form, false)
-    setErrors(validation)
     const reasonError = state.published && amendment.trim().length < 4 ? t('amendmentReasonError') : ''
-    setAmendmentError(reasonError)
+    if (!automatic) {
+      setError(''); setErrorRequestId(null); setNotice('')
+      setErrors(validation); setAmendmentError(reasonError)
+    }
     if (Object.keys(validation).length || reasonError) return
-    setBusy('save')
+    saving.current = true
+    setReviewedDraft(null)
+    if (automatic) setAutosave({ state: 'saving' })
+    else setBusy('save')
     const base = state.draft ?? state.published
     try {
       const draft = await apiPut<PublishedClinicalRecord>(path, { ...form, consultation_id: consultationId,
         record_id: base?.id ?? null, expected_version: base?.version ?? 0, amendment_reason: amendment.trim() || null })
-      setState(previous => ({ ...previous, draft })); setForm(contentOf(draft)); setDirty(false); setReviewed(false)
-      setNotice(t('draftSavedAt', { time: new Date(draft.updated_at).toLocaleTimeString(timeLocale, { hour: '2-digit', minute: '2-digit' }) }))
-      setAutosave({ state: 'saved', at: draft.updated_at }); setAutosaveStopped(false)
-    } catch (err) { setError(getApiErrorDetail(err) || t('draftSaveFailed')); setErrorRequestId(getApiErrorRequestId(err)) }
-    finally { setBusy(null) }
+      if (!matchesDraft(draft, consultationId, form, amendment) ||
+          (state.draft && (draft.id !== state.draft.id || draft.version !== state.draft.version + 1))) {
+        setError(t('draftUnconfirmed')); setErrorRequestId(null)
+        setAutosave({ state: 'failed' }); setAutosaveStopped(true)
+        return
+      }
+      setState(previous => ({ ...previous, draft }))
+      setAutosaveStopped(false)
+      if (latest.current.form !== form || latest.current.amendment !== amendment) {
+        setAutosave({ state: 'idle' })
+        return
+      }
+      setDirty(false)
+      if (!automatic) {
+        setForm(contentOf(draft))
+        setNotice(t('draftSavedAt', { time: new Date(draft.updated_at).toLocaleTimeString(timeLocale, { hour: '2-digit', minute: '2-digit' }) }))
+      }
+      setAutosave({ state: 'saved', at: draft.updated_at })
+    } catch (err) {
+      setAutosave({ state: 'failed' }); setAutosaveStopped(true)
+      setError(getApiErrorDetail(err) || t('draftSaveFailed')); setErrorRequestId(getApiErrorRequestId(err))
+    } finally {
+      saving.current = false
+      if (!automatic) setBusy(null)
+    }
   }
 
   // Ctrl+S / Cmd+S saves the draft while documenting, anywhere on the page, instead of the
   // browser's "save page" dialog. Outside editing the browser keeps its own behaviour.
-  const saveRef = useRef(save)
-  useEffect(() => { saveRef.current = save })
+  const saveFromEffect = useEffectEvent(save)
   useEffect(() => {
     if (!editing) return
     const handle = (event: KeyboardEvent) => {
       if (!isSaveChord(event) || document.querySelector('dialog[open]')) return
       event.preventDefault()
-      if (busy === null && dirty && autosave.state !== 'saving') void saveRef.current()
+      if (busy === null && dirty && autosave.state !== 'saving') void saveFromEffect()
     }
     document.addEventListener('keydown', handle)
     return () => document.removeEventListener('keydown', handle)
   }, [editing, busy, dirty, autosave.state])
 
-  const autoSave = useCallback(async () => {
-    const base = state.draft ?? state.published
-    const snapshot = latest.current
-    if (Object.keys(recordErrors(snapshot.form, false)).length || (state.published && snapshot.amendment.trim().length < 4)) return
-    setAutosave({ state: 'saving' })
-    try {
-      const draft = await apiPut<PublishedClinicalRecord>(path, { ...snapshot.form, consultation_id: consultationId,
-        record_id: base?.id ?? null, expected_version: base?.version ?? 0, amendment_reason: snapshot.amendment.trim() || null })
-      setState(previous => ({ ...previous, draft }))
-      // Still dirty if anything changed while saving; the next pause saves that too.
-      const unchanged = latest.current.form === snapshot.form && latest.current.amendment === snapshot.amendment
-      if (unchanged) setDirty(false)
-      setAutosave({ state: 'saved', at: draft.updated_at })
-    } catch (err) {
-      // A conflict or rejection stops autosave until the doctor saves or reloads; the text stays on screen.
-      setAutosave({ state: 'failed' }); setAutosaveStopped(true)
-      setError(getApiErrorDetail(err) || t('draftSaveFailed')); setErrorRequestId(getApiErrorRequestId(err))
-    }
-  }, [state.draft, state.published, path, consultationId, t])
-
   useEffect(() => {
-    if (!editing || !dirty || busy !== null || autosaveStopped || autosave.state === 'saving') return
-    const timer = window.setTimeout(() => { void autoSave() }, AUTOSAVE_DELAY_MS)
+    if (!editing || !dirty || busy || loading || confirmingReload || autosaveStopped || autosave.state === 'saving') return
+    const timer = window.setTimeout(() => { void saveFromEffect(true) }, AUTOSAVE_DELAY_MS)
     return () => window.clearTimeout(timer)
-  }, [form, amendment, editing, dirty, busy, autosaveStopped, autosave.state, autoSave])
+  }, [form, amendment, editing, dirty, busy, loading, confirmingReload, autosaveStopped, autosave.state])
 
   async function publish() {
     setError(''); setErrorRequestId(null); setNotice('')
     const validation = recordErrors(form, true); setErrors(validation)
     if (Object.keys(validation).length) { setError(t('completeFields')); return }
-    if (autosave.state === 'saving' || dirty || !state.draft) { setError(t('saveThenReview')); return }
+    if (saving.current || !canReview || !state.draft) { setError(t('saveThenReview')); return }
     if (!reviewed) { setError(t('confirmReview')); return }
     setBusy('publish')
     try {
       const published = await apiPost<PublishedClinicalRecord>(`${path}/publish`, { record_id: state.draft.id, expected_version: state.draft.version, reviewed: true })
-      setState({ draft: null, published }); setEditing(false); setDirty(false); setReviewed(false)
+      setState({ draft: null, published }); setEditing(false); setDirty(false); setReviewedDraft(null)
       setNotice(t('published'))
       await onPublished()
     } catch (err) { setError(getApiErrorDetail(err) || t('publishUnconfirmed')); setErrorRequestId(getApiErrorRequestId(err)) }
@@ -164,47 +178,47 @@ export default function ClinicalRecordEditor({ consultationId, consultationStatu
         {state.published && publicationHref('doctor', consultationId, state.published.id) && <Link href={publicationHref('doctor', consultationId, state.published.id)!} prefetch={false} className={secondary}>{t('viewVersions')}</Link>}</div>
     </div>
     {error && <div role='alert' className='mb-5 rounded-xl border border-red-400 bg-surface-subtle p-4 text-ink'><p>{error}</p><SupportReference requestId={errorRequestId} />
-      <button type='button' className={`${secondary} mt-3`} disabled={Boolean(busy)} onClick={() => {
+      <button type='button' className={`${secondary} mt-3`} disabled={Boolean(busy) || autosave.state === 'saving'} onClick={() => {
         if (dirty) { setConfirmingReload(true); return }
         setAttempt(value => value + 1)
       }}>{t('reload')}</button></div>}
     {confirmingReload && <ConfirmDialog title={t('reloadTitle')} tone='danger' confirmLabel={t('reloadDiscard')} cancelLabel={t('reloadKeep')}
-      onCancel={() => setConfirmingReload(false)} onConfirm={() => { setConfirmingReload(false); setDirty(false); setAttempt(value => value + 1) }}>
+      onCancel={() => setConfirmingReload(false)} onConfirm={() => { setConfirmingReload(false); setAutosaveStopped(true); setAttempt(value => value + 1) }}>
       {t('reloadText')}
     </ConfirmDialog>}
     {notice && <p role='status' className='mb-5 rounded-xl border border-theme bg-surface-subtle p-4 text-ink'>{notice}</p>}
     {editing ? <form onSubmit={event => { event.preventDefault(); void save() }} noValidate>
       <fieldset disabled={Boolean(busy)} className='space-y-6'>
         <div><label htmlFor='record-language' className='font-semibold text-ink'>{t('language')} <span className='text-sm font-normal text-muted'>{t('requiredSuffix')}</span></label>
-          <select id='record-language' value={form.language} className={control} onChange={event => { setForm({ ...form, language: event.target.value as 'en' | 'de' }); setDirty(true); setReviewed(false) }}><option value='en'>English</option><option value='de'>Deutsch</option></select></div>
+          <select id='record-language' value={form.language} className={control} onChange={event => { setForm({ ...form, language: event.target.value as 'en' | 'de' }); changed() }}><option value='en'>English</option><option value='de'>Deutsch</option></select></div>
         {clinicalFields.map(field => <div key={field.key}>
           <label htmlFor={`record-${field.key}`} className='font-semibold text-ink'>{t(`fields.${field.message}.label`)} <span className='text-sm font-normal text-muted'>{t('requiredToPublish')}</span></label>
           <p id={`record-${field.key}-hint`} className='mt-1 text-sm leading-6 text-muted'>{t(`fields.${field.message}.hint`)}</p>
           <textarea id={`record-${field.key}`} rows={field.key === 'summary' ? 4 : 3} maxLength={field.max} value={form[field.key]}
             aria-invalid={Boolean(errors[field.key])} aria-describedby={`record-${field.key}-hint${errors[field.key] ? ` record-${field.key}-error` : ''}`}
-            className={control} onChange={event => { setForm({ ...form, [field.key]: event.target.value }); setDirty(true); setReviewed(false); setErrors(previous => ({ ...previous, [field.key]: undefined })) }} />
+            className={control} onChange={event => { setForm({ ...form, [field.key]: event.target.value }); changed(); setErrors(previous => ({ ...previous, [field.key]: undefined })) }} />
           {errors[field.key] && <p id={`record-${field.key}-error`} className='mt-2 text-sm font-semibold text-ink'>{problemText(field, errors[field.key])}</p>}
         </div>)}
         {state.published && <div><label htmlFor='record-amendment' className='font-semibold text-ink'>{t('amendmentReason')}</label>
           <p className='mt-1 text-sm text-muted'>{t('n4500CharactersTheOriginal')}</p>
           <textarea id='record-amendment' className={control} rows={2} minLength={4} maxLength={500} value={amendment} aria-invalid={Boolean(amendmentError)} aria-describedby={amendmentError ? 'record-amendment-error' : undefined}
-            onChange={event => { setAmendment(event.target.value); setDirty(true); setReviewed(false); setAmendmentError('') }} />
+            onChange={event => { setAmendment(event.target.value); changed(); setAmendmentError('') }} />
           {amendmentError && <p id='record-amendment-error' className='mt-2 font-semibold text-ink'>{amendmentError}</p>}</div>}
         <div className='rounded-xl border border-theme bg-canvas p-4'>
-          <label className='flex items-start gap-3 text-sm leading-6 text-ink'><input type='checkbox' className='mt-1 h-5 w-5 shrink-0' checked={reviewed} onChange={event => setReviewed(event.target.checked)} />
+          <label className='flex items-start gap-3 text-sm leading-6 text-ink'><input type='checkbox' className='mt-1 h-5 w-5 shrink-0' disabled={!canReview} checked={reviewed} onChange={event => setReviewedDraft(event.target.checked ? state.draft : null)} />
             <span>{t('approval')}</span></label>
           <p className='mt-3 text-sm text-muted'>{dirty ? t('unsaved') : t('publishRequires')}</p>
           <p className='mt-2 text-sm font-medium text-secondary' aria-live='polite'>{autosave.state === 'saving' ? t('autosaving')
-            : autosave.state === 'saved' && autosave.at ? t('draftSavedAt', { time: new Date(autosave.at).toLocaleTimeString(timeLocale, { hour: '2-digit', minute: '2-digit' }) })
+            : !dirty && autosave.state === 'saved' && autosave.at ? t('draftSavedAt', { time: new Date(autosave.at).toLocaleTimeString(timeLocale, { hour: '2-digit', minute: '2-digit' }) })
             : autosave.state === 'failed' ? t('autosaveStopped') : autosaveStopped ? '' : t('autosaveOn')}</p>
         </div>
-        <div className='flex flex-wrap gap-3'><button type='submit' className={secondary}>{busy === 'save' ? t('savingDraft') : t('saveDraft')}</button>
+        <div className='flex flex-wrap gap-3'><button type='submit' disabled={autosave.state === 'saving'} className={secondary}>{busy === 'save' ? t('savingDraft') : t('saveDraft')}</button>
           <button type='button' onClick={() => void publish()} className='rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700'>{busy === 'publish' ? t('publishing') : t('approvePublish')}</button></div>
       </fieldset>
     </form> : state.published && <>
       <p className='text-sm text-muted'>{t('approvedOn', { date: new Date(state.published.published_at!).toLocaleString(timeLocale, { dateStyle: 'medium', timeStyle: 'short' }) })} · {state.published.language === 'de' ? 'Deutsch' : 'English'}</p>
       <dl className='mt-6 space-y-6'>{clinicalFields.map(field => <div key={field.key}><dt className='font-semibold text-ink'>{t(`fields.${field.message}.label`)}</dt><dd className='mt-2 whitespace-pre-wrap break-words leading-7 text-secondary'>{state.published![field.key]}</dd></div>)}</dl>
-      <div className='mt-6 flex flex-wrap gap-3'><button type='button' className={secondary} onClick={() => { setEditing(true); setAmendment(''); setReviewed(false); setNotice('') }}>{t('createAmendment')}</button>
+      <div className='mt-6 flex flex-wrap gap-3'><button type='button' className={secondary} onClick={() => { setEditing(true); setAmendment(''); setReviewedDraft(null); setNotice('') }}>{t('createAmendment')}</button>
         {consultationStatus !== 'ENDED' && <button type='button' className={secondary} disabled={Boolean(busy)} onClick={() => void reconcile()}>{busy === 'reconcile' ? t('confirming') : t('confirmCompletion')}</button>}</div>
     </>}
   </section></>

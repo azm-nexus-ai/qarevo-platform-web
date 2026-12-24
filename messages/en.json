@@ -5167,6 +5167,7 @@
     "loadFailed": "The saved record could not be loaded.",
     "amendmentReasonError": "Enter an amendment reason of 4–500 characters.",
     "draftSaveFailed": "The draft could not be saved. Your text is still here.",
+    "draftUnconfirmed": "The saved version could not be confirmed. Your text is still here. Check the saved draft before approval.",
     "completeFields": "Complete the highlighted fields before publishing.",
     "saveThenReview": "Save your draft, then review the saved version before publishing.",
     "confirmReview": "Confirm that you reviewed this saved version before publishing.",

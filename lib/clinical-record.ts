@@ -19,6 +19,16 @@ export const emptyRecord: RecordContent = { language: 'en', summary: '', history
 export function contentOf(record: PublishedClinicalRecord | null): RecordContent {
   return record ? Object.fromEntries(['language', ...clinicalFields.map(field => field.key)].map(key => [key, record[key as keyof RecordContent]])) as RecordContent : { ...emptyRecord }
 }
+
+/** Match the saved draft to the editor, allowing only outer whitespace normalization. */
+export function matchesDraft(draft: PublishedClinicalRecord | null, consultationId: string, form: RecordContent, amendment: string) {
+  return Boolean(draft && typeof draft.id === 'string' && draft.id.trim() && draft.consultation_id === consultationId
+    && Number.isSafeInteger(draft.version) && draft.version > 0
+    && draft.approved_by === null && draft.published_at === null && draft.language === form.language
+    && (draft.amendment_reason === null || typeof draft.amendment_reason === 'string')
+    && (draft.amendment_reason ?? '').trim() === amendment.trim()
+    && clinicalFields.every(({ key }) => typeof draft[key] === 'string' && draft[key].trim() === form[key].trim()))
+}
 export type RecordProblem = 'required' | 'tooLong'
 /** Which fields stop a save or publication; the editor words each problem in the page language. */
 export function recordErrors(content: RecordContent, publishing: boolean): Partial<Record<ClinicalField, RecordProblem>> {

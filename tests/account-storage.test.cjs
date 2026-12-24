@@ -27,6 +27,22 @@ test('clinical publication identifies every missing field and preserves bounded 
   assert.equal(contentOf(null).summary, '')
 })
 
+test('a saved draft must match the consultation, language, full text and amendment under review', () => {
+  const recordModule = { exports: {} }
+  vm.runInNewContext(compile('clinical-record.ts'), { module: recordModule, exports: recordModule.exports })
+  const { clinicalFields, emptyRecord, matchesDraft } = recordModule.exports
+  const form = { ...emptyRecord, summary: 'Synthetic summary' }
+  const draft = { ...form, id: 'draft', consultation_id: 'visit', version: 2, amendment_reason: 'Correction', approved_by: null, published_at: null }
+  const matches = data => matchesDraft(data, 'visit', form, ' Correction ')
+  assert.equal(matches({ ...draft, summary: ' Synthetic summary ' }), true)
+  assert.equal(matches(null), false)
+  for (const change of [{ id: '' }, { consultation_id: 'other' }, { language: 'de' }, { version: 0 }, { version: 1.5 },
+    { approved_by: 'clinician' }, { published_at: '2030-07-10' }, { approved_by: undefined }, { amendment_reason: null }, { amendment_reason: 3 },
+    ...clinicalFields.map(({ key }) => ({ [key]: 'Synthetic change' }))]) {
+    assert.equal(matches({ ...draft, ...change }), false)
+  }
+})
+
 test('booking retains server UTC instants and refuses missing, ambiguous or malformed slots', () => {
   const { resolveBookingSlot } = slotModule.exports
   const slot = { label: '9:00 AM', start_at: '2030-07-10T07:00:00+00:00', end_at: '2030-07-10T07:30:00+00:00', time_zone: 'Europe/Berlin', duration_minutes: 30 }
