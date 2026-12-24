@@ -1,6 +1,6 @@
 'use client'
 
-import { ApiError, getApiErrorDetail } from '@/lib/api'
+import SupportReference from '@/components/ui/SupportReference'
 import '@/components/doctor/doctor-clinical.css'
 
 import { useCallback, useEffect, useState } from 'react'
@@ -15,7 +15,10 @@ import ClinicalStatusBadge from '@/components/ui/ClinicalStatusBadge'
 import { consultationModalityKey } from '@/lib/appointment-status'
 import { billingStage, FEES_ANCHOR, getAppointmentFees, parseFeeState, type BillingStage } from '@/lib/fee-codes'
 import {
+  ApiError,
   clearPortalSession,
+  getApiErrorDetail,
+  getApiErrorRequestId,
   getDoctorConsultation,
   isAuthError,
   readSessionMarker,
@@ -31,11 +34,28 @@ export default function ConsultationDetailPage() {
   const [consultationData, setConsultationData] = useState<DoctorConsultationDetailResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [errorReference, setErrorReference] = useState<string | null>(null)
   const [unverifiedStatusId, setUnverifiedStatusId] = useState<string | null>(null)
   const statusUnverified = unverifiedStatusId === consultationId
   const [recordStage, setRecordStage] = useState<RecordStage>('loading')
   const [billing, setBilling] = useState<{ appointmentId: string; stage: BillingStage } | null>(null)
   const appointmentId = consultationData?.consultation?.appointment_id ?? null
+
+  // A consultation may be hidden behind a 404 after reassignment. Remove the
+  // whole case, including any unsaved editor text, queue links and side panels.
+  const closeIfInaccessible = useCallback((err: unknown) => {
+    if (!(err instanceof ApiError) || ![401, 403, 404, 410].includes(err.status)) return false
+    setConsultationData(null)
+    setBilling(null)
+    setRecordStage('unavailable')
+    setError(t('caseUnavailable'))
+    setErrorReference(getApiErrorRequestId(err))
+    if (isAuthError(err)) {
+      clearPortalSession('doctor')
+      router.replace('/auth/doctor/login')
+    }
+    return true
+  }, [router, t])
 
   useEffect(() => {
     if (!readSessionMarker()) {
@@ -50,13 +70,9 @@ export default function ConsultationDetailPage() {
       try {
         const data = await getDoctorConsultation(consultationId)
         if (data?.consultation?.consultation_id !== consultationId) throw new Error('Unexpected consultation')
-        if (!cancelled) { setConsultationData(data); setUnverifiedStatusId(null) }
+        if (!cancelled) { setConsultationData(data); setUnverifiedStatusId(null); setError(null); setErrorReference(null) }
       } catch (err) {
-        if (isAuthError(err)) {
-          clearPortalSession()
-          router.replace('/auth/doctor/login')
-          return
-        }
+        if (cancelled || closeIfInaccessible(err)) return
         setError(getApiErrorDetail(err) || t('loadFailed'))
       } finally {
         if (!cancelled) setLoading(false)
@@ -68,7 +84,7 @@ export default function ConsultationDetailPage() {
     return () => {
       cancelled = true
     }
-  }, [consultationId, router, t])
+  }, [consultationId, router, t, closeIfInaccessible])
 
   // Billing step of the case status line (D9): the appointment's GOÄ fee codes, where the API offers them.
   useEffect(() => {
@@ -146,6 +162,7 @@ export default function ConsultationDetailPage() {
       ) : error ? (
         <div role="alert" className="rounded-2xl border border-theme bg-surface-subtle p-5 text-ink">
           <p>{error}</p>
+          <SupportReference requestId={errorReference} />
           <button type="button" onClick={handleBack} className="clinical-action mt-4">
             {t('backToWorkspace')}
           </button>
@@ -230,7 +247,7 @@ export default function ConsultationDetailPage() {
       {!['inPerson', 'phone'].includes(consultationModalityKey(consultation.consultation_modality) ?? '') && <CallAttendance consultationId={consultationId} />}
 
       <ClinicalRecordEditor key={consultationId} consultationId={consultationId} consultationStatus={consultation.status}
-        episodeId={consultation.episode_id} onStage={setRecordStage}
+        episodeId={consultation.episode_id} onStage={setRecordStage} closeIfInaccessible={closeIfInaccessible}
         onRefreshStatus={async expectFinished => {
           setUnverifiedStatusId(consultationId)
           const next = await getDoctorConsultation(consultationId)

@@ -2,18 +2,8 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { seedPortalSession, testSessionTiming } from './helpers/portal-session'
 import { presetTheme } from './helpers/axe'
 import type { PublishedClinicalRecord } from '../lib/clinical-record'
+import { consultation, workspace, original, correctionId } from './helpers/clinical-amendment'
 
-const consultation = '66666666-6666-4666-8666-666666666666'
-const workspace = '/doctor/workspace/' + consultation
-const original: PublishedClinicalRecord = {
-  id: '77777777-7777-4777-8777-777777777777', episode_id: '88888888-8888-4888-8888-888888888888',
-  consultation_id: consultation, revision: 1, version: 5, language: 'en', summary: 'Synthetic original',
-  history: 'Synthetic history', findings: 'Synthetic findings', assessment: 'Synthetic assessment',
-  plan: 'Synthetic plan', safety_net: 'Synthetic follow up', amendment_reason: null,
-  authored_by: 'synthetic-doctor', approved_by: 'synthetic-doctor', published_at: '2030-07-10T08:00:00Z',
-  created_at: '2030-07-10T07:45:00Z', updated_at: '2030-07-10T08:00:00Z',
-}
-const correctionId = '99999999-9999-4999-8999-999999999999'
 const reason = 'Synthetic correction reason'
 const summary = 'Synthetic corrected summary'
 const foreign = 'Unrelated synthetic text'

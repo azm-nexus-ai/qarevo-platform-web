@@ -5161,6 +5161,7 @@
     }
   },
   "recordEditor": {
+    "recordConflict": "Die gespeicherte Fassung konnte nicht überprüft werden. Laden Sie den gespeicherten Eintrag neu und prüfen Sie ihn vor weiteren Änderungen oder der Veröffentlichung.",
     "draftSavedAt": "Entwurf um {time} gespeichert. Er ist für die Person nicht sichtbar.",
     "draftRevision": "Entwurf · Fassung {revision}",
     "publishedRevision": "Veröffentlicht · Fassung {revision}",
@@ -5475,6 +5476,7 @@
     "showAll": "Alle Unterhaltungen anzeigen"
   },
   "doctorConsultation": {
+    "caseUnavailable": "Diese Sprechstunde ist nicht verfügbar. Prüfen Sie im Arbeitsbereich, welche Sprechstunden Ihnen zugewiesen sind.",
     "loadFailed": "Die Sprechstunde konnte nicht geladen werden. Gehen Sie zurück zum Arbeitsbereich und öffnen Sie sie erneut.",
     "notSet": "Nicht festgelegt",
     "loading": "Details der Sprechstunde werden geladen…",

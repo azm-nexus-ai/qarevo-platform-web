@@ -121,3 +121,12 @@ test('a late read cannot erase or roll back a confirmed revision', () => {
   assert.equal(read({ draft: { ...amendment, id: otherConsultation }, published: original }), null)
   assert.equal(responses.readRecordState(prior, consultation, null, { draft: null, published: corrected }), null)
 })
+
+test('a stale write requires a fresh read without locking the record on temporary or unrelated refusals', () => {
+  for (const code of [null, 'PUBLICATION_RECEIPT_MISMATCH', 'PUBLICATION_VERSION_MISMATCH', 'RECORD_CONTEXT_MISMATCH', 'CLINICAL_RECORD_REQUEST_REFUSED']) {
+    assert.equal(responses.requiresRecordReload(409, code), true)
+  }
+  for (const [status, code] of [[409, 'VIDEO_SESSION_ACTIVE'], [409, 'RECORD_NOT_EDITABLE'], [503, null], [422, null]]) {
+    assert.equal(responses.requiresRecordReload(status, code), false)
+  }
+})

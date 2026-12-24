@@ -54,3 +54,11 @@ export function confirmedPublication(value: unknown, draft: PublishedClinicalRec
       clinicalFields.some(({ key }) => record[key] !== draft[key])) return null
   return record
 }
+
+/** Uncoded CWS conflicts and mismatched versions require a read before another write.
+ * Other coded 409s can be resolved outside the editor (for example ending a call). */
+export function requiresRecordReload(status: number, code: string | null): boolean {
+  return status === 409 && (code === null || [
+    'RECORD_CONTEXT_MISMATCH', 'PUBLICATION_VERSION_MISMATCH', 'PUBLICATION_RECEIPT_MISMATCH', 'CLINICAL_RECORD_REQUEST_REFUSED',
+  ].includes(code))
+}

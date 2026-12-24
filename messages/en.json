@@ -5161,6 +5161,7 @@
     }
   },
   "recordEditor": {
+    "recordConflict": "The saved version could not be verified. Reload the saved record and review it again before making further changes or publishing.",
     "draftSavedAt": "Draft saved at {time}. It is not visible to the patient.",
     "draftRevision": "Draft · revision {revision}",
     "publishedRevision": "Published · revision {revision}",
@@ -5475,6 +5476,7 @@
     "showAll": "Show all conversations"
   },
   "doctorConsultation": {
+    "caseUnavailable": "This consultation is unavailable. Return to the workspace to check your assigned consultations.",
     "loadFailed": "The consultation could not be loaded. Go back to the workspace and open it again.",
     "notSet": "Not set",
     "loading": "Loading consultation details…",

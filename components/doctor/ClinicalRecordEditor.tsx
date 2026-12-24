@@ -7,26 +7,35 @@ import { useNavigationGuard } from 'nextjs-nav-guard'
 import SupportReference from '@/components/ui/SupportReference'
 import UnsavedChangesDialog from '@/components/ui/UnsavedChangesDialog'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
-import { ApiError, apiGet, apiPost, apiPut, completeDoctorConsultation, getApiErrorDetail, getApiErrorRequestId } from '@/lib/api'
+import { ApiError, apiGet, apiPost, apiPut, completeDoctorConsultation, getApiErrorCode, getApiErrorDetail, getApiErrorRequestId } from '@/lib/api'
 import { clinicalFields, contentOf, emptyRecord, matchesDraft, recordErrors, type ClinicalRecordState, type PublishedClinicalRecord, type RecordContent, type RecordProblem } from '@/lib/clinical-record'
 import { intlLocale } from '@/lib/intl-locale'
 import { publicationHref } from '@/lib/clinical-publications'
-import { confirmedDraft, confirmedPublication, readRecordState } from '@/lib/clinical-record-responses'
+import { confirmedDraft, confirmedPublication, readRecordState, requiresRecordReload } from '@/lib/clinical-record-responses'
 import type { RecordStage } from './CaseStatusLine'
+import { usePortalAction } from '@/lib/portal-action'
 import { isSaveChord } from '@/lib/doctor-queue'
 
-type Props = { consultationId: string; episodeId?: string | null; consultationStatus: string; onRefreshStatus: (expectFinished: boolean) => Promise<void>; onStage?: (stage: RecordStage) => void }
+type Props = {
+  consultationId: string
+  episodeId?: string | null
+  consultationStatus: string
+  onRefreshStatus: (expectFinished: boolean) => Promise<void>
+  closeIfInaccessible: (err: unknown) => boolean
+  onStage?: (stage: RecordStage) => void
+}
 const control = 'mt-2 w-full rounded-xl border border-theme bg-canvas px-4 py-3 text-ink focus:outline-none focus:ring-2 focus:ring-blue-500'
 /** Pause after the last keystroke before a draft is saved automatically. */
 const AUTOSAVE_DELAY_MS = 4000
 const secondary = 'rounded-xl border border-theme bg-surface px-4 py-3 font-semibold text-ink hover:bg-surface-subtle disabled:opacity-60'
 
-export default function ClinicalRecordEditor({ consultationId, episodeId, consultationStatus, onRefreshStatus, onStage }: Props) {
+export default function ClinicalRecordEditor({ consultationId, episodeId, consultationStatus, onRefreshStatus, closeIfInaccessible, onStage }: Props) {
   const t = useTranslations('recordEditor'), locale = useLocale(), timeLocale = intlLocale(locale)
   const problemText = (field: (typeof clinicalFields)[number], problem: RecordProblem | undefined) => !problem ? ''
     : problem === 'required' ? t('fieldRequired', { label: t(`fields.${field.message}.label`) })
       : t('fieldTooLong', { label: t(`fields.${field.message}.label`), max: field.max.toLocaleString(timeLocale) })
   const path = `/api/v1/doctor/workspace/${encodeURIComponent(consultationId)}/clinical-record`
+  const captureAction = usePortalAction()
   const [state, setState] = useState<ClinicalRecordState>({ draft: null, published: null })
   const [form, setForm] = useState<RecordContent>({ ...emptyRecord })
   const [amendment, setAmendment] = useState('')
@@ -66,13 +75,18 @@ export default function ClinicalRecordEditor({ consultationId, episodeId, consul
   // Reading the case status is independent of the confirmed clinical write.
   // A retry here must never publish or complete a second time.
   async function refreshStatus(expectFinished = ['ENDED', 'COMPLETED'].includes(consultationStatus)) {
+    const action = captureAction()
     setBusy('refresh')
     try { await onRefreshStatus(expectFinished); setRefreshError(null) }
-    catch (err) { setRefreshError({ expectFinished, requestId: getApiErrorRequestId(err) }) }
+    catch (err) {
+      if (!action.isCurrent() || closeIfInaccessible(err)) return
+      setRefreshError({ expectFinished, requestId: getApiErrorRequestId(err) })
+    }
     finally { setBusy(null) }
   }
   const refreshAfterReload = useEffectEvent(refreshStatus)
   const handleLoadError = useEffectEvent((err: unknown) => {
+    if (closeIfInaccessible(err)) return
     // A temporary outage must still allow an explicit save against the last known version.
     // Autosave and approval remain paused until the server confirms the new draft.
     if (!dirty || (err instanceof ApiError && err.status >= 400 && err.status < 500)) setUnavailable(true)
@@ -102,6 +116,17 @@ export default function ClinicalRecordEditor({ consultationId, episodeId, consul
     setDirty(true); setReviewedDraft(null); setNotice('')
   }
 
+  function handleWriteFailure(err: unknown, fallback: string) {
+    if (closeIfInaccessible(err)) return
+    const conflict = err instanceof ApiError && requiresRecordReload(err.status, getApiErrorCode(err))
+    if (conflict) {
+      setReviewedDraft(null)
+      setUnavailable(true)
+    }
+    setError(conflict ? t('recordConflict') : getApiErrorDetail(err) || fallback)
+    setErrorRequestId(getApiErrorRequestId(err))
+  }
+
   // Every save path shares the same in-flight lock and server version. Only a
   // manual save locks the fields. Autosave must preserve subsequent typing.
   async function save(automatic = false) {
@@ -114,6 +139,7 @@ export default function ClinicalRecordEditor({ consultationId, episodeId, consul
       setErrors(validation); setAmendmentError(reasonError)
     }
     if (Object.keys(validation).length || reasonError) return
+    const action = captureAction()
     saving.current = true
     setReviewedDraft(null)
     if (automatic) setAutosave({ state: 'saving' })
@@ -142,7 +168,7 @@ export default function ClinicalRecordEditor({ consultationId, episodeId, consul
       setAutosave({ state: 'saved', at: draft.updated_at })
     } catch (err) {
       setAutosave({ state: 'failed' }); setAutosaveStopped(true)
-      setError(getApiErrorDetail(err) || t('draftSaveFailed')); setErrorRequestId(getApiErrorRequestId(err))
+      if (action.isCurrent()) handleWriteFailure(err, t('draftSaveFailed'))
     } finally {
       saving.current = false
       if (!automatic) setBusy(null)
@@ -175,9 +201,11 @@ export default function ClinicalRecordEditor({ consultationId, episodeId, consul
     if (Object.keys(validation).length) { setError(t('completeFields')); return }
     if (saving.current || !canReview || !state.draft) { setError(t('saveThenReview')); return }
     if (!reviewed) { setError(t('confirmReview')); return }
+    const action = captureAction()
     setBusy('publish')
     try {
       const response = await apiPost<unknown>(`${path}/publish`, { record_id: state.draft.id, expected_version: state.draft.version, reviewed: true })
+      if (!action.isCurrent()) return
       const published = confirmedPublication(response, state.draft)
       if (!published) {
         setReviewedDraft(null); setUnavailable(true); setError(t('publicationMismatch'))
@@ -187,21 +215,26 @@ export default function ClinicalRecordEditor({ consultationId, episodeId, consul
       setForm(contentOf(published)); setAutosave({ state: 'idle' })
       setNotice(t('published'))
       await refreshStatus()
-    } catch (err) { setError(getApiErrorDetail(err) || t('publishUnconfirmed')); setErrorRequestId(getApiErrorRequestId(err)) }
+    } catch (err) { if (action.isCurrent()) handleWriteFailure(err, t('publishUnconfirmed')) }
     finally { setBusy(null) }
   }
 
   async function reconcile() {
+    const action = captureAction()
     setBusy('reconcile'); setError(''); setErrorRequestId(null)
     try {
       const result = await completeDoctorConsultation(consultationId)
+      if (!action.isCurrent()) return
       if (result?.consultation?.consultation_id !== consultationId || !['ENDED', 'COMPLETED'].includes(result.consultation.status)) {
         setError(t('completeFailed')); return
       }
       setNotice(t('completed'))
       await refreshStatus(true)
     }
-    catch (err) { setError(getApiErrorDetail(err) || t('completeFailed')); setErrorRequestId(getApiErrorRequestId(err)) }
+    catch (err) {
+      if (!action.isCurrent() || closeIfInaccessible(err)) return
+      setError(getApiErrorDetail(err) || t('completeFailed')); setErrorRequestId(getApiErrorRequestId(err))
+    }
     finally { setBusy(null) }
   }
 
