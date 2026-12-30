@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import ServicePanel from '@/components/branding/ServicePanel'
 import { CLIENT_MESSAGES, REFUSAL_CODES } from '@/lib/client-errors'
-import { ApiError, apiPost, getApiErrorCode } from '@/lib/api'
+import { ApiError, apiPost, getApiErrorCode, getApiErrorText } from '@/lib/api'
 import { usePatientResource } from '@/lib/use-patient-resource'
 import { createSupportedVideoConnection, VideoJoinFailure } from '@/lib/video-provider'
 import type { VideoConnection, VideoConnectionEvents, VideoState, VideoTile, VideoWarning } from '@/lib/video-connection'
@@ -47,7 +47,7 @@ export default function ConsultationVideoRoom({ role }: Props) {
 
 function VerifiedVideoRoom({ role, id, onDenied }: Props & { id: string; onDenied: () => void }) {
   const t = useTranslations('videoRoom'), dateLocale = useLocale().startsWith('de') ? 'de-DE' : []
-  const {data:consultation,loading,errorMessage:metadataError,retry} = usePatientResource<Consultation>(`/api/v1/consultations/${id}`)
+  const {data:consultation,loading,error:metadataError,errorStatus,retry} = usePatientResource<Consultation>(`/api/v1/consultations/${id}`)
   const [state, setState] = useState<VideoState | 'ready'>('ready')
   const [error, setError] = useState('')
   const clientText = useTranslations('clientErrors')
@@ -55,6 +55,11 @@ function VerifiedVideoRoom({ role, id, onDenied }: Props & { id: string; onDenie
   function localFailure(failure: unknown) {
     const code = getApiErrorCode(failure)
     if (code && Object.hasOwn(REFUSAL_CODES, code)) return clientText(REFUSAL_CODES[code])
+    // The existing disabled development service has no structured refusal code.
+    if (failure instanceof ApiError && failure.status === 503 &&
+        getApiErrorText(failure) === 'Live video is not enabled in this development environment. Your appointment remains saved.') {
+      return t('videoDisabled')
+    }
     if (failure instanceof Error && Object.hasOwn(CLIENT_MESSAGES, failure.message)) return clientText(CLIENT_MESSAGES[failure.message])
     return null
   }
@@ -176,6 +181,15 @@ function VerifiedVideoRoom({ role, id, onDenied }: Props & { id: string; onDenie
     } catch (failure) { setError(localFailure(failure) || t('endFailed')) }
     finally { setEnding(false) }
   }
+  if (metadataError && !consultation) {
+    const denied = errorStatus !== null && [401, 403, 404, 410].includes(errorStatus)
+    return <ServicePanel titleId="video-room-title" busy={loading} className="consultation-room">
+      <h1 id="video-room-title">{t('title')}</h1>
+      <p role="alert">{t(errorStatus === 404 ? 'notFound' : denied ? 'accessLost' : 'checkFailed')}</p>
+      {denied ? <Link className="clinical-action" href={`/${role}/appointments`}>{t('backToAppointments')}</Link>
+        : <button className="clinical-action" disabled={loading} onClick={retry}>{t('retryCheck')}</button>}
+    </ServicePanel>
+  }
   const connected = state === 'connected' || state === 'reconnecting'
   const closedByServer = ['ENDED','CANCELLED','COMPLETED'].includes(consultation?.status || '')
   const canJoin = Boolean(consultation && !ended && !closedByServer)
@@ -189,7 +203,7 @@ function VerifiedVideoRoom({ role, id, onDenied }: Props & { id: string; onDenie
     <div className='consultation-context'><div><span>{role==='doctor'?t('patient'):t('clinician')}</span><strong>{otherName}</strong></div><div><span>{t('appointment')}</span><strong>{consultation?.scheduled_at?new Date(consultation.scheduled_at).toLocaleString(dateLocale, {dateStyle:'medium',timeStyle:'short'}):t('timeAtJoin')}</strong></div><div><span>{t('participants')}</span><strong>{connected?t('connectedCount', { count: others + 1 }):t('waitingToJoin')}</strong></div></div>
     <p className='consultation-live-status' role='status' aria-live='polite'>{loading?t('verifyingAppointment'):state==='connecting'?t('connectingDevices'):state==='reconnecting'?t('interrupted'):state==='connected'&&warning?t(warning):state==='connected'?(others?t('connectedPresent'):t('connectedWaiting')):notice||(closedByServer?t('closed'):t('readyToJoin'))}</p>
     {role==='patient'&&!connected&&checkIn&&(checkIn.checked_in_at||checkIn.opens_at)&&<p className='consultation-checkin' role='status'>{checkIn.checked_in_at?t('checkedIn',{time:new Date(checkIn.checked_in_at).toLocaleTimeString(dateLocale,{hour:'2-digit',minute:'2-digit'})}):t('checkInOpens',{time:new Date(checkIn.opens_at!).toLocaleTimeString(dateLocale,{hour:'2-digit',minute:'2-digit'})})}</p>}
-    {(error || metadataError)&&<div role='alert' className='consultation-error'>{error || metadataError}{!consultation&&metadataError&&<button className='clinical-action' onClick={retry}>{t('retryCheck')}</button>}</div>}
+    {error&&<div role='alert' className='consultation-error'>{error}</div>}
     <div className='consultation-video-grid' aria-label={t('participantsLabel')}>
       <MediaTile tile={localTile} connection={activeConnection} local name={t('you')} camera={camera}/>
       {remoteTiles.length?remoteTiles.map(tile=><MediaTile key={tile.id} tile={tile} connection={activeConnection} local={false} name={otherName}/>):<MediaTile connection={activeConnection} local={false} name={otherName}/>}

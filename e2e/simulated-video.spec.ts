@@ -172,6 +172,37 @@ for (const role of ['doctor', 'patient'] as const) {
     expect(foreign).toEqual([])
   })
 
+  test(role + ' appointment check keeps unknown errors private and supports recovery', async ({ context, page, baseURL }) => {
+    await context.addCookies([{ name: 'qarevo_locale', value: language, url: baseURL! }])
+    const state = await prepare(context, role)
+    const panel = page.locator('.consultation-room')
+    const joinButton = panel.getByRole('button', { name: copy.join, exact: true })
+    let refusal = 503
+    await page.route('**/api/v1/consultations/' + consultationId, route => refusal
+      ? route.fulfill({ status: refusal, json: { detail: 'Synthetic partner debug detail' } })
+      : route.fallback())
+    await page.goto(path)
+    await expect(panel.getByRole('alert')).toHaveText(copy.checkFailed)
+    await expect(panel).not.toContainText(copy.readyToJoin)
+    await expect(joinButton).toHaveCount(0)
+    refusal = 0
+    await panel.getByRole('button', { name: copy.retryCheck }).click()
+    await expect(joinButton).toBeVisible()
+    await page.route('**/video-session/join', route => route.fulfill({
+      status: 503,
+      json: { detail: 'Live video is not enabled in this development environment. Your appointment remains saved.' },
+    }))
+    await joinButton.click()
+    await expect(panel.getByRole('alert')).toHaveText(copy.videoDisabled)
+    refusal = 404
+    await page.reload()
+    await expect(panel.getByRole('alert')).toHaveText(copy.notFound)
+    await expect(panel.getByRole('link', { name: copy.backToAppointments })).toHaveAttribute('href', '/' + role + '/appointments')
+    await expect(joinButton).toHaveCount(0)
+    await expect(page.locator('body')).not.toContainText('Synthetic partner debug detail')
+    expect(state.signals).toEqual([])
+  })
+
   test(role + ' provider detail remains private and a failed join can be retried', async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: 'qarevo_locale', value: language, url: baseURL! }])
     const state = await prepare(context, role)
