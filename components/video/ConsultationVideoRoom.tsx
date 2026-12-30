@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { apiPost, getApiErrorDetail } from '@/lib/api'
+import ServicePanel from '@/components/branding/ServicePanel'
+import { CLIENT_MESSAGES, REFUSAL_CODES } from '@/lib/client-errors'
+import { ApiError, apiPost, getApiErrorCode } from '@/lib/api'
 import { usePatientResource } from '@/lib/use-patient-resource'
 import { createSupportedVideoConnection, VideoJoinFailure } from '@/lib/video-provider'
-import type { VideoConnection, VideoState, VideoTile } from '@/lib/video-connection'
+import type { VideoConnection, VideoConnectionEvents, VideoState, VideoTile, VideoWarning } from '@/lib/video-connection'
 import FeatureAvailability from '@/components/ui/FeatureAvailability'
 import '@/components/doctor/doctor-clinical.css'
 import './consultation-room.css'
@@ -27,6 +29,7 @@ function MediaTile({ tile, connection, local, name, camera }: { tile?: VideoTile
 
 export default function ConsultationVideoRoom({ role }: Props) {
   const t = useTranslations('videoRoom')
+  const [deniedId, setDeniedId] = useState<string | null>(null)
   const params = useSearchParams()
   const id = params.get('consultationId')
   const validId = Boolean(id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))
@@ -34,14 +37,27 @@ export default function ConsultationVideoRoom({ role }: Props) {
     { href: `/${role}/appointments`, label: t('viewAppointments') },
     ...(role === 'patient' ? [{ href: '/patient/video-consultation/device-check', label: t('checkDevices') }] : []),
   ]} />
-  return <VerifiedVideoRoom key={id} role={role} id={id}/>
+  if (deniedId === id) return <ServicePanel titleId="video-room-title" busy={false} className="consultation-room">
+    <h1 id="video-room-title">{t('title')}</h1>
+    <p role="alert">{t('accessLost')}</p>
+    <Link className="clinical-action" href={`/${role}/appointments`}>{t('backToAppointments')}</Link>
+  </ServicePanel>
+  return <VerifiedVideoRoom key={id} role={role} id={id} onDenied={() => setDeniedId(id)}/>
 }
 
-function VerifiedVideoRoom({ role, id }: Props & { id: string }) {
+function VerifiedVideoRoom({ role, id, onDenied }: Props & { id: string; onDenied: () => void }) {
   const t = useTranslations('videoRoom'), dateLocale = useLocale().startsWith('de') ? 'de-DE' : []
   const {data:consultation,loading,errorMessage:metadataError,retry} = usePatientResource<Consultation>(`/api/v1/consultations/${id}`)
   const [state, setState] = useState<VideoState | 'ready'>('ready')
   const [error, setError] = useState('')
+  const clientText = useTranslations('clientErrors')
+  const [warning, setWarning] = useState<VideoWarning | null>(null)
+  function localFailure(failure: unknown) {
+    const code = getApiErrorCode(failure)
+    if (code && Object.hasOwn(REFUSAL_CODES, code)) return clientText(REFUSAL_CODES[code])
+    if (failure instanceof Error && Object.hasOwn(CLIENT_MESSAGES, failure.message)) return clientText(CLIENT_MESSAGES[failure.message])
+    return null
+  }
   const [notice, setNotice] = useState('')
   const [tiles, setTiles] = useState<VideoTile[]>([])
   const [others, setOthers] = useState(0)
@@ -90,7 +106,7 @@ function VerifiedVideoRoom({ role, id }: Props & { id: string }) {
     if (!consultation || busy.current || !audio.current || ended) return
     busy.current = true
     const version = ++attempt.current
-    setState('connecting'); setError(''); setNotice(''); setTiles([]); setOthers(0)
+    setState('connecting'); setWarning(null); setError(''); setNotice(''); setTiles([]); setOthers(0)
     try {
       await connection.current?.stop()
       // Only an explicit join starts these tasks. The join payload names the provider,
@@ -98,12 +114,26 @@ function VerifiedVideoRoom({ role, id }: Props & { id: string }) {
       const payload = await apiPost<unknown>(`/api/v1/consultations/${id}/video-session/join`, {})
       if (version !== attempt.current) return
       const current = () => version === attempt.current
-      const callbacks = {
-        state(next: VideoState, message?: string) { if (current()) { setState(next); if (message) setNotice(message) } },
+      const callbacks: VideoConnectionEvents = {
+        simulationLabel: t('simulationLabel'),
+        state(next, reason) {
+          if (!current()) return
+          setState(next)
+          if (next === 'closed') {
+            setTiles([]); setOthers(0); setCamera(false); setActiveConnection(null)
+            if (reason === 'accessLost') { onDenied(); return }
+            if (reason === 'roomEnded') setEnded(true)
+            setNotice(t(reason === 'roomEnded' ? 'roomEnded' : 'connectionClosed'))
+          }
+        },
         tile(tile: VideoTile) { if (current()) setTiles(items => [...items.filter(item => item.id !== tile.id), tile]) },
         removeTile(tileId: number) { if (current()) setTiles(items => items.filter(item => item.id !== tileId)) },
-        participants(count: number) { if (current()) setOthers(count) },
-        warning(message: string) { if (current()) setNotice(message) },
+        participants(count) {
+          if (!current()) return
+          setOthers(count)
+          setWarning(previous => previous === 'presenceDelayed' ? null : previous)
+        },
+        warning(reason) { if (current()) setWarning(reason) },
       }
       // The shared boundary validates the response before either lazy media client loads.
       const room = await createSupportedVideoConnection(payload, audio.current, callbacks)
@@ -115,9 +145,10 @@ function VerifiedVideoRoom({ role, id }: Props & { id: string }) {
     } catch (failure) {
       if (version === attempt.current) {
         setState('closed')
+        if (failure instanceof ApiError && [401, 403, 404, 410].includes(failure.status)) { onDenied(); return }
         setError(failure instanceof VideoJoinFailure
           ? t(failure.code === 'UNSUPPORTED_PROVIDER' ? 'unsupportedProvider' : 'invalidJoinResponse')
-          : getApiErrorDetail(failure) || (failure instanceof Error && failure.name === 'NotAllowedError'
+          : localFailure(failure) || (failure instanceof Error && failure.name === 'NotAllowedError'
             ? t('micDenied') : t('connectFailed')))
       }
     } finally { if (version === attempt.current) busy.current = false }
@@ -130,7 +161,7 @@ function VerifiedVideoRoom({ role, id }: Props & { id: string }) {
   }
   async function toggleCamera() {
     if (cameraBusy) return
-    setCameraBusy(true); setError('')
+    setCameraBusy(true); setWarning(null); setError('')
     try { setCamera(Boolean(await connection.current?.setCamera(!camera))) }
     catch { setError(t('cameraFailed')) }
     finally { setCameraBusy(false) }
@@ -142,7 +173,7 @@ function VerifiedVideoRoom({ role, id }: Props & { id: string }) {
       await apiPost(`/api/v1/consultations/${id}/video-session/end`, { consultation_id: id })
       await leave(); setConfirmEnd(false); setEnded(true)
       setNotice(t('endedDoctor'))
-    } catch (failure) { setError(getApiErrorDetail(failure) || t('endFailed')) }
+    } catch (failure) { setError(localFailure(failure) || t('endFailed')) }
     finally { setEnding(false) }
   }
   const connected = state === 'connected' || state === 'reconnecting'
@@ -152,11 +183,11 @@ function VerifiedVideoRoom({ role, id }: Props & { id: string }) {
   const localTile=tiles.find(tile=>tile.local)
   const remoteTiles=tiles.filter(tile=>!tile.local)
   const status = loading ? t('statusVerifying') : ended || closedByServer ? t('statusEnded') : state === 'connecting' ? t('statusConnecting') : state === 'reconnecting' ? t('statusReconnecting') : connected ? t('statusConnected') : t('statusNotConnected')
-  return <section className='consultation-room' aria-labelledby='video-room-title' aria-busy={loading}>
+  return <ServicePanel className='consultation-room' titleId='video-room-title' busy={loading}>
     <header className='consultation-room-header'><div><p className='consultation-eyebrow'>{t('eyebrow')}</p><h1 id='video-room-title'>{t('title')}</h1><p className='consultation-room-subtitle'>{t('privacyNote')}</p></div><span className='consultation-connection-status' data-connected={connected}>{status}</span></header>
     <audio ref={audio} autoPlay/>
     <div className='consultation-context'><div><span>{role==='doctor'?t('patient'):t('clinician')}</span><strong>{otherName}</strong></div><div><span>{t('appointment')}</span><strong>{consultation?.scheduled_at?new Date(consultation.scheduled_at).toLocaleString(dateLocale, {dateStyle:'medium',timeStyle:'short'}):t('timeAtJoin')}</strong></div><div><span>{t('participants')}</span><strong>{connected?t('connectedCount', { count: others + 1 }):t('waitingToJoin')}</strong></div></div>
-    <p className='consultation-live-status' role='status' aria-live='polite'>{loading?t('verifyingAppointment'):state==='connecting'?t('connectingDevices'):state==='reconnecting'?t('interrupted'):state==='connected'?(others?t('connectedPresent'):t('connectedWaiting')):notice||(closedByServer?t('closed'):t('readyToJoin'))}</p>
+    <p className='consultation-live-status' role='status' aria-live='polite'>{loading?t('verifyingAppointment'):state==='connecting'?t('connectingDevices'):state==='reconnecting'?t('interrupted'):state==='connected'&&warning?t(warning):state==='connected'?(others?t('connectedPresent'):t('connectedWaiting')):notice||(closedByServer?t('closed'):t('readyToJoin'))}</p>
     {role==='patient'&&!connected&&checkIn&&(checkIn.checked_in_at||checkIn.opens_at)&&<p className='consultation-checkin' role='status'>{checkIn.checked_in_at?t('checkedIn',{time:new Date(checkIn.checked_in_at).toLocaleTimeString(dateLocale,{hour:'2-digit',minute:'2-digit'})}):t('checkInOpens',{time:new Date(checkIn.opens_at!).toLocaleTimeString(dateLocale,{hour:'2-digit',minute:'2-digit'})})}</p>}
     {(error || metadataError)&&<div role='alert' className='consultation-error'>{error || metadataError}{!consultation&&metadataError&&<button className='clinical-action' onClick={retry}>{t('retryCheck')}</button>}</div>}
     <div className='consultation-video-grid' aria-label={t('participantsLabel')}>
@@ -170,5 +201,5 @@ function VerifiedVideoRoom({ role, id }: Props & { id: string }) {
     </div>}
     <dialog ref={endDialog} className='consultation-end-dialog' aria-labelledby='end-call-title' onCancel={()=>setConfirmEnd(false)}><h2 id='end-call-title'>{t('confirmTitle')}</h2><p>{t('confirmText')}</p><div className='clinical-actions'><button className='clinical-action' disabled={ending} onClick={()=>setConfirmEnd(false)}>{t('keepOpen')}</button><button className='clinical-action clinical-action--danger' disabled={ending} onClick={endCall}>{ending?t('ending'):t('confirmEnd')}</button></div></dialog>
     <footer className='consultation-room-footer'><Link className='clinical-action' href={`/${role}/appointments`}>{t('backToAppointments')}</Link>{role==='doctor'&&<Link className='clinical-action' href={`/doctor/workspace/${id}`}>{t('openWorkspace')}</Link>}{role==='doctor'&&consultation?.episode_id&&<Link className='clinical-action clinical-action--ai' href={`/doctor/episodes/${consultation.episode_id}`}>{t('viewDraft')}</Link>}</footer>
-  </section>
+  </ServicePanel>
 }

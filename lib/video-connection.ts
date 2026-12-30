@@ -3,12 +3,15 @@ import type { ChimeJoinResponse } from './chime'
 
 export type VideoState = 'connecting' | 'connected' | 'reconnecting' | 'closed'
 export type VideoTile = { id: number; local: boolean; active: boolean }
+export type VideoExit = 'roomEnded' | 'connectionClosed' | 'accessLost'
+export type VideoWarning = 'cameraFailed' | 'presenceDelayed'
 export type VideoConnectionEvents = {
-  state: (state: VideoState, message?: string) => void
+  simulationLabel: string
+  state: (state: VideoState, reason?: VideoExit) => void
   tile: (tile: VideoTile) => void
   removeTile: (id: number) => void
   participants: (count: number) => void
-  warning: (message: string) => void
+  warning: (reason: VideoWarning) => void
 }
 
 /** Credentials live only in this connection; never persist or log the payload. */
@@ -33,7 +36,7 @@ export async function createVideoConnection(
     audioVideoDidStop(status) {
       if (closed) return
       const message = status.statusCode() === sdk.MeetingSessionStatusCode.MeetingEnded
-        ? 'The video room has ended.' : 'The connection closed. You can try joining again.'
+        ? 'roomEnded' : 'connectionClosed'
       events.state('closed', message)
       void stop()
     },
@@ -101,7 +104,7 @@ export async function createVideoConnection(
         if (closed) { await releaseInputs(); return }
         if (enableCamera) {
           try { await setCamera(true) }
-          catch { events.warning('Camera access failed. Audio can continue; check browser permissions to enable your camera.') }
+          catch { events.warning('cameraFailed') }
         }
         if (!closed) av.start()
         return camera

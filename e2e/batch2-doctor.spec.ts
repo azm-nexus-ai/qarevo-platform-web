@@ -93,7 +93,7 @@ test('video joins once during pending handshake and failures expose a genuine re
   await expect(page.getByRole('button',{name:'Join consultation',exact:true})).toHaveCount(0)
   await expect(page.getByRole('button',{name:'Leave call',exact:true})).toBeVisible()
   state.hold=false;state.release()
-  await expect(page.getByRole('alert').filter({hasText:'Synthetic video provider unavailable'})).toBeVisible()
+  await expect(page.getByRole('alert').filter({hasText:'The call could not connect.'})).toBeVisible()
   await expect(page.getByRole('button',{name:'Join consultation',exact:true})).toBeEnabled()
   expect(state.joins).toBe(1)
 })

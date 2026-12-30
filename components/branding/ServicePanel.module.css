@@ -1,0 +1,21 @@
+/* Host-owned white-label interface. Inherit the active portal theme, including live changes. */
+.panel {
+  --service-surface: var(--surface);
+  --service-text: var(--text);
+  --service-muted: var(--text-secondary);
+  --service-border: var(--border);
+  --service-font-body: var(--font-body);
+  --service-focus-ring: var(--focus-ring);
+  --service-radius: var(--radius-xl);
+  --service-accent: var(--primary);
+  min-width: 0;
+  background: var(--service-surface);
+  color: var(--service-text);
+  border: 1px solid var(--service-border);
+  border-radius: var(--service-radius);
+  font-family: var(--service-font-body);
+}
+
+.panel :focus-visible {
+  outline-color: var(--service-focus-ring);
+}

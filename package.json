@@ -46,6 +46,7 @@
   },
   "pnpm": {
     "overrides": {
+      "amazon-chime-sdk-js>ua-parser-js": "1.0.42",
       "fast-xml-parser": "5.12.1",
       "browserslist": "4.28.7",
       "source-map-js": "1.2.2",

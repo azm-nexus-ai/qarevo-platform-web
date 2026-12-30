@@ -139,3 +139,74 @@ for (const role of ['doctor', 'patient'] as const) test(`${role}: legacy API res
   await page.getByRole('button', { name: en.videoRoom.leave, exact: true }).click()
   await expect.poll(() => state.signals).toEqual(['CONNECTED', 'DISCONNECTED'])
 })
+
+for (const role of ['doctor', 'patient'] as const) {
+  const language = role === 'doctor' ? 'de' : 'en'
+  const theme = language === 'de' ? 'dark' : 'light'
+  const copy = (language === 'de' ? de : en).videoRoom
+  const path = '/' + role + '/video-consultation' + (role === 'patient' ? '/live' : '') + '?consultationId=' + consultationId
+  test(role + ' portal presentation stays local through a provider end', async ({ context, page, baseURL }) => {
+    await context.addCookies([{ name: 'qarevo_locale', value: language, url: baseURL! }])
+    await presetTheme(context, theme)
+    await page.setViewportSize({ width: 320, height: 900 })
+    const state = await prepare(context, role)
+    state.joinPayload = { ...join, branding: { logo: 'https://untrusted.invalid/logo', text: 'External identity', color: 'magenta' } }
+    const foreign: string[] = []
+    page.on('request', request => { if (new URL(request.url()).hostname === 'untrusted.invalid') foreign.push(request.url()) })
+    state.ended = true
+    await page.goto(path)
+    const panel = page.locator('.consultation-room')
+    await panel.getByRole('button', { name: copy.join, exact: true }).click()
+    await expect(panel.getByRole('status').filter({ hasText: copy.roomEnded })).toBeVisible()
+    await expect(panel.getByRole('button', { name: copy.join, exact: true })).toHaveCount(0)
+    await expect(panel.locator('video')).toHaveCount(0)
+    await expect(panel).not.toContainText('External identity')
+    expect(await panel.evaluate(el => {
+      const css = getComputedStyle(el)
+      return ['surface', 'text', 'border', 'font-body', 'focus-ring'].every(key => {
+        const value = css.getPropertyValue('--' + key).trim()
+        return value && value === css.getPropertyValue('--service-' + key).trim()
+      }) && document.documentElement.scrollWidth <= innerWidth
+    })).toBe(true)
+    await expectNoSeriousA11yIssues(page, theme)
+    expect(foreign).toEqual([])
+  })
+
+  test(role + ' provider detail remains private and a failed join can be retried', async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: 'qarevo_locale', value: language, url: baseURL! }])
+    const state = await prepare(context, role)
+    state.joinRefusal = { error_code: 'UNRECOGNIZED', message: 'Synthetic partner debug detail' }
+    await page.goto(path)
+    const panel = page.locator('.consultation-room')
+    const joinButton = panel.getByRole('button', { name: copy.join, exact: true })
+    await joinButton.click()
+    await expect(panel.getByRole('alert')).toHaveText(copy.connectFailed)
+    await expect(page.locator('body')).not.toContainText('Synthetic partner debug detail')
+    expect(state.signals).toEqual([])
+    state.joinRefusal = null
+    await joinButton.click()
+    await expect(panel.getByText(copy.statusConnected, { exact: true })).toBeVisible()
+    expect(state.signals).toEqual(['CONNECTED'])
+  })
+}
+
+test('presence recovery stops on withdrawal and removes participant details', async ({ context, page }) => {
+  const state = await prepare(context, 'doctor')
+  let reads = 0
+  await page.route('**/video/simulated/presence', route => route.fulfill({
+    status: ++reads === 1 ? 503 : 403, json: { detail: 'Synthetic partner debug detail' },
+  }))
+  await page.goto('/doctor/video-consultation?consultationId=' + consultationId)
+  const room = page.locator('.consultation-room')
+  await room.getByRole('button', { name: en.videoRoom.join, exact: true }).click()
+  await expect(room.getByText(en.videoRoom.presenceDelayed)).toBeVisible()
+  await expect(room.getByRole('alert')).toHaveText(en.videoRoom.accessLost, { timeout: 10000 })
+  await expect(room).not.toContainText('Synthetic Patient')
+  await expect(room).not.toContainText('Synthetic partner debug detail')
+  await expect(room.locator('video, audio, button')).toHaveCount(0)
+  await expect(room.getByRole('link')).toHaveAttribute('href', '/doctor/appointments')
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await page.waitForTimeout(3300)
+  expect(reads).toBe(2)
+  expect(state.signals).toEqual(['CONNECTED'])
+})
