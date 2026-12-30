@@ -13,6 +13,7 @@ import HoverBtn from '@/components/buttons/HoverBtn'
 import { ProfileSetupLogo } from '@/components/branding/ProfileSetupBrandAssets'
 import { getApiErrorDetail } from '@/lib/api'
 import { hydrateAccountDraft } from '@/lib/hydrate-account-draft'
+import { useAccountDraftSave } from '@/lib/use-account-draft-save'
 import { getOnboarding, saveHealthHistory } from '@/lib/patient-onboarding'
 import { ValidationSummary, focusValidation } from '@/components/ui/ValidationFeedback'
 import { createAccountDraftStorage } from '@/lib/account-storage'
@@ -323,8 +324,6 @@ export default function MedicalHistoryAllergiesPage() {
   const [draftStorage] = useState(createAccountDraftStorage)
   const [draftReady, setDraftReady] = useState(false)
   const [form, setForm] = useState<HealthProfileForm>(INITIAL_FORM)
-  const [savedTick, setSavedTick] = useState(false)
-  const [saveMessage, setSaveMessage] = useState(t('draftAutosaves'))
   const [submitting, setSubmitting] = useState(false)
   const [continueHover, setContinueHover] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -345,24 +344,9 @@ export default function MedicalHistoryAllergiesPage() {
   error => setSubmitError(getApiErrorDetail(error) || t('loadFailed')),
   () => setDraftReady(true)), [draftStorage, t])
 
-  useEffect(() => {
-    if (!draftReady) return
-    const timer = window.setTimeout(() => {
-      try {
-        draftStorage.setItem(STORAGE_KEY, JSON.stringify(form))
-        setSavedTick(true)
-        setSaveMessage(t('draftSaved'))
-        window.setTimeout(() => {
-          setSavedTick(false)
-          setSaveMessage(t('draftAutosaves'))
-        }, 1400)
-      } catch {
-        setSaveMessage(t('autosaveFailed'))
-      }
-    }, 320)
-
-    return () => window.clearTimeout(timer)
-  }, [form, draftStorage, draftReady, t])
+  const draftStatus = useAccountDraftSave(draftStorage, STORAGE_KEY, form, draftReady)
+  const savedTick = draftStatus === 'draftSaved'
+  const saveMessage = t(draftStatus)
 
   const errors: HealthProfileErrors = useMemo(() => validateForm(form, key => t(key)), [form, t])
 

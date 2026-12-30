@@ -169,6 +169,33 @@ test('own draft survives refresh without trusting legacy patient data', async ({
   expect(await page.evaluate(() => localStorage.getItem('qarevo_booking_state'))).toBeNull()
 })
 
+for (const [step, selector] of [
+  ['personal-information', '#fullName'],
+  ['contact-information', '#emergencyName'],
+  ['medical-history-allergies', 'textarea'],
+]) {
+  test(`only the current profile draft is marked saved on ${step}`, async ({ page }) => {
+    await page.clock.install()
+    await signIn(page, alpha)
+    if (step !== 'personal-information') await page.goto('/auth/profile-setup/' + step)
+    if (step === 'medical-history-allergies') await page.getByRole('button', { name: 'Other', exact: true }).first().click()
+    const field = page.locator(selector).first()
+    const saved = page.getByText('Draft saved in this tab', { exact: true })
+    await expect(field).toBeEditable()
+    await page.clock.pauseAt(new Date(Date.now() + 30_000))
+    await field.fill('Synthetic First')
+    await page.clock.runFor(400)
+    await expect(saved).toBeVisible()
+    await field.fill('Synthetic Second')
+    await expect(saved).toBeHidden()
+    await page.clock.runFor(400)
+    await expect(saved).toBeVisible()
+    await page.clock.resume()
+    await page.reload()
+    await expect(field).toHaveValue('Synthetic Second')
+  })
+}
+
 test('account switch in another tab removes the old view and never restores its draft', async ({ page, context }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))

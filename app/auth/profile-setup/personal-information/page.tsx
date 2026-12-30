@@ -11,6 +11,7 @@ import Ico from '@/components/ui/Ico'
 import { ProfileSetupLogo } from '@/components/branding/ProfileSetupBrandAssets'
 import { getApiErrorDetail, getPatientSettings, updateProfile } from '@/lib/api'
 import { hydrateAccountDraft } from '@/lib/hydrate-account-draft'
+import { useAccountDraftSave } from '@/lib/use-account-draft-save'
 import { ValidationSummary, focusValidation } from '@/components/ui/ValidationFeedback'
 import { createAccountDraftStorage } from '@/lib/account-storage'
 import OnboardingDeck3D from '@/components/brand/OnboardingDeck3D'
@@ -221,9 +222,7 @@ export default function PersonalInformationPage() {
   const [draftStorage] = useState(createAccountDraftStorage)
   const [draftReady, setDraftReady] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [savedTick, setSavedTick] = useState(false)
   const [continueHover, setContinueHover] = useState(false)
-  const [saveMessage, setSaveMessage] = useState(t('draftAutosaves'))
   const [submitError, setSubmitError] = useState('')
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [form, setForm] = useState<PersonalInfoForm>(INITIAL_FORM)
@@ -242,24 +241,9 @@ export default function PersonalInformationPage() {
   error => setSubmitError(getApiErrorDetail(error) || t('loadFailed')),
   () => setDraftReady(true)), [draftStorage, t])
 
-  useEffect(() => {
-    if (!draftReady) return
-    const id = window.setTimeout(() => {
-      try {
-        draftStorage.setItem(STORAGE_KEY, JSON.stringify(form))
-        setSavedTick(true)
-        setSaveMessage(t('draftSaved'))
-        window.setTimeout(() => {
-          setSavedTick(false)
-          setSaveMessage(t('draftAutosaves'))
-        }, 1400)
-      } catch {
-        setSaveMessage(t('autosaveFailed'))
-      }
-    }, 320)
-
-    return () => window.clearTimeout(id)
-  }, [form, draftStorage, draftReady, t])
+  const draftStatus = useAccountDraftSave(draftStorage, STORAGE_KEY, form, draftReady)
+  const savedTick = draftStatus === 'draftSaved'
+  const saveMessage = t(draftStatus)
 
   const canContinue = draftReady && !submitting
 
