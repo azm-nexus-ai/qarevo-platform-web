@@ -10,13 +10,17 @@ const subscribeAccount = (changed: () => void) => {
   return () => { window.removeEventListener(ACCOUNT_CHANGED, changed); window.removeEventListener('storage', changed) }
 }
 
+export function useAccountScope() {
+  return useSyncExternalStore(subscribeAccount, readAccountScope, () => null)
+}
+
 type RefreshOptions = { refreshOnFocus?: boolean; refreshIntervalMs?: number; abortOnCleanup?: boolean; readOnlyPostBody?: Readonly<Record<string, string | number | boolean | null>> }
 
 // Account/path/policy changes hide prior data during render. Refreshes retain the
 // same account's read-only data until the new response arrives; nothing is cached
 // outside component memory. Background reads never renew session activity.
 export function usePatientResource<T>(path: string | null, missingIsEmpty = false, options: RefreshOptions = {}) {
-  const scope = useSyncExternalStore(subscribeAccount, readAccountScope, () => null)
+  const scope = useAccountScope()
   const [attempt, setAttempt] = useState(0)
   // Stable serialized body is part of the in-memory read identity. Query/page
   // changes hide prior results during render and abort the obsolete request.

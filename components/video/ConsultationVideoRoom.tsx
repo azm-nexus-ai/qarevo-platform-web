@@ -1,13 +1,14 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import ServicePanel from '@/components/branding/ServicePanel'
 import { CLIENT_MESSAGES, REFUSAL_CODES } from '@/lib/client-errors'
 import { ApiError, apiPost, getApiErrorCode, getApiErrorText } from '@/lib/api'
-import { usePatientResource } from '@/lib/use-patient-resource'
+import { useAccountScope, usePatientResource } from '@/lib/use-patient-resource'
 import { createSupportedVideoConnection, VideoJoinFailure } from '@/lib/video-provider'
 import type { VideoConnection, VideoConnectionEvents, VideoState, VideoTile, VideoWarning } from '@/lib/video-connection'
 import FeatureAvailability from '@/components/ui/FeatureAvailability'
@@ -29,25 +30,52 @@ function MediaTile({ tile, connection, local, name, camera }: { tile?: VideoTile
 
 export default function ConsultationVideoRoom({ role }: Props) {
   const t = useTranslations('videoRoom')
+  const scope = useAccountScope()
   const [deniedId, setDeniedId] = useState<string | null>(null)
+  const [suspended, setSuspended] = useState(false)
+  const [restores, setRestores] = useState(0)
+  useEffect(() => {
+    // Drop private content and media before a history snapshot can be frozen.
+    const hide = (event: PageTransitionEvent) => {
+      if (event.persisted) flushSync(() => setSuspended(true))
+    }
+    const show = (event: PageTransitionEvent) => {
+      if (!event.persisted) return
+      setRestores(count => count + 1)
+      setSuspended(false)
+    }
+    window.addEventListener('pagehide', hide)
+    window.addEventListener('pageshow', show)
+    return () => {
+      window.removeEventListener('pagehide', hide)
+      window.removeEventListener('pageshow', show)
+    }
+  }, [])
   const params = useSearchParams()
   const id = params.get('consultationId')
   const validId = Boolean(id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))
+  if (suspended) return null
   if (!validId || !id) return <FeatureAvailability title={t('selectAppointment')} description={t('selectAppointmentText')} actions={[
     { href: `/${role}/appointments`, label: t('viewAppointments') },
     ...(role === 'patient' ? [{ href: '/patient/video-consultation/device-check', label: t('checkDevices') }] : []),
   ]} />
-  if (deniedId === id) return <ServicePanel titleId="video-room-title" busy={false} className="consultation-room">
+  if (!scope) return null
+  const roomKey = JSON.stringify([scope, role, id])
+  if (deniedId === roomKey) return <ServicePanel titleId="video-room-title" busy={false} className="consultation-room">
     <h1 id="video-room-title">{t('title')}</h1>
     <p role="alert">{t('accessLost')}</p>
     <Link className="clinical-action" href={`/${role}/appointments`}>{t('backToAppointments')}</Link>
   </ServicePanel>
-  return <VerifiedVideoRoom key={id} role={role} id={id} onDenied={() => setDeniedId(id)}/>
+  return <VerifiedVideoRoom key={roomKey + restores} role={role} id={id} restored={restores > 0} onDenied={() => setDeniedId(roomKey)}/>
 }
 
-function VerifiedVideoRoom({ role, id, onDenied }: Props & { id: string; onDenied: () => void }) {
+function VerifiedVideoRoom({ role, id, restored, onDenied }: Props & { id: string; restored: boolean; onDenied: () => void }) {
   const t = useTranslations('videoRoom'), dateLocale = useLocale().startsWith('de') ? 'de-DE' : []
-  const {data:consultation,loading,error:metadataError,errorStatus,retry} = usePatientResource<Consultation>(`/api/v1/consultations/${id}`)
+  const {data, loading, error:metadataError, errorStatus, retry} = usePatientResource<Consultation>(
+    `/api/v1/consultations/${id}`, false, { abortOnCleanup: true }
+  )
+  const consultation = data?.consultation_id === id ? data : null
+  const mismatched = !loading && !metadataError && !consultation
   const [state, setState] = useState<VideoState | 'ready'>('ready')
   const [error, setError] = useState('')
   const clientText = useTranslations('clientErrors')
@@ -68,7 +96,7 @@ function VerifiedVideoRoom({ role, id, onDenied }: Props & { id: string; onDenie
   const [others, setOthers] = useState(0)
   const [microphone, setMicrophone] = useState(true)
   const [camera, setCamera] = useState(false)
-  const [cameraOnJoin, setCameraOnJoin] = useState(true)
+  const [cameraOnJoin, setCameraOnJoin] = useState(!restored)
   const [cameraBusy, setCameraBusy] = useState(false)
   const [ending, setEnding] = useState(false)
   const [ended, setEnded] = useState(false)
@@ -83,10 +111,9 @@ function VerifiedVideoRoom({ role, id, onDenied }: Props & { id: string; onDenie
 
   useEffect(() => {
     const stop = () => { attempt.current++; void connection.current?.stop(); connection.current = null; setActiveConnection(null); busy.current = false }
-    const restored = (event: PageTransitionEvent) => { if (event.persisted) { setState('closed'); setTiles([]); setOthers(0); setNotice(t('restored')) } }
-    window.addEventListener('pagehide', stop); window.addEventListener('pageshow', restored)
-    return () => { window.removeEventListener('pagehide', stop); window.removeEventListener('pageshow', restored); stop() }
-  }, [t])
+    window.addEventListener('pagehide', stop)
+    return () => { window.removeEventListener('pagehide', stop); stop() }
+  }, [])
   useEffect(() => { const dialog=endDialog.current; if(confirmEnd) dialog?.showModal(); return()=>dialog?.close() },[confirmEnd])
   // Patients check in when they open the room, so their clinician's queue shows them as waiting.
   // Best effort: joining the call never depends on it. Before the room opens, check in again at the opening time.
@@ -114,6 +141,7 @@ function VerifiedVideoRoom({ role, id, onDenied }: Props & { id: string; onDenie
     setState('connecting'); setWarning(null); setError(''); setNotice(''); setTiles([]); setOthers(0)
     try {
       await connection.current?.stop()
+      if (version !== attempt.current) return
       // Only an explicit join starts these tasks. The join payload names the provider,
       // so its media client (Chime SDK or the simulated one) loads after the handshake.
       const payload = await apiPost<unknown>(`/api/v1/consultations/${id}/video-session/join`, {})
@@ -178,11 +206,18 @@ function VerifiedVideoRoom({ role, id, onDenied }: Props & { id: string; onDenie
       await apiPost(`/api/v1/consultations/${id}/video-session/end`, { consultation_id: id })
       await leave(); setConfirmEnd(false); setEnded(true)
       setNotice(t('endedDoctor'))
-    } catch (failure) { setError(localFailure(failure) || t('endFailed')) }
+    } catch (failure) {
+      if (failure instanceof ApiError && [401, 403, 404, 410].includes(failure.status)) {
+        onDenied()
+        return
+      }
+      setConfirmEnd(false)
+      setError(localFailure(failure) || t('endFailed'))
+    }
     finally { setEnding(false) }
   }
-  if (metadataError && !consultation) {
-    const denied = errorStatus !== null && [401, 403, 404, 410].includes(errorStatus)
+  if (mismatched || metadataError) {
+    const denied = mismatched || (errorStatus !== null && [401, 403, 404, 410].includes(errorStatus))
     return <ServicePanel titleId="video-room-title" busy={loading} className="consultation-room">
       <h1 id="video-room-title">{t('title')}</h1>
       <p role="alert">{t(errorStatus === 404 ? 'notFound' : denied ? 'accessLost' : 'checkFailed')}</p>
@@ -201,7 +236,7 @@ function VerifiedVideoRoom({ role, id, onDenied }: Props & { id: string; onDenie
     <header className='consultation-room-header'><div><p className='consultation-eyebrow'>{t('eyebrow')}</p><h1 id='video-room-title'>{t('title')}</h1><p className='consultation-room-subtitle'>{t('privacyNote')}</p></div><span className='consultation-connection-status' data-connected={connected}>{status}</span></header>
     <audio ref={audio} autoPlay/>
     <div className='consultation-context'><div><span>{role==='doctor'?t('patient'):t('clinician')}</span><strong>{otherName}</strong></div><div><span>{t('appointment')}</span><strong>{consultation?.scheduled_at?new Date(consultation.scheduled_at).toLocaleString(dateLocale, {dateStyle:'medium',timeStyle:'short'}):t('timeAtJoin')}</strong></div><div><span>{t('participants')}</span><strong>{connected?t('connectedCount', { count: others + 1 }):t('waitingToJoin')}</strong></div></div>
-    <p className='consultation-live-status' role='status' aria-live='polite'>{loading?t('verifyingAppointment'):state==='connecting'?t('connectingDevices'):state==='reconnecting'?t('interrupted'):state==='connected'&&warning?t(warning):state==='connected'?(others?t('connectedPresent'):t('connectedWaiting')):notice||(closedByServer?t('closed'):t('readyToJoin'))}</p>
+    <p className='consultation-live-status' role='status' aria-live='polite'>{loading?t('verifyingAppointment'):state==='connecting'?t('connectingDevices'):state==='reconnecting'?t('interrupted'):state==='connected'&&warning?t(warning):state==='connected'?(others?t('connectedPresent'):t('connectedWaiting')):notice||(closedByServer?t('closed'):restored?t('restored'):t('readyToJoin'))}</p>
     {role==='patient'&&!connected&&checkIn&&(checkIn.checked_in_at||checkIn.opens_at)&&<p className='consultation-checkin' role='status'>{checkIn.checked_in_at?t('checkedIn',{time:new Date(checkIn.checked_in_at).toLocaleTimeString(dateLocale,{hour:'2-digit',minute:'2-digit'})}):t('checkInOpens',{time:new Date(checkIn.opens_at!).toLocaleTimeString(dateLocale,{hour:'2-digit',minute:'2-digit'})})}</p>}
     {error&&<div role='alert' className='consultation-error'>{error}</div>}
     <div className='consultation-video-grid' aria-label={t('participantsLabel')}>

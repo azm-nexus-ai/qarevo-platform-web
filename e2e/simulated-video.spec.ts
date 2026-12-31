@@ -241,3 +241,83 @@ test('presence recovery stops on withdrawal and removes participant details', as
   expect(reads).toBe(2)
   expect(state.signals).toEqual(['CONNECTED'])
 })
+
+for (const role of ['doctor','patient'] as const) {
+  test(role + ' restored room hides the previous appointment until authorization returns', async ({ context, page }) => {
+    const state = await prepare(context, role)
+    const room = page.locator('.consultation-room')
+    const joinButton = room.getByRole('button', { name: en.videoRoom.join, exact: true })
+    await page.goto('/' + role + '/video-consultation' + (role === 'patient' ? '/live' : '') + '?consultationId=' + consultationId)
+    await joinButton.click()
+    await expect(room.getByText(en.videoRoom.statusConnected, { exact: true })).toBeVisible()
+    if (role === 'doctor') await room.getByRole('button', {name: en.videoRoom.endForAll, exact: true}).click()
+    let checks = 0
+    await page.route('**/consultations/' + consultationId, async route => {
+      if (route.request().method() === 'OPTIONS') return route.fallback()
+      checks++
+      return route.fulfill({ status: 403, json: {detail: 'private upstream detail'} })
+    })
+    await page.evaluate(() => {
+      window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted:true}))
+      window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true}))
+    })
+    await expect(room.getByRole('alert')).toHaveText(en.videoRoom.accessLost)
+    await expect(room.locator('dialog, button, audio, video, .consultation-context')).toHaveCount(0)
+    await expect(room).not.toContainText(/Synthetic|private upstream/)
+    expect(checks).toBe(1)
+    expect(state.joins).toBe(1)
+    expect(state.ends).toBe(0)
+  })
+}
+
+test('restored room requires an explicit new join after a temporary failure', async ({context,page}) => {
+  const state = await prepare(context,'doctor')
+  await page.goto('/doctor/video-consultation?consultationId=' + consultationId)
+  const room = page.locator('.consultation-room')
+  await room.getByRole('button', { name: en.videoRoom.join, exact: true }).click()
+  await expect(room.getByText(en.videoRoom.statusConnected, {exact:true})).toBeVisible()
+  let reads = 0
+  await page.route('**/consultations/' + consultationId, async route => {
+    if(route.request().method()==='OPTIONS') return route.fallback()
+    if(++reads === 1) return route.fulfill({status:503,json:{detail:'private error'}})
+    return route.fallback()
+  })
+  await page.evaluate(() => {
+    window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}))
+    window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))
+  })
+  await expect(room.getByRole('alert')).toHaveText(en.videoRoom.checkFailed)
+  await expect(room).not.toContainText('Synthetic Patient')
+  await room.getByRole('button', {name:en.videoRoom.retryCheck}).click()
+  await expect(room.getByText(en.videoRoom.restored)).toBeVisible()
+  await expect(room.getByRole('checkbox')).not.toBeChecked()
+  expect(state.joins).toBe(1)
+  await room.getByRole('button',{name:en.videoRoom.join,exact:true}).click()
+  await expect.poll(()=>state.joins).toBe(2)
+})
+
+test('mismatched appointment data cannot open a video room',async({context,page})=>{
+  const state=await prepare(context,'doctor')
+  await page.route('**/consultations/'+consultationId,route=>route.request().method()==='OPTIONS'?route.fallback():route.fulfill({
+    json:{consultation_id:episodeId,patient_name:'Other participant',status:'SCHEDULED',episode_id:episodeId},
+  }))
+  await page.goto('/doctor/video-consultation?consultationId='+consultationId)
+  const room=page.locator('.consultation-room')
+  await expect(room.getByRole('alert')).toHaveText(en.videoRoom.accessLost)
+  await expect(room).not.toContainText('Other participant')
+  await expect(room.locator('button, audio, video')).toHaveCount(0)
+  expect(state.joins).toBe(0)
+})
+
+test('revoked end permission closes the confirmation and hides the previous patient',async({context,page})=>{
+  await prepare(context,'doctor')
+  await page.route('**/video-session/end',route=>route.request().method()==='OPTIONS'?route.fallback():route.fulfill({status:403,json:{detail:'private refusal'}}))
+  await page.goto('/doctor/video-consultation?consultationId='+consultationId)
+  const room=page.locator('.consultation-room')
+  await room.getByRole('button',{name:en.videoRoom.join,exact:true}).click()
+  await room.getByRole('button',{name:en.videoRoom.endForAll,exact:true}).click()
+  await room.getByRole('dialog').getByRole('button',{name:en.videoRoom.confirmEnd,exact:true}).click()
+  await expect(room.getByRole('alert')).toHaveText(en.videoRoom.accessLost)
+  await expect(room.locator('dialog, button, audio, video')).toHaveCount(0)
+  await expect(room).not.toContainText(/Synthetic Patient|private refusal/)
+})
